@@ -1,6 +1,6 @@
 # Painel de situação — contestações do Google Ads
 
-**Última atualização:** 27/11/2026 — **4ª CONTESTAÇÃO (6453360872) ENVIADA em 26/11 e EM ANÁLISE** (print do dono, 27/11; ver a seção "Atualização 27/11/2026" abaixo). Histórico anterior: 3ª (6452570506) RECUSADA em 13/10 (~13:53, Brasília); confirmado pelo dono em 14/10.
+**Última atualização:** 28/11/2026 — **4ª CONTESTAÇÃO (6453360872) RECUSADA: e-mail do Google, "phishing: Não concluído"; "Saldo não pago: Concluído"** (ver "Atualização 28/11/2026" abaixo). Antes: enviada em 26/11 e em análise (print do dono, 27/11). Histórico anterior: 3ª (6452570506) RECUSADA em 13/10 (~13:53, Brasília); confirmado pelo dono em 14/10.
 
 ## Situação atual
 - Conta **suspensa** (phishing / "página de destino não está funcionando"), desde 08/10/2026 03:27.
@@ -8,6 +8,15 @@
   **informações novas**. O banner do Ads confirma ("Se você tiver novas informações para apoiar a contestação original, envie uma nova").
 - **2ª contestação: ENVIADA em 13/10/2026 por volta das 10:30 (horário de Brasília, aproximado; tela "Contestação enviada — a análise geralmente leva de 1 a 3 dias úteis, mas pode demorar mais").** Texto em `RASCUNHO-2a-contestacao.md` (v3; o dono confirmou o que colou nos 2 campos — **pendente registrar se o parágrafo opcional das outras contas entrou**).
 - Não criar outra conta de Google Ads (contas ligadas/novas são suspensas na hora). Não cancelar a conta.
+
+## Atualização 28/11/2026 — 4ª contestação NÃO ACEITA (e-mail do Google, print do dono)
+- E-mail "Atualização sobre a contestação de suspensão (ID 6453360872)": "infelizmente sua conta (635-244-4697) ainda viola as políticas… Sua conta ainda está suspensa."
+- Tabela do e-mail: **Saldo não pago — Concluído**; **Práticas comerciais inaceitáveis: phishing — Não concluído**.
+- O que o Google oferece: outra contestação (com informação nova), cancelar a conta (permanente) ou reembolso de saldo pré-pago.
+- **Leitura:** o motivo de saldo está fechado; o phishing segue bloqueando a conta. Não atribuir o fechamento do saldo ao R$ 3,00 sem ver a tela.
+- Transcrição: `ENTRADAS/2026-11-28-email-resultado-4a-contestacao.md`.
+- **Regra agora:** não enviar 5ª contestação sem informação realmente nova; ≥ 7 dias entre envios (ideal: consultor/agência certificada Google). Não criar conta. Não cancelar sem decisão do dono.
+- **Ainda falta:** dono localizar onde enviar a identidade/comprovante pedidos em 27/11 (prazo ~27/12); decidir o próximo passo com o Jurídico.
 
 ## Atualização 27/11/2026 — 4ª contestação em análise (print do dono)
 - Ajuda rápida do Google Ads: "Em 26 de nov. de 2026, você enviou uma contestação de suspensão (**6453360872**) relacionada a: **Saldo pendente** e **Práticas comerciais inaceitáveis: phishing**. Não é possível veicular campanhas, criar contas nem enviar outras contestações durante a revisão. A análise costuma levar de 1 a 3 dias úteis, mas pode demorar mais."
