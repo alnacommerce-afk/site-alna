@@ -304,3 +304,4 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Verificação:** a API da Asaas respondeu 401 (alcançável, sem chave) em 0,1 a 0,4 s. Em `payment_health_status`, a checagem da chave às 06:00 UTC deu OK e a das 12:00 UTC falhou por "Signal timed out" (15 s sem resposta). Conclusão: instabilidade pontual, não queda.
 - **Teste do dono:** Pix no checkout gerou o QR code corretamente, total R$ 37,24.
 - **Pendente:** publicar a função `payment-health-check` no Supabase para o novo link valer no próximo e-mail (aguarda o "ok" do dono).
+- **Publicação (01/12, ok do dono):** `payment-health-check` publicada no Supabase (versão 39) para o e-mail de alerta sair com o link novo. Mantido `verify_jwt` false, como antes.

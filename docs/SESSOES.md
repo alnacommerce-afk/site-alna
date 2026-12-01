@@ -221,3 +221,4 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito:** link corrigido em `supabase/functions/_shared/payment-alert.ts`. Asaas conferida: a API respondeu 401 em 0,1 a 0,4 s (alcançável); a checagem das 06:00 UTC deu OK e só a das 12:00 UTC falhou por timeout de 15 s (instabilidade pontual).
 - **Teste do dono:** Pix no checkout gerou o QR code corretamente, com total de R$ 37,24.
 - **Não feito:** publicar a função `payment-health-check` no Supabase (aguarda o "ok" do dono).
+- **Atualização (mesmo dia):** o dono autorizou a publicação; `payment-health-check` publicada no Supabase (versão 39, verify_jwt false, como antes). Conferido no servidor que o código publicado traz o link `/admin/configuracoes/conexoes`.
