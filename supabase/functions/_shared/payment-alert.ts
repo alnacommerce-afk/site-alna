@@ -71,7 +71,7 @@ export async function reportPaymentProblem(
       subject: `ALERTA: pagamentos podem estar fora do ar — ${label}`,
       html: `<p><strong>${label}</strong> está com problema e clientes podem não conseguir pagar ou ter o pagamento confirmado.</p>
 <p><strong>Detalhe:</strong> ${detail.replace(/</g, "&lt;")}</p>
-<p>Como resolver: <a href="${SITE_URL}/admin/conexoes">Admin &gt; Conexões de API</a> (chave e token) e, na Asaas, Integrações &gt; Chaves de API / Webhooks.</p>
+<p>Como resolver: <a href="${SITE_URL}/admin/configuracoes/conexoes">Admin &gt; Conexões de API</a> (chave e token) e, na Asaas, Integrações &gt; Chaves de API / Webhooks.</p>
 <p>Este aviso é enviado no máximo a cada 12 horas enquanto o problema continuar.</p>`,
     });
   } catch (error) {

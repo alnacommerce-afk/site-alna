@@ -215,3 +215,9 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 2026-11-25 — Computador HOME — e-mail de confirmação confirmado pelo dono
 - **Feito:** o dono confirmou que o e-mail "Pagamento confirmado" do pedido 10a9ccb1 chegou. Registro atualizado em `docs/PENDENCIAS.md`.
 - **Não feito:** teste com cartão recusado de verdade (só com o "ok" do dono).
+
+## 2026-12-01 — Computador HOME — alerta da Asaas e teste do Pix
+- **Pedido do dono:** conferir o e-mail de alerta "Chave de API da Asaas" (falha por "Signal timed out") e corrigir o link para `/admin/configuracoes/conexoes`.
+- **Feito:** link corrigido em `supabase/functions/_shared/payment-alert.ts`. Asaas conferida: a API respondeu 401 em 0,1 a 0,4 s (alcançável); a checagem das 06:00 UTC deu OK e só a das 12:00 UTC falhou por timeout de 15 s (instabilidade pontual).
+- **Teste do dono:** Pix no checkout gerou o QR code corretamente, com total de R$ 37,24.
+- **Não feito:** publicar a função `payment-health-check` no Supabase (aguarda o "ok" do dono).
