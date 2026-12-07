@@ -27,7 +27,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const SITE_URL = "https://store.alna.sale";
-const PIX_DISCOUNT = 0.04;
 // Both the admin's low-stock e-mail and this customer-facing urgency message use the same
 // threshold — see supabase/migrations/20260928000000_stock_alerts_and_restock_notify.sql.
 const LOW_STOCK_CUSTOMER_THRESHOLD = 10;
@@ -536,11 +535,7 @@ function ProdutoPage() {
     compareAt && compareAt > unitPrice
       ? Math.round(((compareAt - unitPrice) / compareAt) * 100)
       : null;
-  // Preço unitário no PIX (a linha logo abaixo do preço de destaque) — segue o unitPrice de
-  // referência, não a seleção; senão mostrava R$ 0,00 ali pelo mesmo motivo do preço de cima.
-  const unitPixPrice = Math.round(unitPrice * (1 - PIX_DISCOUNT));
   const subtotal = selectedVariants.reduce((sum, v) => sum + v.price_cents, 0) * quantity;
-  const pixTotal = Math.round(subtotal * (1 - PIX_DISCOUNT));
   const anyInStock = selectedVariants.some((v) => v.stock_quantity > 0);
   const maxQuantity = selectedVariants.length
     ? Math.min(...selectedVariants.map((v) => v.stock_quantity))
@@ -790,7 +785,7 @@ function ProdutoPage() {
             ) : null}
           </div>
           <p className="mt-1 text-sm font-semibold text-[#15803d]">
-            {formatCentsToBRL(unitPixPrice)} no PIX (4% de desconto)
+            Aproveite o desconto da loja no PIX
           </p>
           {singleSelected ? (
             <>

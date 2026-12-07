@@ -305,3 +305,12 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Teste do dono:** Pix no checkout gerou o QR code corretamente, total R$ 37,24.
 - **Pendente:** publicar a função `payment-health-check` no Supabase para o novo link valer no próximo e-mail (aguarda o "ok" do dono).
 - **Publicação (01/12, ok do dono):** `payment-health-check` publicada no Supabase (versão 39) para o e-mail de alerta sair com o link novo. Mantido `verify_jwt` false, como antes.
+
+## 07/12/2026 — desconto da loja (cobertura da taxa do cartão em R$ por produto)
+- **Pedido do dono (ok para aplicar):** a taxa do cartão deixa de ser um % embutido no preço e passa a ser uma cobertura fixa em R$ por unidade, começando em R$ 1,00 e editável produto a produto na Precificação. O preço é o mesmo na vitrine, no anúncio, na página e no checkout.
+- **Desconto da loja** (linha no checkout, sem juros para o cliente): cobertura menos a taxa real da Asaas (lida da API). O cliente paga o produto mais a taxa real; a loja recebe o produto. Se a cobertura não cobre a taxa (ex.: 1 unidade no cartão), não há desconto e a loja absorve a diferença.
+- **Pix:** sai o desconto fixo de 4%. O desconto da loja no Pix = cobertura − taxa fixa do Pix (R$ 0,99 hoje). Na página do produto, o texto passa a ser "Aproveite o desconto da loja no PIX", sem valor.
+- **Cupom:** o contador "Restam X de Y" sai; fica "Cupom por tempo limitado".
+- **Código:** `src/lib/payment-fees.ts` (`checkoutTotals`), `src/routes/checkout.tsx`, `src/routes/admin/marketing/precificacao/index.tsx`, `src/routes/produto/$slug.tsx`, `src/components/site/promoted-coupon-box.tsx`, `supabase/functions/checkout-create/index.ts`.
+- **Reversão:** voltar o commit anterior deste bloco e reaplicar a publicação do `checkout-create`; a coluna nova pode ficar (padrão 100, sem efeito sem o código).
+- **Pendente:** e-mail de avaliação após entrega (item 7, com o ok do dono ao texto e à lista de destinatários) e compra de teste no Pix e no cartão pelo dono.

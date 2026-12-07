@@ -23,7 +23,6 @@ const corsHeaders = {
 
 const SITE_URL = "https://store.alna.sale";
 const JT_EXPRESS_SERVICE_ID = "33";
-const PIX_DISCOUNT = 0.04;
 const ASAAS_API = "https://api.asaas.com/v3";
 
 // Taxas da Asaas (cartão e Pix) são lidas da API a cada checkout (cache de 1h), para acompanhar a
@@ -88,6 +87,10 @@ async function savePricingSnapshot(admin: any, input: {
   paymentMethod: string;
   installmentCount: number;
   rates: AccountRates;
+  /** Cobertura da taxa embutida no preço (R$ por unidade × quantidade), em centavos. */
+  coverageCents: number;
+  /** Desconto da loja dado ao cliente neste pedido (cobertura − taxa real), em centavos. */
+  storeDiscountCents: number;
 }) {
   const n = (value: unknown) => (value == null ? null : Number(value));
   const rows = input.items.map((item) => {
@@ -114,9 +117,11 @@ async function savePricingSnapshot(admin: any, input: {
   const isPix = input.paymentMethod === "pix";
   const { error: payError } = await admin.from("order_payment_snapshot").upsert({
     order_id: input.orderId,
-    pix_discount_pct: isPix ? Math.round(PIX_DISCOUNT * 10000) / 100 : null,
+    pix_discount_pct: null,
     card_fee_pct: isPix ? null : Math.round(cardFeePercentFor(input.installmentCount, input.rates) * 10000) / 100,
-    card_fee_fixed_cents: isPix ? null : input.rates.card.fixedCents,
+    card_fee_fixed_cents: isPix ? input.rates.pix.fixedCents : input.rates.card.fixedCents,
+    coverage_cents: input.coverageCents,
+    store_discount_cents: input.storeDiscountCents,
   }, { onConflict: "order_id" });
   if (payError) console.error("[checkout-create] snapshot do pagamento", payError);
 }
@@ -164,7 +169,7 @@ Deno.serve(async (req) => {
     const { data: variants, error: variantsError } = await admin
       .from("product_variants")
       .select(
-        "id, name, sku, parent_variant_id, price_cents, stock_quantity, product_id, products(title), package_height_cm, package_length_cm, package_weight_kg, package_width_cm, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_pct, margin_pct, coupon_avg_pct, shipping_cost_pct, discount_pct, compare_at_price_cents",
+        "id, name, sku, parent_variant_id, price_cents, stock_quantity, product_id, products(title), package_height_cm, package_length_cm, package_weight_kg, package_width_cm, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, discount_pct, compare_at_price_cents",
       )
       .in("id", body.items.map((i) => i.variantId));
     if (variantsError) throw variantsError;
@@ -380,14 +385,21 @@ Deno.serve(async (req) => {
     }
     const rates = await getAccountRates(asaasKey);
 
-    const baseTotalCents = subtotalCents - discountCents + shippingCostCents;
-    // Regra do dono: a loja recebe exatamente o valor do anúncio; a taxa da Asaas é paga pelo cliente.
-    // Pix: a loja subsidia os 4% de desconto e o cliente paga a taxa fixa do Pix por cima.
-    // Cartão: o total é aumentado pela taxa percentual da faixa de parcelas + a taxa fixa.
-    const totalCents =
+    // Regra do dono (desconto da loja): o preço já traz R$ por unidade para cobrir a taxa (cobertura).
+    // A loja devolve ao cliente a cobertura menos a taxa real da Asaas. Ou seja, o cliente paga o produto
+    // + a taxa real, e a loja recebe só o produto. Sem juros no cartão; nunca cobra mais que a lista.
+    const coverageCents = body.items.reduce((sum, item) => {
+      const v = variants.find((x: { id: string }) => x.id === item.variantId);
+      return sum + item.quantity * Number(v?.card_fee_fixed_cents ?? 100);
+    }, 0);
+    const listCents = subtotalCents - discountCents + shippingCostCents;
+    const baseCents = listCents - coverageCents;
+    const wantedCents =
       body.paymentMethod === "pix"
-        ? Math.round((subtotalCents - discountCents) * (1 - PIX_DISCOUNT)) + shippingCostCents + rates.pix.fixedCents
-        : grossUpForCardFee(baseTotalCents, installmentCount, rates);
+        ? baseCents + rates.pix.fixedCents
+        : grossUpForCardFee(baseCents, installmentCount, rates);
+    const totalCents = Math.max(0, Math.min(listCents, wantedCents));
+    const storeDiscountCents = listCents - totalCents;
 
     // 3. Find or create a Supabase Auth account for this customer (by e-mail), so they can log in
     // at /conta to track orders. Never touches the password of an existing account.
@@ -552,6 +564,8 @@ Deno.serve(async (req) => {
       paymentMethod: body.paymentMethod,
       installmentCount,
       rates,
+      coverageCents,
+      storeDiscountCents,
     }).catch((error) => console.error("[checkout-create] falha ao salvar snapshot de preços", error));
     const edgeRuntime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
     edgeRuntime?.waitUntil?.(snapshotJob);

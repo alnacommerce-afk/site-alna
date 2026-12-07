@@ -43,11 +43,6 @@ export function PromotedCouponBox({ canApply = false }: { canApply?: boolean }) 
   const reached = subtotalCents >= minOrder;
   const applied = appliedCoupons.some((c) => c.code === coupon.code);
   const limitReached = appliedCoupons.length >= MAX_COUPONS;
-  const pctLeft =
-    coupon.maxUses && coupon.remaining !== null
-      ? Math.max(0, Math.min(100, Math.round((coupon.remaining / coupon.maxUses) * 100)))
-      : null;
-  const running = pctLeft !== null && pctLeft <= 50;
 
   return (
     <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
@@ -61,23 +56,7 @@ export function PromotedCouponBox({ canApply = false }: { canApply?: boolean }) 
         </p>
       </div>
 
-      {pctLeft !== null && coupon.remaining !== null && coupon.maxUses ? (
-        <div className="mt-3">
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-amber-200">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                running ? "bg-red-500" : "bg-amber-500"
-              }`}
-              style={{ width: `${pctLeft}%` }}
-            />
-          </div>
-          <p
-            className={`mt-1 text-xs ${running ? "font-semibold text-red-600" : "text-muted-foreground"}`}
-          >
-            {running ? "Está acabando! " : ""}Restam {coupon.remaining} de {coupon.maxUses} cupons
-          </p>
-        </div>
-      ) : null}
+      <p className="mt-3 text-xs text-muted-foreground">Cupom por tempo limitado</p>
 
       {canApply ? (
         <div className="mt-3">

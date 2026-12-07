@@ -1048,6 +1048,7 @@ export type Database = {
       }
       product_variants: {
         Row: {
+          card_fee_fixed_cents: number
           card_fee_pct: number
           compare_at_price_cents: number | null
           cost_cents: number | null
@@ -1078,6 +1079,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          card_fee_fixed_cents?: number
           card_fee_pct?: number
           compare_at_price_cents?: number | null
           cost_cents?: number | null
@@ -1108,6 +1110,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          card_fee_fixed_cents?: number
           card_fee_pct?: number
           compare_at_price_cents?: number | null
           cost_cents?: number | null

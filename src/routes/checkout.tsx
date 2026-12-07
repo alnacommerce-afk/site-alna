@@ -4,13 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
-import {
-  PIX_DISCOUNT,
-  cardFeePercentFor,
-  grossUpForCardFee,
-  loadAccountRates,
-  pixTotalCents,
-} from "@/lib/payment-fees";
+import { checkoutTotals, loadAccountRates } from "@/lib/payment-fees";
 import { useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
 import {
@@ -236,22 +230,44 @@ function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cepDigits, itemsKey]);
 
-  const baseTotalCents = shippingCents != null ? subtotalCents - discountCents + shippingCents : null;
-  const displayTotalCents =
-    baseTotalCents == null
+  // Cobertura da taxa do cartão (R$ por unidade, cada produto tem o seu). Enquanto não carrega, usa R$ 1.
+  const [coverageByVariant, setCoverageByVariant] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const ids = items.map((i) => i.variantId);
+    if (ids.length === 0) return;
+    let active = true;
+    void supabase
+      .from("product_variants")
+      .select("id, card_fee_fixed_cents")
+      .in("id", ids)
+      .then(({ data }) => {
+        if (!active || !data) return;
+        setCoverageByVariant(Object.fromEntries(data.map((r) => [r.id, r.card_fee_fixed_cents])));
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemsKey]);
+  const coverageCents = items.reduce(
+    (sum, i) => sum + i.quantity * (coverageByVariant[i.variantId] ?? 100),
+    0,
+  );
+
+  // Lista = produtos (com cupons) + frete; a cobertura da taxa já está dentro dos produtos.
+  const listCents = shippingCents != null ? subtotalCents - discountCents + shippingCents : null;
+  const totalsFor = (n: number) =>
+    listCents == null
       ? null
-      : paymentMethod === "pix"
-        ? pixTotalCents(subtotalCents - discountCents, shippingCents ?? 0)
-        : grossUpForCardFee(baseTotalCents, installmentCount);
-  // Linhas do resumo que explicam a diferença entre os valores e o total (só apresentação).
-  const pixDiscountCents =
-    paymentMethod === "pix" && baseTotalCents != null
-      ? subtotalCents - discountCents - Math.round((subtotalCents - discountCents) * (1 - PIX_DISCOUNT))
-      : 0;
-  const feeCents =
-    displayTotalCents != null && baseTotalCents != null
-      ? displayTotalCents - (baseTotalCents - pixDiscountCents)
-      : 0;
+      : checkoutTotals({
+          listCents,
+          coverageCents,
+          paymentMethod: paymentMethod === "pix" ? "pix" : "credit_card",
+          installmentCount: n,
+        });
+  const totals = totalsFor(installmentCount);
+  const displayTotalCents = totals?.chargedCents ?? null;
+  const storeDiscountCents = totals?.storeDiscountCents ?? 0;
 
   async function handleSubmit() {
     if (items.length === 0) {
@@ -548,10 +564,8 @@ function CheckoutPage() {
                       <SelectTrigger>
                         <SelectValue>
                           {installmentCount}x
-                          {baseTotalCents != null
-                            ? ` de ${formatCentsToBRL(
-                                Math.round(grossUpForCardFee(baseTotalCents, installmentCount) / installmentCount),
-                              )}`
+                          {totals != null
+                            ? ` de ${formatCentsToBRL(Math.round(totals.chargedCents / installmentCount))} sem juros`
                             : ""}
                         </SelectValue>
                       </SelectTrigger>
@@ -559,11 +573,12 @@ function CheckoutPage() {
                         {INSTALLMENT_OPTIONS.map((n) => (
                           <SelectItem key={n} value={String(n)}>
                             {n}x
-                            {baseTotalCents != null
-                              ? ` de ${formatCentsToBRL(
-                                  Math.round(grossUpForCardFee(baseTotalCents, n) / n),
-                                )} (${(cardFeePercentFor(n) * 100).toFixed(2)}% a.m.)`
-                              : ""}
+                            {(() => {
+                              const t = totalsFor(n);
+                              return t != null
+                                ? ` de ${formatCentsToBRL(Math.round(t.chargedCents / n))} sem juros`
+                                : "";
+                            })()}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -597,16 +612,10 @@ function CheckoutPage() {
                       : formatCentsToBRL(shippingCents)}
                 </span>
               </div>
-              {pixDiscountCents > 0 ? (
+              {storeDiscountCents > 0 ? (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Desconto Pix (4% nos produtos)</span>
-                  <span className="text-[#15803d]">-{formatCentsToBRL(pixDiscountCents)}</span>
-                </div>
-              ) : null}
-              {feeCents > 0 ? (
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Taxa de processamento</span>
-                  <span>+{formatCentsToBRL(feeCents)}</span>
+                  <span className="text-muted-foreground">Desconto da loja</span>
+                  <span className="text-[#15803d]">-{formatCentsToBRL(storeDiscountCents)}</span>
                 </div>
               ) : null}
               <div className="flex items-center justify-between border-t pt-2 text-base font-bold text-[#12294f]">

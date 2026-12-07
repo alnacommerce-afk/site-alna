@@ -47,7 +47,7 @@ type VariantRow = {
   extra_cost_cents: number | null;
   freight_cost_cents: number | null;
   tax_rate_pct: number;
-  card_fee_pct: number;
+  card_fee_fixed_cents: number;
   margin_pct: number;
   coupon_avg_pct: number;
   shipping_cost_pct: number;
@@ -58,7 +58,6 @@ type VariantRow = {
 
 type PctField =
   | "tax_rate_pct"
-  | "card_fee_pct"
   | "margin_pct"
   | "coupon_avg_pct"
   | "shipping_cost_pct"
@@ -67,7 +66,6 @@ type PctField =
 type PctDraftKey = "tax" | "card" | "margin" | "coupon" | "shipping" | "promo" | "discount";
 const FIELD_TO_DRAFT_KEY: Record<PctField, PctDraftKey> = {
   tax_rate_pct: "tax",
-  card_fee_pct: "card",
   margin_pct: "margin",
   coupon_avg_pct: "coupon",
   shipping_cost_pct: "shipping",
@@ -76,7 +74,6 @@ const FIELD_TO_DRAFT_KEY: Record<PctField, PctDraftKey> = {
 };
 const FIELD_LABELS: Record<PctField, string> = {
   tax_rate_pct: "Imposto",
-  card_fee_pct: "Cartão",
   margin_pct: "Margem",
   coupon_avg_pct: "Média em cupom",
   shipping_cost_pct: "Custo do frete",
@@ -90,8 +87,6 @@ function buildPctPayload(field: PctField, parsed: number) {
   switch (field) {
     case "tax_rate_pct":
       return { tax_rate_pct: parsed };
-    case "card_fee_pct":
-      return { card_fee_pct: parsed };
     case "margin_pct":
       return { margin_pct: parsed };
     case "coupon_avg_pct":
@@ -126,24 +121,21 @@ function computeVariantPricing(row: VariantRow) {
   const hasCost = row.cost_cents != null;
   const custoTotalCents =
     (row.cost_cents ?? 0) + (row.extra_cost_cents ?? 0) + (row.freight_cost_cents ?? 0);
-  // Valor de venda (o que sobra para custo e lucro) = custo ÷ (1 − cartão − margem − margem p/ promo −
-  // cupom − frete). O imposto NÃO entra aqui: ele é somado por cima do valor de venda.
+  // Valor de venda (o que sobra para custo e lucro) = custo ÷ (1 − margem − margem p/ promo − cupom − frete).
+  // O imposto NÃO entra aqui: ele é somado por cima do valor de venda.
   const denom =
     1 -
-    (row.card_fee_pct +
-      row.margin_pct +
-      row.margem_promo_pct +
-      row.coupon_avg_pct +
-      row.shipping_cost_pct) /
-      100;
-  const vendaNormalCents = hasCost && denom > 0 ? Math.round(custoTotalCents / denom) : null;
-  // Com desconto no anúncio, o valor de venda cai na mesma proporção.
+    (row.margin_pct + row.margem_promo_pct + row.coupon_avg_pct + row.shipping_cost_pct) / 100;
+  const baseCents = hasCost && denom > 0 ? Math.round(custoTotalCents / denom) : null;
+  // Cobertura da taxa do cartão: valor fixo em R$ por unidade, somado ao preço (não sofre % nem margem).
+  const coberturaCents = row.card_fee_fixed_cents;
+  const vendaNormalCents = baseCents != null ? baseCents + coberturaCents : null;
+  // Com desconto no anúncio, só o valor de venda cai; a cobertura continua inteira no preço.
   const descontoValido = row.discount_pct > 0 && row.discount_pct < 100;
   const vendaCents =
-    vendaNormalCents != null
-      ? descontoValido
-        ? Math.round(vendaNormalCents * (1 - row.discount_pct / 100))
-        : vendaNormalCents
+    baseCents != null
+      ? (descontoValido ? Math.round(baseCents * (1 - row.discount_pct / 100)) : baseCents) +
+        coberturaCents
       : null;
   // Imposto = % do valor de venda, arredondado para centavos (0,3843 → 0,38; 0,3859 → 0,39).
   const pctDe = (base: number | null, pct: number) =>
@@ -161,7 +153,7 @@ function computeVariantPricing(row: VariantRow) {
     hasCost,
     custoTotalCents,
     impostoCents,
-    cartaoCents: pctDe(vendaCents, row.card_fee_pct),
+    cartaoCents: baseCents != null ? coberturaCents : null,
     margemCents: pctDe(vendaCents, row.margin_pct),
     cupomCents: pctDe(vendaCents, row.coupon_avg_pct),
     freteCents: pctDe(vendaCents, row.shipping_cost_pct),
@@ -201,6 +193,34 @@ function PctCell({
   );
 }
 
+function ReaisCell({
+  value,
+  reais,
+  onChange,
+  onBlur,
+}: {
+  value: string;
+  reais?: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+}) {
+  return (
+    <TableCell>
+      <div className="flex items-center gap-1">
+        <span>R$</span>
+        <Input
+          className="h-6 w-14 text-xs"
+          inputMode="decimal"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
+        />
+      </div>
+      {reais !== undefined ? <p className="mt-0.5 text-muted-foreground">{reais}</p> : null}
+    </TableCell>
+  );
+}
+
 function PrecificacaoPage() {
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -223,7 +243,7 @@ function PrecificacaoPage() {
     const { data, error } = await supabase
       .from("product_variants")
       .select(
-        "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_pct, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, products!inner(title, status)",
+        "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, products!inner(title, status)",
       )
       .eq("products.status", "published")
       .order("sku");
@@ -244,7 +264,7 @@ function PrecificacaoPage() {
       extra_cost_cents: v.extra_cost_cents,
       freight_cost_cents: v.freight_cost_cents,
       tax_rate_pct: v.tax_rate_pct,
-      card_fee_pct: v.card_fee_pct,
+      card_fee_fixed_cents: v.card_fee_fixed_cents,
       margin_pct: v.margin_pct,
       coupon_avg_pct: v.coupon_avg_pct,
       shipping_cost_pct: v.shipping_cost_pct,
@@ -259,7 +279,7 @@ function PrecificacaoPage() {
           v.id,
           {
             tax: formatDecimalToInput(v.tax_rate_pct),
-            card: formatDecimalToInput(v.card_fee_pct),
+            card: formatDecimalToInput(v.card_fee_fixed_cents / 100),
             margin: formatDecimalToInput(v.margin_pct),
             coupon: formatDecimalToInput(v.coupon_avg_pct),
             shipping: formatDecimalToInput(v.shipping_cost_pct),
@@ -330,6 +350,46 @@ function PrecificacaoPage() {
       applyingRef.current = false;
     })();
   }, [rows, loading]);
+
+  // Cobertura da taxa do cartão em R$ (por unidade). Guardada em centavos.
+  async function saveRowReais(rowId: string, rawValue: string) {
+    const parsed = parseDecimalInput(rawValue) ?? 0;
+    const cents = Math.max(0, Math.round(parsed * 100));
+    const current = rows.find((r) => r.id === rowId);
+    if (!current || cents === current.card_fee_fixed_cents) return;
+    const { error } = await supabase
+      .from("product_variants")
+      .update({ card_fee_fixed_cents: cents })
+      .eq("id", rowId);
+    if (error) {
+      toast.error("Não foi possível salvar o valor em R$.");
+      return;
+    }
+    setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, card_fee_fixed_cents: cents } : r)));
+  }
+
+  async function applyBulkReais(rawValue: string) {
+    const parsed = parseDecimalInput(rawValue.trim());
+    setBulkDrafts((prev) => ({ ...prev, card: "" }));
+    if (parsed == null || parsed < 0 || rows.length === 0) return;
+    const cents = Math.round(parsed * 100);
+    const ids = rows.map((r) => r.id);
+    const { error } = await supabase
+      .from("product_variants")
+      .update({ card_fee_fixed_cents: cents })
+      .in("id", ids);
+    if (error) {
+      toast.error("Não foi possível aplicar a todos.");
+      return;
+    }
+    setRows((prev) => prev.map((r) => ({ ...r, card_fee_fixed_cents: cents })));
+    setRowDrafts((prev) => {
+      const next = { ...prev };
+      for (const id of ids) next[id] = { ...(next[id] ?? EMPTY_ROW_DRAFT), card: formatDecimalToInput(cents / 100) };
+      return next;
+    });
+    toast.success(`Cobertura do cartão de R$ ${formatDecimalToInput(cents / 100)} aplicada a ${ids.length} anúncio(s).`);
+  }
 
   async function saveRowPct(rowId: string, field: PctField, rawValue: string) {
     const parsed = parseDecimalInput(rawValue) ?? 0;
@@ -497,7 +557,7 @@ function PrecificacaoPage() {
         <div>
           <h1 className="text-xl font-semibold">Precificação</h1>
           <p className="text-sm text-muted-foreground">
-            Custo puxado do FinMarket HUB; imposto, cartão, margem, média em cupom, custo do frete,
+            Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, média em cupom, custo do frete,
             margem p/ promo e desconto no anúncio por SKU. O preço normal sobe com a margem p/ promo;
             o desconto no anúncio desce o preço cobrado e mostra o normal riscado. Tudo é aplicado
             sozinho quando qualquer % muda. Cupom, frete, margem p/ promo e desconto começam em 0%:
@@ -531,11 +591,20 @@ function PrecificacaoPage() {
                   })}
                 </TableHead>
                 <TableHead className="w-[9%]">
-                  {renderBulkHeader({
-                    field: "card_fee_pct",
-                    draftKey: "card",
-                    title: "Cartão (% + R$)",
-                  })}
+                  <div className="space-y-1">
+                    <span>Cartão (R$ por unidade)</span>
+                    <Input
+                      className="h-6 w-16 text-xs"
+                      inputMode="decimal"
+                      placeholder="Aplicar a todos"
+                      value={bulkDrafts.card}
+                      onChange={(e) => setBulkDrafts((prev) => ({ ...prev, card: e.target.value }))}
+                      onBlur={() => {
+                        if (bulkDrafts.card.trim()) void applyBulkReais(bulkDrafts.card);
+                      }}
+                    />
+                    <span className="block font-normal text-muted-foreground">R$ (todos)</span>
+                  </div>
                 </TableHead>
                 <TableHead className="w-[9%]">
                   {renderBulkHeader({
@@ -606,11 +675,11 @@ function PrecificacaoPage() {
                       onChange={(v) => setDraft(row.id, draft, "tax", v)}
                       onBlur={() => saveRowPct(row.id, "tax_rate_pct", draft.tax)}
                     />
-                    <PctCell
+                    <ReaisCell
                       value={draft.card}
                       reais={reais(calc.cartaoCents)}
                       onChange={(v) => setDraft(row.id, draft, "card", v)}
-                      onBlur={() => saveRowPct(row.id, "card_fee_pct", draft.card)}
+                      onBlur={() => saveRowReais(row.id, draft.card)}
                     />
                     <PctCell
                       value={draft.margin}

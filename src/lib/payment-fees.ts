@@ -3,9 +3,6 @@
 // valores de contingência abaixo. O servidor é quem cobra de verdade: mantenha os dois alinhados.
 import { supabase } from "@/integrations/supabase/client";
 
-// Desconto do Pix: a loja subsidia os 4%, aplicado só sobre os produtos (depois dos cupons).
-export const PIX_DISCOUNT = 0.04;
-
 export type FeeTier = { max: number; pct: number };
 type FeeRates = { tiers: FeeTier[]; cardFixedCents: number; pixFixedCents: number };
 
@@ -35,11 +32,6 @@ export async function loadAccountRates(): Promise<void> {
   }
 }
 
-/** Pix: produtos com o desconto de 4% (loja subsidia) + frete integral + taxa fixa do Pix (cliente paga). */
-export function pixTotalCents(productsAfterCouponCents: number, shippingCents: number): number {
-  return Math.round(productsAfterCouponCents * (1 - PIX_DISCOUNT)) + shippingCents + rates.pixFixedCents;
-}
-
 export function cardFeePercentFor(installmentCount: number): number {
   const tier = rates.tiers.find((t) => installmentCount <= t.max);
   return (tier ?? rates.tiers[rates.tiers.length - 1])!.pct;
@@ -49,4 +41,26 @@ export function cardFeePercentFor(installmentCount: number): number {
 export function grossUpForCardFee(baseCents: number, installmentCount: number): number {
   const pct = cardFeePercentFor(installmentCount);
   return Math.round((baseCents + rates.cardFixedCents) / (1 - pct));
+}
+
+/**
+ * Desconto da loja (espelha supabase/functions/checkout-create). O preço já traz a cobertura da taxa
+ * (R$ por unidade). A loja devolve a cobertura menos a taxa real da Asaas, sem nunca cobrar menos que
+ * recebe: `listCents` = produtos (com cupons) + frete, com a cobertura dentro.
+ */
+export function checkoutTotals(params: {
+  listCents: number;
+  coverageCents: number;
+  paymentMethod: "pix" | "credit_card";
+  installmentCount: number;
+}): { chargedCents: number; storeDiscountCents: number } {
+  const { listCents, coverageCents, paymentMethod, installmentCount } = params;
+  // Quanto a loja precisa receber (sem a cobertura), depois de pagar a taxa.
+  const baseCents = listCents - coverageCents;
+  const wantedCents =
+    paymentMethod === "pix"
+      ? baseCents + rates.pixFixedCents
+      : grossUpForCardFee(baseCents, installmentCount);
+  const chargedCents = Math.max(0, Math.min(listCents, wantedCents));
+  return { chargedCents, storeDiscountCents: listCents - chargedCents };
 }
