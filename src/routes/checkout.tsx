@@ -505,7 +505,9 @@ function CheckoutPage() {
               >
                 <span className="text-sm font-bold uppercase tracking-wide text-[#12294f]">Resumo do pedido</span>
                 <span className="text-sm font-bold text-[#12294f]">
-                  {displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : `${items.length} itens`}
+                  {displayTotalCents != null
+                    ? formatCentsToBRL(displayTotalCents)
+                    : `${items.length} ${items.length === 1 ? "item" : "itens"}`}
                   {summaryOpen ? " ▴" : " ▾"}
                 </span>
               </button>
