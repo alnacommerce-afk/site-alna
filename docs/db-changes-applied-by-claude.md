@@ -437,3 +437,6 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - `product_reviews.order_id uuid references orders(id) on delete set null`, `product_reviews.approved boolean not null default false` (avaliações antigas marcadas como aprovadas); índice único `(order_id, product_id)` quando há pedido; `orders.review_request_sent_at timestamptz`; modelo de e-mail `email_templates.id = 'review_request'`.
 - Funções publicadas: `review-order` (v1, verify_jwt false, pública: lista e grava avaliações) e `send-review-requests` (v2, verify_jwt false, exige a chave de serviço no cabeçalho; não agendada).
 - Reversão: ver o bloco de DECISOES desta data.
+
+## 07/12/2026 — marcação manual de 2 pedidos (e-mail de avaliação)
+- Por ok do dono: `orders.review_request_sent_at = now()` nos pedidos `c3c0c336-001a-451b-a160-f8b692f16d07` e `b75dbe6a-99ae-438f-9c7b-8f59b966e099` (mesmo cliente do pedido `79a722c7`, que receberá o único e-mail). Reversível: `update orders set review_request_sent_at = null where id in (...)`.

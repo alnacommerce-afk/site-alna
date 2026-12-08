@@ -5,7 +5,6 @@ import {
   CreditCard,
   Gift,
   Menu,
-  Search,
   ShieldCheck,
   ShoppingCart,
   Truck,
@@ -19,6 +18,7 @@ import { formatCentsToBRL } from "@/lib/money";
 import { useCart } from "@/lib/cart/cart-context";
 import logoAlna from "@/assets/brand/logo-alna.png";
 import { WHATSAPP_URL, WhatsappIcon } from "@/components/site/whatsapp-float-button";
+import { HeaderSearch } from "@/components/site/header-search";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,14 +64,7 @@ export function SiteHeader() {
         </a>
 
         <div className="hidden flex-1 items-center md:flex">
-          <div className="relative w-full max-w-md">
-            <input
-              type="search"
-              placeholder="Buscar produtos..."
-              className="w-full rounded-md border border-[#12294f]/15 bg-[#fcfbf8] py-2 pl-4 pr-10 text-sm outline-none focus:border-[#12294f]/40"
-            />
-            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          </div>
+          <HeaderSearch />
         </div>
 
         <nav className="ml-auto flex items-center gap-4 text-sm font-medium text-[#12294f]">

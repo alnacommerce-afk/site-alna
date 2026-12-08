@@ -323,3 +323,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Código:** `src/routes/avaliar/$orderId.tsx` (nova), `src/routes/produto/$slug.tsx` (mostra só avaliações aprovadas), `supabase/functions/review-order`, `supabase/functions/send-review-requests`, `supabase/migrations/20261207010000_product_reviews_from_orders.sql`.
 - **Reversão:** `delete from public.email_templates where id = 'review_request'; alter table public.product_reviews drop column order_id, drop column approved; alter table public.orders drop column review_request_sent_at;` e remover as duas funções.
 - **Aprovado pelo dono (07/12):** texto do e-mail `review_request` (assunto "Como foi sua compra, {nome}? Conte para a gente"). Ainda não enviado; envio e ativação do automático aguardam novo "ok".
+
+## 07/12/2026 — ajustes do site: busca, frete grátis e variações
+- **Busca enquanto digita (item 1):** campo do cabeçalho mostra até 6 produtos publicados com foto e preço "a partir de". Consulta só depois de 2 letras e 250 ms de pausa; não pesa no carregamento inicial. Código: `src/components/site/header-search.tsx`. Limite: aparece só no computador (no celular o campo já era escondido e segue assim).
+- **Banner de frete grátis (item 2):** texto "Se comprar R$ X, o frete é grátis." com pulso suave (só opacidade; some para quem pede menos movimento). Só CSS, sem imagem nova. Código: `src/components/site/free-shipping-progress.tsx`.
+- **Variações (item 5):** ao abrir o produto com várias opções, a primeira disponível já vem marcada. Ao trocar de grupo, marca a primeira opção disponível dele, sem desmarcar as outras. Várias opções podem ir ao carrinho juntas. Código: `src/routes/produto/$slug.tsx`.
+- **Ainda não feito:** item 6 (resumo do checkout), porque não tenho o texto pedido; itens 4 (Home vazia) e 8 aguardam esclarecimento do dono.
+- **Verificado no navegador (local):** busca mostra as sugestões; banner com texto e pulso; "Colher de Madeira" abre com a primeira variação marcada e o total muda ao marcar outra (R$ 4,01 → R$ 8,43).
+- **Reversão:** `git revert` do commit desta data.

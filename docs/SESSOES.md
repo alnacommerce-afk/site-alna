@@ -222,3 +222,9 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Teste do dono:** Pix no checkout gerou o QR code corretamente, com total de R$ 37,24.
 - **Não feito:** publicar a função `payment-health-check` no Supabase (aguarda o "ok" do dono).
 - **Atualização (mesmo dia):** o dono autorizou a publicação; `payment-health-check` publicada no Supabase (versão 39, verify_jwt false, como antes). Conferido no servidor que o código publicado traz o link `/admin/configuracoes/conexoes`.
+
+## 07/12/2026 — avaliação do cliente após a entrega (item 7)
+- **Feito:** página `/avaliar/<pedido>` (nota de 1 a 5 estrelas por produto e comentário opcional); avaliações novas entram sem aprovação e a vitrine mostra só as aprovadas; migration `20261207010000_product_reviews_from_orders` (já aplicada no banco); funções `review-order` e `send-review-requests` publicadas no Supabase.
+- **Aprovado pelo dono:** texto do e-mail `review_request` ("Como foi sua compra, {nome}? Conte para a gente").
+- **Não feito / pendente:** nenhum e-mail enviado; `send-review-requests` não agendada (ok do dono para ativar o envio automático); decidir sobre o e-mail de NPS (+1 dia após a entrega), que pode chegar junto; `/avaliar` não testada no navegador; tela de aprovação de avaliações ainda não existe (hoje por SQL).
+- **Commit:** `51e79a3` no main (publicado no GitHub).

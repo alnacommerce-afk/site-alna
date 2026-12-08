@@ -448,11 +448,15 @@ function ProdutoPage() {
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
-  // Com 1 só variação não há escolha real — vem pré-selecionada. Com mais de uma, começa vazio: o
-  // cliente precisa escolher pelo menos uma pra continuar, e pode marcar mais de uma ao mesmo tempo.
-  const [selectedVariantIds, setSelectedVariantIds] = useState<string[]>(
-    sellable.length === 1 && sellable[0] ? [sellable[0].id] : [],
-  );
+  // Com 1 só variação não há escolha real — vem pré-selecionada. Com mais de uma, a primeira opção
+  // disponível (com estoque) do primeiro grupo já vem marcada; o cliente pode marcar outras, inclusive
+  // de outros grupos, e todas vão para o carrinho.
+  const firstChoices = primaryGroups.length > 0 ? (primaryGroups[0]?.children ?? []) : flatOptions;
+  const preselected = firstChoices.find((v) => v.stock_quantity > 0) ?? firstChoices[0];
+  const [selectedVariantIds, setSelectedVariantIds] = useState<string[]>(() => {
+    if (sellable.length === 1 && sellable[0]) return [sellable[0].id];
+    return preselected ? [preselected.id] : [];
+  });
   const [activePrimaryId, setActivePrimaryId] = useState<string | null>(
     () => primaryGroups[0]?.primary.id ?? null,
   );
@@ -489,6 +493,17 @@ function ProdutoPage() {
     setSelectedVariantIds((prev) =>
       prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id],
     );
+  }
+
+  // Ao trocar de grupo (ex.: outra cor), mostra o grupo e marca a primeira opção disponível dele,
+  // caso nenhuma opção desse grupo já esteja marcada. As demais seleções continuam.
+  function selectPrimaryGroup(primaryId: string, children: VariantRow[]) {
+    setActivePrimaryId(primaryId);
+    setSelectedVariantIds((prev) => {
+      if (prev.some((id) => children.some((c) => c.id === id))) return prev;
+      const pick = children.find((c) => c.stock_quantity > 0) ?? children[0];
+      return pick ? [...prev, pick.id] : prev;
+    });
   }
 
   if (!product) {
@@ -856,7 +871,7 @@ function ProdutoPage() {
                     <button
                       key={primary.id}
                       type="button"
-                      onClick={() => setActivePrimaryId(primary.id)}
+                      onClick={() => selectPrimaryGroup(primary.id, children)}
                       className={`flex items-center gap-2 rounded-md border p-1.5 pr-3 text-sm ${
                         active ? "border-[#15803d] bg-[#15803d]/5" : "border-[#12294f]/15"
                       }`}
