@@ -111,6 +111,11 @@ function CheckoutPage() {
   const [shippingCents, setShippingCents] = useState<number | null>(null);
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [calculatingShipping, setCalculatingShipping] = useState(false);
+  const [deliveryDays, setDeliveryDays] = useState<number | null>(null);
+  // Resumo do pedido: aberto no computador; no celular começa recolhido para não ocupar a tela.
+  const [summaryOpen, setSummaryOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.matchMedia("(min-width: 640px)").matches,
+  );
 
   // Vem da escolha feita na página do produto (ou da última vez aqui); sem isso voltava sempre para o Pix.
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "credit_card">(() =>
@@ -207,9 +212,11 @@ function CheckoutPage() {
     setCalculatingShipping(false);
     if ("error" in result) {
       setShippingCents(null);
+      setDeliveryDays(null);
       setShippingError(result.error);
     } else {
       setShippingCents(result.priceCents);
+      setDeliveryDays(result.deliveryTimeDays);
     }
   }
 
@@ -221,6 +228,7 @@ function CheckoutPage() {
     if (cepDigits.length !== 8 || items.length === 0) {
       cepRequestRef.current++;
       setShippingCents(null);
+      setDeliveryDays(null);
       setShippingError(null);
       setCalculatingShipping(false);
       setLookingUpCep(false);
@@ -488,6 +496,56 @@ function CheckoutPage() {
               </div>
             </section>
 
+            <section className="space-y-3 rounded-lg border border-[#12294f]/10 p-4">
+              <button
+                type="button"
+                onClick={() => setSummaryOpen((open) => !open)}
+                aria-expanded={summaryOpen}
+                className="flex w-full items-center justify-between text-left"
+              >
+                <span className="text-sm font-bold uppercase tracking-wide text-[#12294f]">Resumo do pedido</span>
+                <span className="text-sm font-bold text-[#12294f]">
+                  {displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : `${items.length} itens`}
+                  {summaryOpen ? " ▴" : " ▾"}
+                </span>
+              </button>
+              {summaryOpen ? (
+                <ul className="space-y-3">
+                  {items.map((item) => (
+                    <li key={item.variantId} className="flex items-center gap-3">
+                      {item.thumbnailUrl ? (
+                        <img
+                          src={item.thumbnailUrl}
+                          alt=""
+                          width={56}
+                          height={56}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-14 w-14 flex-none rounded object-cover"
+                        />
+                      ) : (
+                        <span className="h-14 w-14 flex-none rounded bg-[#12294f]/5" />
+                      )}
+                      <div className="min-w-0 flex-1 text-sm">
+                        <p className="font-medium text-[#12294f]">{item.productTitle}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.variantName ? `${item.variantName} · ` : ""}Quantidade: {item.quantity}
+                        </p>
+                      </div>
+                      <p className="flex-none text-sm font-semibold text-[#12294f]">
+                        {formatCentsToBRL(item.priceCents * item.quantity)}
+                      </p>
+                    </li>
+                  ))}
+                  <li className="text-xs text-muted-foreground">
+                    {deliveryDays != null
+                      ? `Prazo estimado de entrega: ${deliveryDays} dias (J&T Express)`
+                      : "Prazo de entrega: informe o CEP para ver."}
+                  </li>
+                </ul>
+              ) : null}
+            </section>
+
             <section className="space-y-4">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[#12294f]">
                 Forma de pagamento
@@ -506,7 +564,7 @@ function CheckoutPage() {
                     paymentMethod === "pix" ? "border-[#15803d] bg-[#15803d]/5" : "border-[#12294f]/15"
                   }`}
                 >
-                  <RadioGroupItem value="pix" /> PIX <span className="text-xs text-[#15803d]">(-4% nos produtos)</span>
+                  <RadioGroupItem value="pix" /> PIX
                 </label>
                 <label
                   className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${

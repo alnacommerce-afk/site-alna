@@ -1,5 +1,11 @@
 # Mudanças de banco aplicadas direto no Supabase (fora de `supabase/migrations/`)
 
+## 08/12/2026 — Pedido 79a722c7 marcado como tratado
+`update orders set review_request_sent_at = now()` no pedido 79a722c7, sem enviar e-mail: o dono decidiu não disparar para compras antigas. Desfazer: `update orders set review_request_sent_at = null where id = '79a722c7-ea3b-40e9-bca5-fc60581b9750'`.
+
+## 08/12/2026 — Função send-review-requests v5 (chave obrigatória)
+Publicada com verificação da chave service_role no cabeçalho Authorization (sem a chave: 401). Sem mudança no banco.
+
 ## 08/12/2026 — Função send-review-requests v3 (só o link)
 Publicada no Supabase (projeto ogxsdptftgxrujkfscvi), sem agendamento. O link do e-mail passou de /avaliar/<pedido> para /conta/avaliacoes. Nenhuma mudança no banco. Reversão: publicar de novo a versão 2 (link /avaliar/<pedido>).
 

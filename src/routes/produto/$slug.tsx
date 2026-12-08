@@ -308,7 +308,9 @@ function RatingSummary({ extras }: { extras: Promise<ProductExtras> }) {
   return (
     <Await promise={extras} fallback={<Skeleton className="mt-2 h-5 w-40" />}>
       {({ reviews }) => {
-        if (reviews.length === 0) return null;
+        if (reviews.length === 0) {
+          return <p className="mt-2 text-sm text-muted-foreground">Ainda sem avaliações</p>;
+        }
         const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
         return (
           <div className="reveal mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -341,7 +343,12 @@ function ReviewsSection({ extras }: { extras: Promise<ProductExtras> }) {
               <h2 className="text-lg font-bold text-[#12294f]">Avaliações de quem comprou</h2>
               {reviews.length === 0 ? (
                 <p className="mt-5 text-sm text-muted-foreground">Ainda sem avaliações para este produto.</p>
-              ) : null}
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Média {(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)} de 5 ·{" "}
+                  {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}
+                </p>
+              )}
               <div className="mt-5 space-y-4">
                 {reviews.map((review, index) => (
                   <Reveal key={review.id} index={index}>

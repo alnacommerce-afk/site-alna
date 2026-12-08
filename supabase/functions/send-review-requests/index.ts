@@ -23,6 +23,12 @@ function jsonResponse(body: unknown, status = 200) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Só o agendador (que envia a chave de serviço) pode disparar. Sem isso, qualquer pessoa com a URL enviaria e-mails.
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!serviceKey || req.headers.get("authorization") !== `Bearer ${serviceKey}`) {
+    return jsonResponse({ error: "Não autorizado." }, 401);
+  }
+
   const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const dryRun = new URL(req.url).searchParams.get("dryRun") === "1";
 
