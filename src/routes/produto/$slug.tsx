@@ -335,11 +335,13 @@ function RatingSummary({ extras }: { extras: Promise<ProductExtras> }) {
 function ReviewsSection({ extras }: { extras: Promise<ProductExtras> }) {
   return (
     <Await promise={extras} fallback={null}>
-      {({ reviews }) =>
-        reviews.length === 0 ? null : (
-          <section className="border-t py-12">
+      {({ reviews }) => (
+          <section className="border-t bg-[#fcfbf8] py-12">
             <div className="mx-auto max-w-4xl px-4">
               <h2 className="text-lg font-bold text-[#12294f]">Avaliações de quem comprou</h2>
+              {reviews.length === 0 ? (
+                <p className="mt-5 text-sm text-muted-foreground">Ainda sem avaliações para este produto.</p>
+              ) : null}
               <div className="mt-5 space-y-4">
                 {reviews.map((review, index) => (
                   <Reveal key={review.id} index={index}>
@@ -365,8 +367,7 @@ function ReviewsSection({ extras }: { extras: Promise<ProductExtras> }) {
               </div>
             </div>
           </section>
-        )
-      }
+      )}
     </Await>
   );
 }
@@ -843,8 +844,7 @@ function ProdutoPage() {
                     : "border-[#12294f]/15"
                 }`}
               >
-                <RadioGroupItem value="pix" /> PIX{" "}
-                <span className="text-xs text-[#15803d]">(-4%)</span>
+                <RadioGroupItem value="pix" /> PIX
               </label>
               <label
                 className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${

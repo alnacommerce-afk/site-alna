@@ -22,6 +22,7 @@ const MARKETING_PATHS = [
   "/admin/emails",
   "/admin/marketing/nps",
   "/admin/marketing/ideias-post",
+  "/admin/marketing/avaliacoes",
 ];
 const FRETE_PATHS = ["/admin/marketing/gasto-frete", "/admin/medidas"];
 const METRICAS_PATHS = ["/admin/metricas", "/admin/marketing/campanhas"];
@@ -179,6 +180,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <NavItem to="/admin/emails">E-mails enviados</NavItem>
             <NavItem to="/admin/marketing/nps">NPS</NavItem>
             <NavItem to="/admin/marketing/ideias-post">Ideias de Post</NavItem>
+            <NavItem to="/admin/marketing/avaliacoes">Avaliações</NavItem>
           </NavGroup>
 
           <NavGroup id="frete" title="Frete" paths={FRETE_PATHS}>

@@ -47,6 +47,7 @@ import { Route as AdminEstoqueIndexRouteImport } from './routes/admin/estoque/in
 import { Route as AdminMedidasIndexRouteImport } from './routes/admin/medidas/index'
 import { Route as AdminPedidosIndexRouteImport } from './routes/admin/pedidos/index'
 import { Route as AdminCatalogoIdEditarRouteImport } from './routes/admin/catalogo/$id/editar'
+import { Route as AdminMarketingAvaliacoesIndexRouteImport } from './routes/admin/marketing/avaliacoes/index'
 import { Route as AdminMarketingCampanhasIndexRouteImport } from './routes/admin/marketing/campanhas/index'
 import { Route as AdminMarketingCarrinhosIndexRouteImport } from './routes/admin/marketing/carrinhos/index'
 import { Route as AdminMarketingCuponsIndexRouteImport } from './routes/admin/marketing/cupons/index'
@@ -252,6 +253,12 @@ const AdminCatalogoIdEditarRoute = AdminCatalogoIdEditarRouteImport.update({
   path: '/admin/catalogo/$id/editar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMarketingAvaliacoesIndexRoute =
+  AdminMarketingAvaliacoesIndexRouteImport.update({
+    id: '/admin/marketing/avaliacoes/',
+    path: '/admin/marketing/avaliacoes/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminMarketingCampanhasIndexRoute =
   AdminMarketingCampanhasIndexRouteImport.update({
     id: '/admin/marketing/campanhas/',
@@ -345,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/admin/medidas/': typeof AdminMedidasIndexRoute
   '/admin/pedidos/': typeof AdminPedidosIndexRoute
   '/admin/catalogo/$id/editar': typeof AdminCatalogoIdEditarRoute
+  '/admin/marketing/avaliacoes/': typeof AdminMarketingAvaliacoesIndexRoute
   '/admin/marketing/campanhas/': typeof AdminMarketingCampanhasIndexRoute
   '/admin/marketing/carrinhos/': typeof AdminMarketingCarrinhosIndexRoute
   '/admin/marketing/cupons/': typeof AdminMarketingCuponsIndexRoute
@@ -394,6 +402,7 @@ export interface FileRoutesByTo {
   '/admin/medidas': typeof AdminMedidasIndexRoute
   '/admin/pedidos': typeof AdminPedidosIndexRoute
   '/admin/catalogo/$id/editar': typeof AdminCatalogoIdEditarRoute
+  '/admin/marketing/avaliacoes': typeof AdminMarketingAvaliacoesIndexRoute
   '/admin/marketing/campanhas': typeof AdminMarketingCampanhasIndexRoute
   '/admin/marketing/carrinhos': typeof AdminMarketingCarrinhosIndexRoute
   '/admin/marketing/cupons': typeof AdminMarketingCuponsIndexRoute
@@ -444,6 +453,7 @@ export interface FileRoutesById {
   '/admin/medidas/': typeof AdminMedidasIndexRoute
   '/admin/pedidos/': typeof AdminPedidosIndexRoute
   '/admin/catalogo/$id/editar': typeof AdminCatalogoIdEditarRoute
+  '/admin/marketing/avaliacoes/': typeof AdminMarketingAvaliacoesIndexRoute
   '/admin/marketing/campanhas/': typeof AdminMarketingCampanhasIndexRoute
   '/admin/marketing/carrinhos/': typeof AdminMarketingCarrinhosIndexRoute
   '/admin/marketing/cupons/': typeof AdminMarketingCuponsIndexRoute
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/admin/medidas/'
     | '/admin/pedidos/'
     | '/admin/catalogo/$id/editar'
+    | '/admin/marketing/avaliacoes/'
     | '/admin/marketing/campanhas/'
     | '/admin/marketing/carrinhos/'
     | '/admin/marketing/cupons/'
@@ -544,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin/medidas'
     | '/admin/pedidos'
     | '/admin/catalogo/$id/editar'
+    | '/admin/marketing/avaliacoes'
     | '/admin/marketing/campanhas'
     | '/admin/marketing/carrinhos'
     | '/admin/marketing/cupons'
@@ -593,6 +605,7 @@ export interface FileRouteTypes {
     | '/admin/medidas/'
     | '/admin/pedidos/'
     | '/admin/catalogo/$id/editar'
+    | '/admin/marketing/avaliacoes/'
     | '/admin/marketing/campanhas/'
     | '/admin/marketing/carrinhos/'
     | '/admin/marketing/cupons/'
@@ -643,6 +656,7 @@ export interface RootRouteChildren {
   AdminMedidasIndexRoute: typeof AdminMedidasIndexRoute
   AdminPedidosIndexRoute: typeof AdminPedidosIndexRoute
   AdminCatalogoIdEditarRoute: typeof AdminCatalogoIdEditarRoute
+  AdminMarketingAvaliacoesIndexRoute: typeof AdminMarketingAvaliacoesIndexRoute
   AdminMarketingCampanhasIndexRoute: typeof AdminMarketingCampanhasIndexRoute
   AdminMarketingCarrinhosIndexRoute: typeof AdminMarketingCarrinhosIndexRoute
   AdminMarketingCuponsIndexRoute: typeof AdminMarketingCuponsIndexRoute
@@ -922,6 +936,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCatalogoIdEditarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/marketing/avaliacoes/': {
+      id: '/admin/marketing/avaliacoes/'
+      path: '/admin/marketing/avaliacoes'
+      fullPath: '/admin/marketing/avaliacoes/'
+      preLoaderRoute: typeof AdminMarketingAvaliacoesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/marketing/campanhas/': {
       id: '/admin/marketing/campanhas/'
       path: '/admin/marketing/campanhas'
@@ -1027,6 +1048,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminMedidasIndexRoute: AdminMedidasIndexRoute,
   AdminPedidosIndexRoute: AdminPedidosIndexRoute,
   AdminCatalogoIdEditarRoute: AdminCatalogoIdEditarRoute,
+  AdminMarketingAvaliacoesIndexRoute: AdminMarketingAvaliacoesIndexRoute,
   AdminMarketingCampanhasIndexRoute: AdminMarketingCampanhasIndexRoute,
   AdminMarketingCarrinhosIndexRoute: AdminMarketingCarrinhosIndexRoute,
   AdminMarketingCuponsIndexRoute: AdminMarketingCuponsIndexRoute,

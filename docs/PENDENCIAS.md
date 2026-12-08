@@ -1,5 +1,7 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**08/12/2026 — Avaliações visíveis:** as 3 avaliações de teste do dono estão com `approved = false` (escondidas). Publicar em Marketing > Avaliações. Pendente: restringir a leitura pública de `product_reviews` (hoje a política "Public can read reviews" deixa ler também as escondidas); e decidir se o checkout mantém "(-4% nos produtos)".
+
 **08/12/2026 — Avaliações em /conta:** aba "Avaliações" criada; e-mail de avaliação aponta para /conta/avaliacoes. Pendente: ok do dono para o envio do e-mail ao cliente do pedido 79a722c7 (precisa da chave de serviço do Supabase ou disparo pelo painel) e para a ativação automática (mesma chave). NPS: sem mudança.
 
 **07/12/2026 — Avaliação do cliente após a entrega (item 7):**
