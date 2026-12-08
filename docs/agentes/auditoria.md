@@ -81,3 +81,12 @@ Acrescenta sempre; nunca apaga. Cada entrada: data, computador, o que foi verifi
 - **Console:** sem erros.
 - **Observação (não é deste ajuste):** ao entrar numa categoria aparece o pop-up "Seja bem-vindo" com cupom de 2%, a captação de e-mail já existente.
 - **Veredito:** FEITO para os botões de categoria (desktop e celular). Não verificado: o restante da loja e o robô do Google.
+
+## 08/12/2026 — Checkout: "item" no singular no título do resumo (commit 2c0c3b9)
+- **Computador:** HOME.
+- **Verificado ao vivo (store.alna.sale):**
+  - Checkout com 2 itens mostra "2 itens" no resumo (prova: texto da página).
+  - Bundle publicado do checkout contém `e.length===1?'item':'itens'`, portanto o singular está no ar; o caso de 1 item não foi reproduzido na tela porque o carrinho de teste ficou instável entre navegações.
+  - Produto "Socador de Feijão": PIX sem "(-4%)" e "Ainda sem avaliações" quando não há avaliação.
+- **Não verificado:** caso de 1 item na tela; /conta/avaliacoes e Marketing > Avaliações (exigem login do dono); prazo de entrega com CEP real.
+- **Veredito:** FEITO (plural e bundle com singular), PARCIAL no teste visual do singular.
