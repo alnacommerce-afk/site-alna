@@ -85,6 +85,7 @@ async function fetchExtras(productId: string, categoryId: string | null): Promis
         .from("product_reviews")
         .select("id, author_name, rating, comment, created_at")
         .eq("product_id", productId)
+        .eq("approved", true)
         .order("created_at", { ascending: false }),
     ]);
     return { related: (related ?? []) as RelatedRow[], reviews: (reviews ?? []) as ReviewRow[] };

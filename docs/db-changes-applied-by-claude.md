@@ -431,3 +431,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Migração `card_fee_fixed_cents` (arquivo `supabase/migrations/20261207000000_card_fee_fixed_cents.sql`, aplicada no projeto ogxsdptftgxrujkfscvi): `product_variants.card_fee_fixed_cents integer not null default 100 check (>= 0)`; `order_payment_snapshot.coverage_cents integer` e `store_discount_cents integer`. Aditiva. Reversível: `alter table public.product_variants drop column card_fee_fixed_cents; alter table public.order_payment_snapshot drop column coverage_cents, drop column store_discount_cents;`.
 - Atenção: ao abrir a Precificação, o recálculo automático grava os novos preços (cobertura de R$ 1 no lugar do % de cartão), como já acontecia com os demais %.
 - Função publicada: `checkout-create` versão 107 (verify_jwt false).
+
+## 07/12/2026 — avaliações ligadas ao pedido (migração `product_reviews_from_orders`)
+- Migração aplicada no projeto ogxsdptftgxrujkfscvi; arquivo no repositório: `supabase/migrations/20261207010000_product_reviews_from_orders.sql`.
+- `product_reviews.order_id uuid references orders(id) on delete set null`, `product_reviews.approved boolean not null default false` (avaliações antigas marcadas como aprovadas); índice único `(order_id, product_id)` quando há pedido; `orders.review_request_sent_at timestamptz`; modelo de e-mail `email_templates.id = 'review_request'`.
+- Funções publicadas: `review-order` (v1, verify_jwt false, pública: lista e grava avaliações) e `send-review-requests` (v2, verify_jwt false, exige a chave de serviço no cabeçalho; não agendada).
+- Reversão: ver o bloco de DECISOES desta data.

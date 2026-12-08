@@ -987,30 +987,43 @@ export type Database = {
       }
       product_reviews: {
         Row: {
+          approved: boolean
           author_name: string
           comment: string | null
           created_at: string
           id: string
+          order_id: string | null
           product_id: string
           rating: number
         }
         Insert: {
+          approved?: boolean
           author_name: string
           comment?: string | null
           created_at?: string
           id?: string
+          order_id?: string | null
           product_id: string
           rating: number
         }
         Update: {
+          approved?: boolean
           author_name?: string
           comment?: string | null
           created_at?: string
           id?: string
+          order_id?: string | null
           product_id?: string
           rating?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "product_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "product_reviews_product_id_fkey"
             columns: ["product_id"]

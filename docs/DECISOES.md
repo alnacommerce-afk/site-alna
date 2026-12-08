@@ -314,3 +314,12 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Código:** `src/lib/payment-fees.ts` (`checkoutTotals`), `src/routes/checkout.tsx`, `src/routes/admin/marketing/precificacao/index.tsx`, `src/routes/produto/$slug.tsx`, `src/components/site/promoted-coupon-box.tsx`, `supabase/functions/checkout-create/index.ts`.
 - **Reversão:** voltar o commit anterior deste bloco e reaplicar a publicação do `checkout-create`; a coluna nova pode ficar (padrão 100, sem efeito sem o código).
 - **Pendente:** e-mail de avaliação após entrega (item 7, com o ok do dono ao texto e à lista de destinatários) e compra de teste no Pix e no cartão pelo dono.
+
+## 07/12/2026 — avaliação do cliente após a entrega (item 7, em construção)
+- **Pedido do dono:** "Sim, monte o e-mail". Fluxo: e-mail "Como foi sua compra?" depois da entrega, para quem já comprou; página `/avaliar/<pedido>` com nota de 1 a 5 estrelas por produto e comentário opcional.
+- **Aprovação:** toda avaliação nova entra com `approved = false` e só aparece na página do produto depois de aprovada pelo dono (hoje por SQL: `update product_reviews set approved = true where id = ...`; tela de aprovação ainda não existe). Avaliações antigas (sem pedido) ficaram aprovadas.
+- **Envio:** função `send-review-requests` (só dispara por pg_cron com a chave de serviço; ainda NÃO agendada). Hoje há 3 pedidos entregues, 1 cliente, 0 bloqueados. Nenhum e-mail foi enviado.
+- **Pendente do dono:** aprovar o texto do e-mail; decidir se ativa o envio automático (hora em hora); decidir sobre o e-mail de NPS (`process-post-purchase-nps`, +1 dia após entrega), que pode chegar junto com este.
+- **Código:** `src/routes/avaliar/$orderId.tsx` (nova), `src/routes/produto/$slug.tsx` (mostra só avaliações aprovadas), `supabase/functions/review-order`, `supabase/functions/send-review-requests`, `supabase/migrations/20261207010000_product_reviews_from_orders.sql`.
+- **Reversão:** `delete from public.email_templates where id = 'review_request'; alter table public.product_reviews drop column order_id, drop column approved; alter table public.orders drop column review_request_sent_at;` e remover as duas funções.
+- **Aprovado pelo dono (07/12):** texto do e-mail `review_request` (assunto "Como foi sua compra, {nome}? Conte para a gente"). Ainda não enviado; envio e ativação do automático aguardam novo "ok".

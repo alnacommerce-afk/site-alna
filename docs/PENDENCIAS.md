@@ -1,5 +1,11 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**07/12/2026 — Avaliação do cliente após a entrega (item 7):**
+- Código pronto e no repositório: página `/avaliar/<pedido>`, avaliações só aparecem na vitrine após aprovação (`approved`), migration `20261207010000_product_reviews_from_orders`. Funções `review-order` e `send-review-requests` publicadas no Supabase (esta última **não agendada**).
+- **Texto do e-mail aprovado pelo dono** (registrado em `docs/DECISOES.md`). Hoje: 3 pedidos entregues, 1 cliente, nenhum enviado.
+- **Aguarda o dono:** (1) ok para enviar a esse cliente; (2) ok para ativar o envio automático (hora em hora); (3) decidir sobre o e-mail de NPS (+1 dia após a entrega), que pode chegar junto.
+- **Pendente do Claude:** conferir `/avaliar` no navegador; criar tela de aprovação de avaliações no admin (hoje só por SQL).
+
 **21/11/2026 — Precificação e checkout (estado atual):**
 - No ar: tela de precificação com coluna "Margem p/ promo" (padrão 0). Desconto no anúncio em 0% em todas as variações (até o Google entender).
 - Commits no GitHub (`0a81b91`, `cf37825`): imposto somado por cima do valor de venda; checkout com a taxa da Asaas paga pelo cliente (cartão e Pix), taxas lidas pela API.
