@@ -1,5 +1,7 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**08/12/2026 — Avaliações em /conta:** aba "Avaliações" criada; e-mail de avaliação aponta para /conta/avaliacoes. Pendente: ok do dono para o envio do e-mail ao cliente do pedido 79a722c7 (precisa da chave de serviço do Supabase ou disparo pelo painel) e para a ativação automática (mesma chave). NPS: sem mudança.
+
 **07/12/2026 — Avaliação do cliente após a entrega (item 7):**
 - Código pronto e no repositório: página `/avaliar/<pedido>`, avaliações só aparecem na vitrine após aprovação (`approved`), migration `20261207010000_product_reviews_from_orders`. Funções `review-order` e `send-review-requests` publicadas no Supabase (esta última **não agendada**).
 - **Texto do e-mail aprovado pelo dono** (registrado em `docs/DECISOES.md`). Hoje: 3 pedidos entregues, 1 cliente, nenhum enviado.

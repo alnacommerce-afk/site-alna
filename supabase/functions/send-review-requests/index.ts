@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
       const rendered = await renderEmailTemplate(admin, "review_request", {
         nome: firstName,
         pedido_curto: order.id.slice(0, 8),
-        link_avaliar: `${SITE_URL}/avaliar/${order.id}`,
+        link_avaliar: `${SITE_URL}/conta/avaliacoes`,
       });
       if (!rendered) continue; // modelo ausente: não marca, tenta de novo depois
       const result = await sendEmail(resendKey, {

@@ -27,6 +27,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminMetricasRouteImport } from './routes/admin/metricas'
 import { Route as AvaliarOrderIdRouteImport } from './routes/avaliar/$orderId'
 import { Route as ContaIndexRouteImport } from './routes/conta/index'
+import { Route as ContaAvaliacoesRouteImport } from './routes/conta/avaliacoes'
 import { Route as ContaCarrinhoRouteImport } from './routes/conta/carrinho'
 import { Route as ContaLoginRouteImport } from './routes/conta/login'
 import { Route as ContaRedefinirSenhaRouteImport } from './routes/conta/redefinir-senha'
@@ -145,6 +146,11 @@ const AvaliarOrderIdRoute = AvaliarOrderIdRouteImport.update({
 const ContaIndexRoute = ContaIndexRouteImport.update({
   id: '/conta/',
   path: '/conta/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContaAvaliacoesRoute = ContaAvaliacoesRouteImport.update({
+  id: '/conta/avaliacoes',
+  path: '/conta/avaliacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContaCarrinhoRoute = ContaCarrinhoRouteImport.update({
@@ -317,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/metricas': typeof AdminMetricasRoute
   '/avaliar/$orderId': typeof AvaliarOrderIdRoute
+  '/conta/avaliacoes': typeof ContaAvaliacoesRoute
   '/conta/carrinho': typeof ContaCarrinhoRoute
   '/conta/login': typeof ContaLoginRoute
   '/conta/redefinir-senha': typeof ContaRedefinirSenhaRoute
@@ -365,6 +372,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/metricas': typeof AdminMetricasRoute
   '/avaliar/$orderId': typeof AvaliarOrderIdRoute
+  '/conta/avaliacoes': typeof ContaAvaliacoesRoute
   '/conta/carrinho': typeof ContaCarrinhoRoute
   '/conta/login': typeof ContaLoginRoute
   '/conta/redefinir-senha': typeof ContaRedefinirSenhaRoute
@@ -414,6 +422,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/admin/metricas': typeof AdminMetricasRoute
   '/avaliar/$orderId': typeof AvaliarOrderIdRoute
+  '/conta/avaliacoes': typeof ContaAvaliacoesRoute
   '/conta/carrinho': typeof ContaCarrinhoRoute
   '/conta/login': typeof ContaLoginRoute
   '/conta/redefinir-senha': typeof ContaRedefinirSenhaRoute
@@ -464,6 +473,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/metricas'
     | '/avaliar/$orderId'
+    | '/conta/avaliacoes'
     | '/conta/carrinho'
     | '/conta/login'
     | '/conta/redefinir-senha'
@@ -512,6 +522,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/metricas'
     | '/avaliar/$orderId'
+    | '/conta/avaliacoes'
     | '/conta/carrinho'
     | '/conta/login'
     | '/conta/redefinir-senha'
@@ -560,6 +571,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/metricas'
     | '/avaliar/$orderId'
+    | '/conta/avaliacoes'
     | '/conta/carrinho'
     | '/conta/login'
     | '/conta/redefinir-senha'
@@ -609,6 +621,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMetricasRoute: typeof AdminMetricasRoute
   AvaliarOrderIdRoute: typeof AvaliarOrderIdRoute
+  ContaAvaliacoesRoute: typeof ContaAvaliacoesRoute
   ContaCarrinhoRoute: typeof ContaCarrinhoRoute
   ContaLoginRoute: typeof ContaLoginRoute
   ContaRedefinirSenhaRoute: typeof ContaRedefinirSenhaRoute
@@ -767,6 +780,13 @@ declare module '@tanstack/react-router' {
       path: '/conta'
       fullPath: '/conta/'
       preLoaderRoute: typeof ContaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conta/avaliacoes': {
+      id: '/conta/avaliacoes'
+      path: '/conta/avaliacoes'
+      fullPath: '/conta/avaliacoes'
+      preLoaderRoute: typeof ContaAvaliacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conta/carrinho': {
@@ -985,6 +1005,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminMetricasRoute: AdminMetricasRoute,
   AvaliarOrderIdRoute: AvaliarOrderIdRoute,
+  ContaAvaliacoesRoute: ContaAvaliacoesRoute,
   ContaCarrinhoRoute: ContaCarrinhoRoute,
   ContaLoginRoute: ContaLoginRoute,
   ContaRedefinirSenhaRoute: ContaRedefinirSenhaRoute,

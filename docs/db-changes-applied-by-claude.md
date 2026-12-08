@@ -1,5 +1,8 @@
 # Mudanças de banco aplicadas direto no Supabase (fora de `supabase/migrations/`)
 
+## 08/12/2026 — Função send-review-requests v3 (só o link)
+Publicada no Supabase (projeto ogxsdptftgxrujkfscvi), sem agendamento. O link do e-mail passou de /avaliar/<pedido> para /conta/avaliacoes. Nenhuma mudança no banco. Reversão: publicar de novo a versão 2 (link /avaliar/<pedido>).
+
 ## 16/11/2026 — Verificação obrigatória (somente código/dependência)
 Tipo de `window.dataLayer` declarado em `src/lib/analytics/gtm.ts`; `@supabase/supabase-js` alinhado à versão 2.119.0 em package.json/bun.lock para resolver a dependência ausente no verificador. Nenhuma alteração no banco, política, função publicada ou medição comercial. Reversão: remover a declaração e restaurar a versão anterior da dependência, ciente de que os erros de verificação voltam.
 
