@@ -349,3 +349,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Impacto avaliado:** a Home ganha uma consulta pequena (uma linha), feita depois da página carregar, no mesmo padrão do frete grátis que já existia. Nenhuma imagem ou script novo. O banner começa oculto, então não há salto de layout nem promessa se a consulta falhar.
 - **Variações (produto):** só uma opção fica marcada por vez; marcar outra desmarca a anterior. A primeira opção disponível já vem marcada. Isto revoga a decisão anterior "várias opções podem ir ao carrinho juntas". Código: `src/routes/produto/$slug.tsx`, `home-cloudflare/index.html`.
 - **Reversão:** `git revert` dos commits desta data.
+
+## 09/12/2026 — Produto: sai a caixa "Forma de pagamento"
+- **Pedido do dono:** a caixa PIX / Cartão de crédito na página do produto não faz mais sentido; removida.
+- **Impacto avaliado:** essa escolha não mudava preço na página do produto; só era gravada para o checkout. O checkout continua escolhendo PIX ou Cartão na própria tela, com o valor certo. A frase "Aproveite o desconto da loja no PIX" fica.
+- **Código:** `src/routes/produto/$slug.tsx` (caixa e estado removidos).
+- **Reversão:** `git revert` do commit desta data.

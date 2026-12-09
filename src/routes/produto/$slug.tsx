@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const SITE_URL = "https://store.alna.sale";
@@ -469,9 +468,6 @@ function ProdutoPage() {
     () => primaryGroups[0]?.primary.id ?? null,
   );
   const [quantity, setQuantity] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">(() =>
-    getSavedCheckoutInfo().paymentMethod === "cartao" ? "cartao" : "pix",
-  );
   const [cep, setCep] = useState(() => getSavedCheckoutInfo().zip ?? "");
   const [checkingShipping, setCheckingShipping] = useState(false);
   const [shippingResult, setShippingResult] = useState<{
@@ -830,38 +826,6 @@ function ProdutoPage() {
               ) : null}
             </>
           ) : null}
-
-          <div className="mt-5 space-y-1.5">
-            <Label>Forma de pagamento</Label>
-            <RadioGroup
-              value={paymentMethod}
-              onValueChange={(v) => {
-                const method = v === "cartao" ? "cartao" : "pix";
-                setPaymentMethod(method);
-                saveCheckoutInfo({ paymentMethod: method });
-              }}
-              className="grid grid-cols-2 gap-2"
-            >
-              <label
-                className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${
-                  paymentMethod === "pix"
-                    ? "border-[#15803d] bg-[#15803d]/5"
-                    : "border-[#12294f]/15"
-                }`}
-              >
-                <RadioGroupItem value="pix" /> PIX
-              </label>
-              <label
-                className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${
-                  paymentMethod === "cartao"
-                    ? "border-[#15803d] bg-[#15803d]/5"
-                    : "border-[#12294f]/15"
-                }`}
-              >
-                <RadioGroupItem value="cartao" /> Cartão de crédito
-              </label>
-            </RadioGroup>
-          </div>
 
           {primaryGroups.length > 0 ? (
             <div className="mt-5 space-y-3">
