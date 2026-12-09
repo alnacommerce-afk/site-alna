@@ -69,6 +69,7 @@ p,h1,h2{margin:0}
 @media(max-width:639px){.hero-img{height:432px;overflow:hidden}.hero-img img{height:494px;position:relative;top:-14px}.badges{top:278px}}
 .badges{position:absolute;left:0;right:0;top:58%;display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:0 1rem 1rem}
 .badge{display:flex;align-items:center;gap:.625rem;border-radius:1rem;padding:.625rem 1rem;box-shadow:0 20px 25px -5px rgba(0,0,0,.3);text-align:left;line-height:1.15}
+.badge[hidden]{display:none}
 .badge .ic{font-size:1.5rem}
 .badge small{display:block;font-size:.625rem;font-weight:700;text-transform:uppercase}
 .b-pink{background:#ec4899;color:#fff}.b-pink small{opacity:.9}.b-pink strong{font-size:1.5rem;font-weight:900}
@@ -239,7 +240,7 @@ p,h1,h2{margin:0}
   <div class="hero-img">
    <img src="/assets/hero-setembro-face.webp" width="1344" height="752" fetchpriority="high" decoding="async" alt="Modelo da ALNA sorrindo com os braços abertos, indicando as ofertas do mês e o frete grátis">
    <div class="badges">
-    <div class="badge b-pink"><svg class="ic"><use href="#i-flame"/></svg><div><small>Até</small><strong>20% OFF</strong><small>em toda a loja</small></div></div>
+    <div class="badge b-pink" id="badge-desconto" hidden><svg class="ic"><use href="#i-flame"/></svg><div><small>Até</small><strong data-desc-pct>0% OFF</strong><small>em toda a loja</small></div></div>
     <div class="badge b-white"><svg class="ic"><use href="#i-truck"/></svg><div><small>Aqui tem</small><strong>Frete grátis</strong><small data-frete-min="acima de {valor}">acima do valor mínimo</small></div></div>
    </div>
   </div>
@@ -412,6 +413,10 @@ function run(){
 fetch(U+'/rest/v1/site_settings?select=free_shipping_threshold_cents&id=eq.default',{headers:{apikey:K,Accept:'application/json'}})
 .then(function(r){return r.ok?r.json():[];})
 .then(function(d){var c=d&&d[0]&&d[0].free_shipping_threshold_cents;if(!(c>0))return;var t=brl(c);var els=document.querySelectorAll('[data-frete-min]');for(var i=0;i<els.length;i++)els[i].textContent=els[i].getAttribute('data-frete-min').replace('{valor}',t);})
+.catch(function(){});
+fetch(U+'/rest/v1/product_variants?select=discount_pct&discount_pct=gt.0&order=discount_pct.desc&limit=1',{headers:{apikey:K,Accept:'application/json'}})
+.then(function(r){return r.ok?r.json():[];})
+.then(function(d){var p=d&&d[0]&&Number(d[0].discount_pct);if(!(p>0&&p<100))return;var el=document.querySelector('[data-desc-pct]');var b=document.getElementById('badge-desconto');if(!el||!b)return;el.textContent=p+'% OFF';b.hidden=false;})
 .catch(function(){});
 }
 function later(){if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:3000});else setTimeout(run,1500);}

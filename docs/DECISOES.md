@@ -343,3 +343,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Impacto avaliado:** não adiciona peso, requisição nem script; só reorganiza elementos existentes. Lógica de cálculo e de envio do pedido não mudou. No celular, o resumo recolhido continua mostrando o Total no cabeçalho.
 - **Código:** `src/routes/checkout.tsx` (seções "Resumo do pedido" e "Forma de pagamento").
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — Banner de desconto na Home e variação de uma só opção
+- **Banner "Até X% OFF em toda a loja" (Home):** antes era texto fixo "20%". Agora mostra o maior "Desconto no anúncio" cadastrado em `/admin/marketing/precificacao` (só produtos publicados). Quando for zero, o banner some. Hoje todas as 86 variações estão com 0%, então o banner fica oculto.
+- **Impacto avaliado:** a Home ganha uma consulta pequena (uma linha), feita depois da página carregar, no mesmo padrão do frete grátis que já existia. Nenhuma imagem ou script novo. O banner começa oculto, então não há salto de layout nem promessa se a consulta falhar.
+- **Variações (produto):** só uma opção fica marcada por vez; marcar outra desmarca a anterior. A primeira opção disponível já vem marcada. Isto revoga a decisão anterior "várias opções podem ir ao carrinho juntas". Código: `src/routes/produto/$slug.tsx`, `home-cloudflare/index.html`.
+- **Reversão:** `git revert` dos commits desta data.

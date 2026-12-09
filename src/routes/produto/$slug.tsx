@@ -497,20 +497,18 @@ function ProdutoPage() {
   // The photo behind the zoom and the cart thumbnail: the selected one, or the cover while the video plays.
   const currentImage = selectedMedia?.kind === "image" ? selectedMedia.image : images[0];
 
+  // Só uma variação marcada por vez: marcar uma desmarca a anterior.
   function toggleVariant(id: string) {
-    setSelectedVariantIds((prev) =>
-      prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id],
-    );
+    setSelectedVariantIds([id]);
   }
 
-  // Ao trocar de grupo (ex.: outra cor), mostra o grupo e marca a primeira opção disponível dele,
-  // caso nenhuma opção desse grupo já esteja marcada. As demais seleções continuam.
+  // Ao trocar de grupo (ex.: outra cor), mostra o grupo e marca só a primeira opção disponível dele.
   function selectPrimaryGroup(primaryId: string, children: VariantRow[]) {
     setActivePrimaryId(primaryId);
     setSelectedVariantIds((prev) => {
       if (prev.some((id) => children.some((c) => c.id === id))) return prev;
       const pick = children.find((c) => c.stock_quantity > 0) ?? children[0];
-      return pick ? [...prev, pick.id] : prev;
+      return pick ? [pick.id] : prev;
     });
   }
 
