@@ -337,3 +337,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Ainda não feito:** item 6 (resumo do checkout), porque não tenho o texto pedido; itens 4 (Home vazia) e 8 aguardam esclarecimento do dono.
 - **Verificado no navegador (local):** busca mostra as sugestões; banner com texto e pulso; "Colher de Madeira" abre com a primeira variação marcada e o total muda ao marcar outra (R$ 4,01 → R$ 8,43).
 - **Reversão:** `git revert` do commit desta data.
+
+## 08/12/2026 — Checkout: resumo e pagamento em caixas únicas
+- **Pedido do dono:** os totais (Subtotal, desconto, frete, desconto da loja, Total) ficam dentro da caixa "Resumo do pedido". A caixa "Forma de pagamento" (PIX e Cartão de crédito, como já era) recebe o botão "Finalizar pedido" no fim, dentro da mesma caixa.
+- **Impacto avaliado:** não adiciona peso, requisição nem script; só reorganiza elementos existentes. Lógica de cálculo e de envio do pedido não mudou. No celular, o resumo recolhido continua mostrando o Total no cabeçalho.
+- **Código:** `src/routes/checkout.tsx` (seções "Resumo do pedido" e "Forma de pagamento").
+- **Reversão:** `git revert` do commit desta data.

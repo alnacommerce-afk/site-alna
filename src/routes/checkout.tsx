@@ -546,9 +546,46 @@ function CheckoutPage() {
                   </li>
                 </ul>
               ) : null}
+              {summaryOpen ? (
+                <div className="space-y-2 border-t pt-3">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span>{formatCentsToBRL(subtotalCents)}</span>
+                  </div>
+                  {discountCents > 0 ? (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        Desconto ({eligibleCoupons.map((c) => c.code).join(" + ")}
+                        {eligibleCoupons.length > 1 ? ` = -${discountPercent}%` : ""})
+                      </span>
+                      <span className="text-[#15803d]">-{formatCentsToBRL(discountCents)}</span>
+                    </div>
+                  ) : null}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Frete (J&amp;T Express)</span>
+                    <span>
+                      {shippingCents == null
+                        ? "—"
+                        : shippingCents === 0
+                          ? "Grátis"
+                          : formatCentsToBRL(shippingCents)}
+                    </span>
+                  </div>
+                  {storeDiscountCents > 0 ? (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Desconto da loja</span>
+                      <span className="text-[#15803d]">-{formatCentsToBRL(storeDiscountCents)}</span>
+                    </div>
+                  ) : null}
+                  <div className="flex items-center justify-between pt-1 text-base font-bold text-[#12294f]">
+                    <span>Total</span>
+                    <span>{displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : "—"}</span>
+                  </div>
+                </div>
+              ) : null}
             </section>
 
-            <section className="space-y-4">
+            <section className="space-y-4 rounded-lg border border-[#12294f]/10 p-5">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[#12294f]">
                 Forma de pagamento
               </h2>
@@ -646,47 +683,11 @@ function CheckoutPage() {
                   </div>
                 </div>
               ) : null}
-            </section>
-
-            <section className="space-y-2 rounded-lg border border-[#12294f]/10 p-5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatCentsToBRL(subtotalCents)}</span>
-              </div>
-              {discountCents > 0 ? (
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">
-                    Desconto ({eligibleCoupons.map((c) => c.code).join(" + ")}
-                    {eligibleCoupons.length > 1 ? ` = -${discountPercent}%` : ""})
-                  </span>
-                  <span className="text-[#15803d]">-{formatCentsToBRL(discountCents)}</span>
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Frete (J&amp;T Express)</span>
-                <span>
-                  {shippingCents == null
-                    ? "—"
-                    : shippingCents === 0
-                      ? "Grátis"
-                      : formatCentsToBRL(shippingCents)}
-                </span>
-              </div>
-              {storeDiscountCents > 0 ? (
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Desconto da loja</span>
-                  <span className="text-[#15803d]">-{formatCentsToBRL(storeDiscountCents)}</span>
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between border-t pt-2 text-base font-bold text-[#12294f]">
-                <span>Total</span>
-                <span>{displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : "—"}</span>
-              </div>
 
               <Button
                 onClick={handleSubmit}
                 disabled={submitting || shippingCents == null}
-                className="mt-3 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
+                className="mt-2 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
               >
                 {submitting ? "Processando..." : "Finalizar pedido"}
               </Button>
