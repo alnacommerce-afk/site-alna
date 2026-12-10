@@ -9,6 +9,13 @@
 - **2ª contestação: ENVIADA em 13/10/2026 por volta das 10:30 (horário de Brasília, aproximado; tela "Contestação enviada — a análise geralmente leva de 1 a 3 dias úteis, mas pode demorar mais").** Texto em `RASCUNHO-2a-contestacao.md` (v3; o dono confirmou o que colou nos 2 campos — **pendente registrar se o parágrafo opcional das outras contas entrou**).
 - Não criar outra conta de Google Ads (contas ligadas/novas são suspensas na hora). Não cancelar a conta.
 
+## Atualização 09/12/2026 — o site mudou desde a 4ª (commits 50affcf…6f75d4a) — conferência antes de contestar de novo
+- **Verificado ao vivo (09/12):** `store.alna.sale/atacado` 200 (0,1–0,9 s), AdsBot 200 (0,1–0,4 s), 0 `<form>`, 0 campo de senha, CNPJ presente; `alna.sale/` 200 com CNPJ. `/checkout` e `/conta` respondem 200 (o HTML é montado no navegador; formulários não conferidos ao vivo).
+- **PONTO DE ATENÇÃO (texto da contestação):** o checkout voltou a mostrar **"de R$ X sem juros"** nas parcelas (`src/routes/checkout.tsx`, linhas 665 e 676), e o total parcelado inclui a taxa do cartão (`grossUpForCardFee`, `src/lib/payment-fees.ts`). A 4ª contestação diz que retirou "12x sem juros" por ser impreciso. **Antes de qualquer nova contestação, o dono decide:** trocar o texto (ex.: "em 12x de R$ X (total R$ Y, com taxa do cartão)") ou manter e explicar no texto. Não afirmar "sem juros" enquanto a taxa estiver embutida.
+- **Novidades sem impacto direto no Google, mas a registrar:** página `/avaliar/<pedido>` (avaliação pós-entrega, com dados do pedido na URL); aba Avaliações em `/conta`; busca enquanto digita no cabeçalho (site inteiro, já existia no `/atacado`); caixa "Ver meu carrinho" destacada.
+- **Velocidade (home):** `home-cloudflare/index.html` agora faz 1 consulta ao banco ao abrir (selo de desconto, oculto até responder; não bloqueia a primeira tela). Medir no PageSpeed antes de declarar a Home 99 de novo.
+- **Regra da 5ª:** não enviar sem fato novo; a 4ª foi recusada em 28/11 (e-mail do Google, phishing não concluído). Último envio: 26/11, portanto o intervalo de 7 dias já passou.
+
 ## Atualização 28/11/2026 — 4ª contestação NÃO ACEITA (e-mail do Google, print do dono)
 - E-mail "Atualização sobre a contestação de suspensão (ID 6453360872)": "infelizmente sua conta (635-244-4697) ainda viola as políticas… Sua conta ainda está suspensa."
 - Tabela do e-mail: **Saldo não pago — Concluído**; **Práticas comerciais inaceitáveis: phishing — Não concluído**.
