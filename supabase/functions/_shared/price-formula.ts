@@ -63,7 +63,8 @@ export function calculatePriceByMargin(input: PriceInputs): PriceResult {
   if (!pcts.every(isNonNegPct)) return { ok: false, reason: "percentual inválido" };
 
   const sumPct = pcts.reduce((a, b) => a + b, 0);
-  if (sumPct >= 100) return { ok: false, reason: `soma dos percentuais ${sumPct.toFixed(2)}% ≥ 100%` };
+  if (sumPct >= 100)
+    return { ok: false, reason: `soma dos percentuais ${sumPct.toFixed(2)}% ≥ 100%` };
 
   const base = input.costCents + input.cardFixedCents;
   if (base <= 0) return { ok: false, reason: "custo zero" };
@@ -92,9 +93,13 @@ export function calculatePriceByMargin(input: PriceInputs): PriceResult {
     [components.promo, input.promoPct],
     [components.discount, input.discountPct],
   ];
+  // Em preços baixos, arredondar para centavos já muda o % em mais de 0,1 p.p. (ex.: R$ 3,78 com margem
+  // de 30% dá 113,4 centavos → 113 = 29,89%). A tolerância é a maior entre 0,1 p.p. e meio centavo.
+  const roundingPp = (0.5 / priceCents) * 100;
+  const tolerancePp = Math.max(PRICE_TOLERANCE_PP, roundingPp);
   for (const [cents, pct] of checks) {
     const realPct = (cents / priceCents) * 100;
-    if (Math.abs(realPct - pct) > PRICE_TOLERANCE_PP) {
+    if (Math.abs(realPct - pct) > tolerancePp) {
       return {
         ok: false,
         reason: `componente fora da tolerância (${realPct.toFixed(2)}% × ${pct.toFixed(2)}%)`,

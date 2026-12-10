@@ -53,3 +53,19 @@ test("desconto no anúncio: preço de vitrine (de) acima do preço final", () =>
   if (!r.ok) return;
   assert.ok(r.compareAtCents != null && r.compareAtCents > r.priceCents);
 });
+
+test("ESTILETE_1: custo 1,23 + cartão 1,00, imposto 1%, margem 30%, promo 10% → R$ 3,78 (não bloqueia)", () => {
+  const r = calculatePriceByMargin({
+    costCents: 123,
+    cardFixedCents: 100,
+    taxPct: 1,
+    marginPct: 30,
+    couponPct: 0,
+    shippingPct: 0,
+    promoPct: 10,
+    discountPct: 0,
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.priceCents, 378);
+});
