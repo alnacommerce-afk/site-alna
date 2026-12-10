@@ -278,3 +278,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 11/12/2026 — Kit por variação secundária
 - **Feito:** botão "+ Variação com kit" em cada secundária salva; diálogo abre com a base escolhida; aviso antes de apagar secundária com kits. Build ok; lint do formulário sem erro novo (28 contra 29 do original).
 - **Pendente:** teste no admin pelo dono (o admin exige login, não foi testado ao vivo aqui).
+
+## 11/12/2026 — Divergência de preço e precisão da busca (9638)
+- **Feito:** preço único (cheapestBuyable) na grade, sugestões e relacionados; busca exata antes de parecida; linha e SKU indicados; 16/16 testes; varredura sem divergência no catálogo publicado; evidência ao vivo (sugestão, grade e página iguais: Banhão R$ 34,97; mobile com "Linha: Toalha Collore").
+- **Não confirmado:** título "Toalha Banhão 500g/m² – 86x150cm Algodão Egípcio" a R$ 89,90 não existe no banco, no repositório, no histórico do git nem no site publicado. A origem precisa ser informada pelo dono.

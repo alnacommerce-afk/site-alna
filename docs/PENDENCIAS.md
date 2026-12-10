@@ -219,3 +219,5 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Busca (11/12):** cadastrar sinônimos e nomes de linha em seo_keywords/focus_keyword (hoje vazios em todos os 34 produtos). Decidir se o título da Collore ganha o nome "Collore" (a busca já encontra sem isso).
 
 - **Kit por secundária (11/12):** o dono testar no admin: criar kit numa secundária salva e conferir o nome e o pai. Se a loja mostrar o kit ao lado dos tamanhos, confirmar na vitrine.
+- **Busca 9638 (11/12): decisões do dono.** (a) Onde apareceu "Toalha Banhão 500g/m² – 86x150cm Algodão Egípcio" a R$ 89,90 (URL, print, celular ou computador)? Não está em nenhuma fonte verificada. (b) Medida real da Collore: título e especificações dizem 80x150; a descrição diz 75x150 (confirmado no banco). Só alinho após a resposta.
+- **Limite conhecido (busca/preço):** a página do produto pré-seleciona a primeira opção com estoque do grupo mais barato; a grade usa a comprável mais barata do produto inteiro. Hoje dão o mesmo valor em todos os produtos publicados.
