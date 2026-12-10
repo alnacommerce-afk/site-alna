@@ -488,3 +488,5 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Edge function `sync-skus` publicada (versão 85), verify_jwt false como antes (chamada pelo cron sem autenticação).
 - Dados alterados por teste: 5 sincronizações reais (mesmo resultado) geraram 73 propostas pendentes e 292 superseded; nenhum preço de variação foi gravado pela sincronização. Alertas duplicados removidos (1 restante).
 - Preço gravado pela tela antiga às 13:24 UTC: Socador (SOCA_FEIJAO_1) = R$ 4,58. Não revertido (sem aprovação do dono).
+
+- 10/12/2026 (depois): sync-skus versão 87 sem fila de aprovação. 73 preços gravados por sincronização manual (origem sync_manual em price_history); propostas pendentes marcadas como superseded. price_settings.auto_apply_prices deixou de ser lido pela função (tabela mantida, sem uso).

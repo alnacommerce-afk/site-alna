@@ -223,8 +223,6 @@ function PrecificacaoPage() {
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
-  const [proposals, setProposals] = useState<PriceProposal[]>([]);
-  const [simReport, setSimReport] = useState<SimReport | null>(null);
   const [bulkDrafts, setBulkDrafts] = useState<RowDraft>({
     tax: "",
     card: "",
@@ -296,8 +294,6 @@ function PrecificacaoPage() {
   useEffect(() => {
     load();
     loadSalesAverages(AVERAGE_WINDOW_DAYS).then(setAverages);
-    loadProposals();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sem gravação automática: abrir esta tela não altera preço. Preços só mudam pela sincronização (propostas) e pela aprovação.
@@ -429,118 +425,32 @@ function PrecificacaoPage() {
     };
   }
 
-  type PriceProposal = {
-    id: string;
-    variant_id: string;
-    current_price_cents: number | null;
-    proposed_price_cents: number;
-    proposed_compare_cents: number | null;
-    delta_pct: number | null;
-    reason: string | null;
-    params: Record<string, unknown>;
-  };
-  type SimReport = {
-    simulate: boolean;
-    unchanged: number;
-    applied: number;
-    proposed: number;
-    blocked: number;
-    changes: Array<{
-      sku: string | null;
-      name: string | null;
-      price_before: number;
-      price_after: number;
-      delta_pct: number;
-    }>;
-  };
-
-  async function loadProposals() {
-    const { data } = await supabase
-      .from("price_proposals")
-      .select(
-        "id, variant_id, current_price_cents, proposed_price_cents, proposed_compare_cents, delta_pct, reason, params",
-      )
-      .eq("status", "pending")
-      .order("delta_pct", { ascending: false });
-    setProposals((data ?? []) as unknown as PriceProposal[]);
-  }
-
-  async function runSync(simulate: boolean) {
+  async function syncCosts() {
     setSyncing(true);
     try {
       const resp = await fetch(`${FUNCTIONS_URL}/sync-skus`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ simulate, origin: "manual" }),
+        body: JSON.stringify({ origin: "manual" }),
       });
-      const json = (await resp.json()) as SimReport & { error?: string };
+      const json = (await resp.json()) as {
+        error?: string;
+        applied: number;
+        blocked: number;
+        unchanged: number;
+      };
       if (!resp.ok || json.error) throw new Error(json.error ?? "Erro ao sincronizar custos.");
-      if (simulate) {
-        setSimReport(json);
-        toast.success(
-          `Simulação: ${json.changes.length} variação(ões) mudariam. Nada foi gravado.`,
-        );
-      } else {
-        setSimReport(null);
-        toast.success(
-          `Custos sincronizados: ${json.applied} aplicada(s), ${json.proposed} proposta(s) para aprovar, ${json.blocked} bloqueada(s).`,
-        );
-        await load();
-      }
-      await loadProposals();
+      toast.success(
+        `Preços atualizados: ${json.applied} alterado(s), ${json.unchanged} já corretos` +
+          (json.blocked > 0 ? `, ${json.blocked} bloqueado(s) (veja os alertas)` : "") +
+          ".",
+      );
+      await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao sincronizar custos.");
     } finally {
       setSyncing(false);
     }
-  }
-
-  function syncCosts() {
-    return runSync(false);
-  }
-
-  function simulateImpact() {
-    return runSync(true);
-  }
-
-  async function approveProposal(p: PriceProposal) {
-    const row = rows.find((r) => r.id === p.variant_id);
-    const { error } = await supabase
-      .from("product_variants")
-      .update({
-        price_cents: p.proposed_price_cents,
-        compare_at_price_cents: p.proposed_compare_cents,
-      })
-      .eq("id", p.variant_id);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    await supabase.from("price_history").insert({
-      variant_id: p.variant_id,
-      sku: row?.sku ?? null,
-      origin: "aprovacao",
-      params: p.params as never,
-      price_before_cents: p.current_price_cents,
-      price_after_cents: p.proposed_price_cents,
-      compare_after_cents: p.proposed_compare_cents,
-      applied: true,
-    });
-    await supabase
-      .from("price_proposals")
-      .update({ status: "applied", decided_at: new Date().toISOString() })
-      .eq("id", p.id);
-    toast.success("Preço aprovado e aplicado.");
-    await load();
-    await loadProposals();
-  }
-
-  async function rejectProposal(p: PriceProposal) {
-    await supabase
-      .from("price_proposals")
-      .update({ status: "rejected", decided_at: new Date().toISOString() })
-      .eq("id", p.id);
-    await loadProposals();
   }
 
   function setDraft(rowId: string, base: RowDraft, key: PctDraftKey, value: string) {
@@ -619,100 +529,6 @@ function PrecificacaoPage() {
           <RefreshCw className={`mr-2 h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
           {syncing ? "Sincronizando..." : "Sincronizar custos"}
         </Button>
-      </div>
-
-      <div className="mb-6 space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={syncing}
-            onClick={simulateImpact}
-          >
-            Simular impacto (não grava)
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Propostas pendentes: {proposals.length}
-          </span>
-        </div>
-
-        {simReport && (
-          <div className="rounded-lg border p-4 text-sm">
-            <p className="font-semibold">
-              Simulação: {simReport.changes.length} variação(ões) mudariam · {simReport.blocked}{" "}
-              bloqueada(s) · {simReport.unchanged} sem mudança
-            </p>
-            <div className="mt-2 max-h-72 overflow-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr>
-                    <th className="py-1">SKU</th>
-                    <th className="py-1">Produto</th>
-                    <th className="py-1 text-right">Antes</th>
-                    <th className="py-1 text-right">Depois</th>
-                    <th className="py-1 text-right">Variação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...simReport.changes]
-                    .sort((a, b) => Math.abs(b.delta_pct) - Math.abs(a.delta_pct))
-                    .map((c) => (
-                      <tr key={`${c.sku}-${c.name}`} className="border-t">
-                        <td className="py-1">{c.sku}</td>
-                        <td className="py-1">{c.name}</td>
-                        <td className="py-1 text-right">{formatCentsToBRL(c.price_before)}</td>
-                        <td className="py-1 text-right">{formatCentsToBRL(c.price_after)}</td>
-                        <td
-                          className={`py-1 text-right ${Math.abs(c.delta_pct) > 5 ? "font-bold text-destructive" : ""}`}
-                        >
-                          {c.delta_pct > 0 ? "+" : ""}
-                          {c.delta_pct.toFixed(2)}%
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {proposals.length > 0 && (
-          <div className="rounded-lg border p-4 text-sm">
-            <p className="mb-2 font-semibold">Propostas de preço para aprovar</p>
-            <ul className="space-y-2">
-              {proposals.map((p) => {
-                const row = rows.find((r) => r.id === p.variant_id);
-                return (
-                  <li
-                    key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-2 border-t pt-2"
-                  >
-                    <span>
-                      {row?.name ?? "Variação"} ({row?.sku ?? "sem SKU"}):{" "}
-                      {formatCentsToBRL(p.current_price_cents ?? 0)} →{" "}
-                      <strong>{formatCentsToBRL(p.proposed_price_cents)}</strong>{" "}
-                      <span className="text-muted-foreground">({p.reason})</span>
-                    </span>
-                    <span className="flex gap-2">
-                      <Button type="button" size="sm" onClick={() => approveProposal(p)}>
-                        Aprovar
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => rejectProposal(p)}
-                      >
-                        Recusar
-                      </Button>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
       </div>
 
       {loading ? (

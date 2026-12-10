@@ -3,16 +3,13 @@
 // "Sincronizar custos". Regras:
 // - Idempotente: mesmo custo e mesmos parâmetros → mesmo preço; sem mudança, nada é gravado.
 // - Uma sincronização por vez (trava no banco).
-// - Enquanto price_settings.auto_apply_prices = false, nenhum preço da loja muda: as diferenças viram
-//   propostas (fila de aprovação do dono). Com o interruptor ligado, mudanças até 5% são aplicadas e
-//   variações maiores viram proposta.
+// - Preço calculado é gravado direto, sem fila de aprovação (decisão do dono, 10/12/2026).
 // - Toda gravação de preço gera linha em price_history (custo, parâmetros, antes/depois, origem, horário).
 // - Alertas (price_alerts): validação falhou, soma ≥ 100%, custo inválido, preço zero com estoque.
 // - Body { "simulate": true } apenas calcula e devolve o impacto por variação; não grava nada.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import {
   calculatePriceByMargin,
-  SYNC_APPROVAL_THRESHOLD_PCT,
   type PriceParams,
 } from "../_shared/price-formula.ts";
 
@@ -113,13 +110,6 @@ Deno.serve(async (req) => {
       if (rows.length < PAGE_SIZE) break;
     }
 
-    const { data: settings } = await admin
-      .from("price_settings")
-      .select("auto_apply_prices")
-      .eq("id", "default")
-      .maybeSingle();
-    const autoApply = settings?.auto_apply_prices === true;
-
     const { data: variants, error: variantsError } = await admin
       .from("product_variants")
       .select(
@@ -151,7 +141,6 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString();
     const report = {
       simulate,
-      auto_apply: autoApply,
       remote_total: remote.length,
       unchanged: 0,
       applied: 0,
@@ -216,12 +205,6 @@ Deno.serve(async (req) => {
         if (newPrice === variant.price_cents && newCompare === variant.compare_at_price_cents) {
           report.unchanged++;
           if (!simulate) {
-            // Preço já é o calculado: propostas pendentes antigas deixam de valer.
-            await admin
-              .from("price_proposals")
-              .update({ status: "superseded", decided_at: now })
-              .eq("variant_id", variant.id)
-              .eq("status", "pending");
             await admin
               .from("product_variants")
               .update({ ...costs, cost_synced_at: now })
@@ -253,31 +236,8 @@ Deno.serve(async (req) => {
         };
         report.changes.push(change);
 
-        const mustPropose = !autoApply || Math.abs(deltaPct) > SYNC_APPROVAL_THRESHOLD_PCT;
         if (simulate) {
-          if (mustPropose) report.proposed++;
-          else report.applied++;
-          continue;
-        }
-
-        if (mustPropose) {
-          // Uma proposta pendente por variação: a nova substitui a anterior.
-          await admin
-            .from("price_proposals")
-            .update({ status: "superseded", decided_at: now })
-            .eq("variant_id", variant.id)
-            .eq("status", "pending");
-          await admin.from("price_proposals").insert({
-            variant_id: variant.id,
-            current_price_cents: variant.price_cents,
-            proposed_price_cents: newPrice,
-            proposed_compare_cents: newCompare,
-            delta_pct: Number(deltaPct.toFixed(2)),
-            reason: !autoApply ? "aprovação inicial da fórmula" : "variação acima de 5%",
-            params: { ...params, ...costs },
-          });
-          await admin.from("product_variants").update({ ...costs, cost_synced_at: now }).eq("id", variant.id);
-          report.proposed++;
+          report.applied++;
           continue;
         }
 
