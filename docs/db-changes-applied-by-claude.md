@@ -473,3 +473,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - **Mudanças:** `kit_initial_stock` grava preço e custo × N ao criar; novo gatilho `product_variants_sync_kit_prices` propaga preço e custo da base aos kits.
 - **Teste:** em transação revertida (base 100 → kit 1500; base 101 → kit 1515). Nada persistido.
 - **Efeito imediato:** nenhum (nenhum kit cadastrado).
+
+## 10/12/2026 — Desconto por kit (migrações `kit_desconto` e `kit_desconto_recalc`)
+- **Aplicadas no projeto Site-Alna (ogxsdptftgxrujkfscvi)**. Arquivo: `supabase/migrations/20261210020000_kit_desconto.sql` (a parte de recálculo do gatilho está no banco como `kit_desconto_recalc`; o arquivo do repositório deve ser lido com ela).
+- **Mudanças:** coluna `kit_discount_pct` (0 a 99); `kit_initial_stock` e `sync_kit_prices` passam a aplicar o desconto; novo gatilho `product_variants_kit_recalc_price` (recalcula o kit quando muda o desconto ou as unidades).
+- **Reversão:** dropar os gatilhos `product_variants_kit_recalc_price`; recriar as funções sem o desconto; dropar a coluna `kit_discount_pct`; recalcular os kits com desconto zero.
+- **Teste:** transação revertida (900 / 909 / 1010).

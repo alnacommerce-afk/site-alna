@@ -200,3 +200,5 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Kit editado à mão (10/12):** o preço dos kits de 35 e 70 unidades do Bate Bife foi corrigido para base × N. Sugestão para aprovar: bloquear a edição de preço de kit na Precificação.
 
 - **10/12 (noite):** kits saem da Precificação (preço do kit = base × unidades, sempre). Caixa "Opções de quantidade" removida do admin; seletor da loja ainda existe no código, sem efeito. Aguardando publicação no Lovable.
+
+- **10/12 (madrugada):** desconto por kit no diálogo "+ Variação com kit" (commit a seguir). Publicar no Lovable e conferir: kit com desconto, pré-visualização do preço e lista de kits.

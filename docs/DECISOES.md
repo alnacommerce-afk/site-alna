@@ -463,3 +463,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Regra do dono (confirmada):** o kit sempre respeita a variação padrão (base) e nunca muda de preço por conta própria: sempre base × unidades. Por isso os kits saíram da lista da Precificação (não há mais como editar o preço do kit ali). A correção dos kits de 35 e 70 unidades do Bate Bife já foi feita antes (commit `9ddeca5`).
 - **Removido:** a caixa "Opções de quantidade" do formulário do produto no admin (o dono disse que não é mais necessária). O componente `quantity-options-admin.tsx` foi apagado. A tabela `product_quantity_options` e o campo `quantity_options_enabled` continuam no banco, sem dados e sem uso no admin.
 - **Ainda no site (sem efeito, pois nenhum produto tem a opção ligada):** o seletor da página de produto e o chip da listagem da loja. Se o dono quiser, esse código também sai (decisão separada).
+
+## 10/12/2026 (madrugada) — Desconto por kit
+- **Pedido do dono:** no diálogo "+ Variação com kit", cada kit tem um campo de desconto (%). Preço do kit = base × unidades, menos o desconto. Ex.: base R$ 1,00 × 10 unid com 10% = R$ 9,00. Ex. 2: 35 unid do Bate Bife com 2% = R$ 157,09.
+- **Regra:** o desconto só existe no kit; a base nunca muda. Quando a sincronização de SKUs mudar a base, o kit é recalculado com o mesmo desconto.
+- **Sem "de/por":** o kit não mostra preço "de" (compare-at fica vazio), para não confundir o cliente.
+- **Como:** coluna `product_variants.kit_discount_pct` (0 a 99), migração `kit_desconto` + `kit_desconto_recalc` (aplicadas). Função de preço em `src/lib/kit-price.ts`, com testes (`node --test src/lib/kit-price.test.ts`).
+- **Teste no banco (revertido):** base 100, 10 unid, 10% = 900; base 101 = 909; sem desconto = 1010.

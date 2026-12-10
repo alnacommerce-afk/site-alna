@@ -1095,6 +1095,7 @@ export type Database = {
         Row: {
           kit_of_variant_id: string | null
           kit_units: number | null
+          kit_discount_pct: number
           card_fee_fixed_cents: number
           card_fee_pct: number
           compare_at_price_cents: number | null
@@ -1127,6 +1128,7 @@ export type Database = {
         }
         Insert: {
           kit_of_variant_id?: string | null
+          kit_discount_pct?: number
           kit_units?: number | null
           card_fee_fixed_cents?: number
           card_fee_pct?: number
@@ -1160,6 +1162,7 @@ export type Database = {
         }
         Update: {
           kit_of_variant_id?: string | null
+          kit_discount_pct?: number
           kit_units?: number | null
           card_fee_fixed_cents?: number
           card_fee_pct?: number
