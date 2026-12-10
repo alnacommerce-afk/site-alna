@@ -458,3 +458,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Problema:** os kits de 35 e 70 unidades estavam com preço digitado à mão (R$ 75,20 e R$ 149,40), não base × N. Os kits aparecem na Precificação como variações comuns e foram editados ali.
 - **Correção (pelo dono, valores confirmados):** 35 unid = R$ 160,30 (35 × R$ 4,58); 70 unid = R$ 320,60 (70 × R$ 4,58). Aplicado no banco e conferido ao vivo.
 - **Pendente (sugestão, não aplicada):** impedir a edição de preço de kit na Precificação (o kit segue a base). Precisa de aprovação do dono antes de mudar o admin.
+
+## 10/12/2026 (noite) — Kit segue a base; caixa "Opções de quantidade" removida do admin
+- **Regra do dono (confirmada):** o kit sempre respeita a variação padrão (base) e nunca muda de preço por conta própria: sempre base × unidades. Por isso os kits saíram da lista da Precificação (não há mais como editar o preço do kit ali). A correção dos kits de 35 e 70 unidades do Bate Bife já foi feita antes (commit `9ddeca5`).
+- **Removido:** a caixa "Opções de quantidade" do formulário do produto no admin (o dono disse que não é mais necessária). O componente `quantity-options-admin.tsx` foi apagado. A tabela `product_quantity_options` e o campo `quantity_options_enabled` continuam no banco, sem dados e sem uso no admin.
+- **Ainda no site (sem efeito, pois nenhum produto tem a opção ligada):** o seletor da página de produto e o chip da listagem da loja. Se o dono quiser, esse código também sai (decisão separada).

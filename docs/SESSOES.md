@@ -251,3 +251,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito (main):** `c00eded` kit com preço e custo × N, acompanhando a sincronização de SKUs; diálogo sem campo de preço.
 - **Banco:** migração `kit_preco_segue_base` aplicada; teste em transação revertida (base 100 → kit 1500; base 101 → kit 1515).
 - **Documentos:** decisão em `docs/DECISOES.md`; banco em `docs/db-changes-applied-by-claude.md`; pendências em `docs/PENDENCIAS.md`.
+
+## 10/12/2026 — Kit fixo na base e remoção de Opções de quantidade (admin)
+- **Feito (main):** kits excluídos da Precificação; caixa "Opções de quantidade" removida do admin (componente apagado); docs atualizados. Lint sem erros, build ok.
+- **Pendente:** publicação no Lovable pelo dono; conferir o admin da Precificação e o formulário do produto ao vivo (exige login).

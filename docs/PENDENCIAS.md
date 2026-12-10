@@ -198,3 +198,5 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Para conferir depois da publicação:** criar um kit de teste em produto em rascunho; conferir o preço do kit (base × N), a mudança após sincronizar um SKU, o débito de N por venda e o pedido mostrando "N unidades".
 
 - **Kit editado à mão (10/12):** o preço dos kits de 35 e 70 unidades do Bate Bife foi corrigido para base × N. Sugestão para aprovar: bloquear a edição de preço de kit na Precificação.
+
+- **10/12 (noite):** kits saem da Precificação (preço do kit = base × unidades, sempre). Caixa "Opções de quantidade" removida do admin; seletor da loja ainda existe no código, sem efeito. Aguardando publicação no Lovable.

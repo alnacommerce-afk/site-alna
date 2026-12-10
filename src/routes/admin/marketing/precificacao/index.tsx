@@ -246,6 +246,8 @@ function PrecificacaoPage() {
         "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, products!inner(title, status)",
       )
       .eq("products.status", "published")
+      // Kits seguem a variação base (preço = base × unidades): não aparecem para editar aqui.
+      .is("kit_of_variant_id", null)
       .order("sku");
 
     if (error) {

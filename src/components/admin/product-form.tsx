@@ -22,7 +22,6 @@ import {
   type ProductDraftImage,
 } from "@/lib/admin/product-draft-store";
 import { CategorySelect } from "@/components/admin/category-select";
-import { QuantityOptionsAdmin } from "@/components/admin/quantity-options-admin";
 import { KitVariantDialog } from "@/components/admin/kit-variant-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1370,7 +1369,6 @@ export function ProductForm({ productId }: { productId?: string }) {
         </div>
       </form>
 
-      {productId ? <QuantityOptionsAdmin productId={productId} /> : null}
 
       <Dialog
         open={pendingValues !== null}
