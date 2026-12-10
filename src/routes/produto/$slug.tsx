@@ -126,7 +126,11 @@ function toEmbedUrl(url: string): VideoEmbed | null {
     if (isYoutube) {
       if (u.searchParams.get("v")) {
         const id = u.searchParams.get("v") as string;
-        return { url: `https://www.youtube.com/embed/${id}`, vertical: false, thumbnailUrl: youtubeThumbnail(id) };
+        return {
+          url: `https://www.youtube.com/embed/${id}`,
+          vertical: false,
+          thumbnailUrl: youtubeThumbnail(id),
+        };
       }
       // youtube.com/shorts/ID (vertical video), /live/ID and /embed/ID
       const [kind, id] = u.pathname.split("/").filter(Boolean);
@@ -142,12 +146,18 @@ function toEmbedUrl(url: string): VideoEmbed | null {
     if (u.hostname === "youtu.be") {
       const id = u.pathname.split("/").filter(Boolean)[0];
       return id
-        ? { url: `https://www.youtube.com/embed/${id}`, vertical: false, thumbnailUrl: youtubeThumbnail(id) }
+        ? {
+            url: `https://www.youtube.com/embed/${id}`,
+            vertical: false,
+            thumbnailUrl: youtubeThumbnail(id),
+          }
         : null;
     }
     if (u.hostname.includes("vimeo.com")) {
       const id = u.pathname.split("/").filter(Boolean).pop();
-      return id ? { url: `https://player.vimeo.com/video/${id}`, vertical: false, thumbnailUrl: null } : null;
+      return id
+        ? { url: `https://player.vimeo.com/video/${id}`, vertical: false, thumbnailUrl: null }
+        : null;
     }
     return null;
   } catch {
@@ -373,42 +383,44 @@ function ReviewsSection({ extras }: { extras: Promise<ProductExtras> }) {
   return (
     <Await promise={extras} fallback={null}>
       {({ reviews }) => (
-          <section className="border-t bg-[#fcfbf8] py-12">
-            <div className="mx-auto max-w-4xl px-4">
-              <h2 className="text-lg font-bold text-[#12294f]">Avaliações de quem comprou</h2>
-              {reviews.length === 0 ? (
-                <p className="mt-5 text-sm text-muted-foreground">Ainda sem avaliações para este produto.</p>
-              ) : (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Média {(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)} de 5 ·{" "}
-                  {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}
-                </p>
-              )}
-              <div className="mt-5 space-y-4">
-                {reviews.map((review, index) => (
-                  <Reveal key={review.id} index={index}>
-                    <div className="rounded-lg border border-[#12294f]/10 p-4">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-[#12294f]">{review.author_name}</p>
-                        <div className="flex text-[#f5a623]">
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <Star
-                              key={n}
-                              className="h-3.5 w-3.5"
-                              fill={n <= review.rating ? "currentColor" : "none"}
-                            />
-                          ))}
-                        </div>
+        <section className="border-t bg-[#fcfbf8] py-12">
+          <div className="mx-auto max-w-4xl px-4">
+            <h2 className="text-lg font-bold text-[#12294f]">Avaliações de quem comprou</h2>
+            {reviews.length === 0 ? (
+              <p className="mt-5 text-sm text-muted-foreground">
+                Ainda sem avaliações para este produto.
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">
+                Média {(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)}{" "}
+                de 5 · {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}
+              </p>
+            )}
+            <div className="mt-5 space-y-4">
+              {reviews.map((review, index) => (
+                <Reveal key={review.id} index={index}>
+                  <div className="rounded-lg border border-[#12294f]/10 p-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-[#12294f]">{review.author_name}</p>
+                      <div className="flex text-[#f5a623]">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            className="h-3.5 w-3.5"
+                            fill={n <= review.rating ? "currentColor" : "none"}
+                          />
+                        ))}
                       </div>
-                      {review.comment ? (
-                        <p className="mt-2 text-sm text-muted-foreground">{review.comment}</p>
-                      ) : null}
                     </div>
-                  </Reveal>
-                ))}
-              </div>
+                    {review.comment ? (
+                      <p className="mt-2 text-sm text-muted-foreground">{review.comment}</p>
+                    ) : null}
+                  </div>
+                </Reveal>
+              ))}
             </div>
-          </section>
+          </div>
+        </section>
       )}
     </Await>
   );
@@ -542,7 +554,9 @@ function ProdutoPage() {
     });
   }, [product]);
 
-  const selectedVariants =sellable.filter((v) => selectedVariantIds.includes(v.id));
+  const selectedVariants = sellable.filter((v) => selectedVariantIds.includes(v.id));
+  // Preço zero ou inválido nunca vai para a venda (a Precificação mostra o motivo ao dono).
+  const priceInvalid = selectedVariants.some((v) => !(v.price_cents > 0));
 
   // Hooks das opções de quantidade ficam antes do retorno antecipado (produto não encontrado).
   const { data: qtySettings } = useSiteSettings();
@@ -640,11 +654,13 @@ function ProdutoPage() {
   const selectedLabel = selectedVariants
     .map((v) =>
       v.parent_variant_id
-        ? `${variants.find((p) => p.id === v.parent_variant_id)?.name ?? ""} - ${v.name}`.replace(/^ - /, "")
+        ? `${variants.find((p) => p.id === v.parent_variant_id)?.name ?? ""} - ${v.name}`.replace(
+            /^ - /,
+            "",
+          )
         : v.name,
     )
     .join(", ");
-
 
   async function handleCheckShipping(options?: { silent?: boolean }) {
     const digits = onlyDigits(cep);
@@ -694,7 +710,10 @@ function ProdutoPage() {
           productTitle: product.title,
           // Secundária sai com a primária na frente (ex.: "G - Cinza"), para o carrinho mostrar as duas.
           variantName: variant.parent_variant_id
-            ? `${variants.find((p) => p.id === variant.parent_variant_id)?.name ?? ""} - ${variant.name}`.replace(/^ - /, "")
+            ? `${variants.find((p) => p.id === variant.parent_variant_id)?.name ?? ""} - ${variant.name}`.replace(
+                /^ - /,
+                "",
+              )
             : variant.name,
           thumbnailUrl,
           priceCents: variant.price_cents,
@@ -826,8 +845,8 @@ function ProdutoPage() {
                   {item.kind === "image" ? (
                     <img
                       src={
-                        supabase.storage.from("product-media").getPublicUrl(item.image.storage_path).data
-                          .publicUrl
+                        supabase.storage.from("product-media").getPublicUrl(item.image.storage_path)
+                          .data.publicUrl
                       }
                       alt={item.image.alt_text}
                       className="h-full w-full object-cover"
@@ -835,7 +854,12 @@ function ProdutoPage() {
                   ) : (
                     <>
                       {video?.thumbnailUrl ? (
-                        <img src={video.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        <img
+                          src={video.thumbnailUrl}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         <span className="block h-full w-full bg-[#12294f]" />
                       )}
@@ -888,9 +912,7 @@ function ProdutoPage() {
               </span>
             ) : null}
           </div>
-          <p className="mt-1 text-sm font-semibold text-[#15803d]">
-            Pague no PIX ou no cartão
-          </p>
+          <p className="mt-1 text-sm font-semibold text-[#15803d]">Pague no PIX ou no cartão</p>
           {singleSelected ? (
             <>
               <p
@@ -917,7 +939,9 @@ function ProdutoPage() {
             <div className="mt-5 space-y-3">
               <Label>
                 Variação{" "}
-                {!hasSelection ? <span className="text-destructive">(escolha ao menos uma)</span> : null}
+                {!hasSelection ? (
+                  <span className="text-destructive">(escolha ao menos uma)</span>
+                ) : null}
               </Label>
               <div className="flex flex-wrap gap-2">
                 {primaryGroups.map(({ primary, children }) => {
@@ -938,7 +962,9 @@ function ProdutoPage() {
               </div>
               {activePrimaryId ? (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {(primaryGroups.find((g) => g.primary.id === activePrimaryId)?.children ?? []).map((v) => {
+                  {(
+                    primaryGroups.find((g) => g.primary.id === activePrimaryId)?.children ?? []
+                  ).map((v) => {
                     const checked = selectedVariantIds.includes(v.id);
                     const outOfStock = v.stock_quantity <= 0;
                     const secondaryPhoto = v.cover_image_path
@@ -966,7 +992,9 @@ function ProdutoPage() {
                             checked={checked}
                             onCheckedChange={() => toggleVariant(v.id)}
                           />
-                          <span className="min-w-0 break-words font-medium leading-tight">{v.name}</span>
+                          <span className="min-w-0 break-words font-medium leading-tight">
+                            {v.name}
+                          </span>
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
@@ -982,7 +1010,9 @@ function ProdutoPage() {
             <div className="mt-5 space-y-1.5">
               <Label>
                 Variação{" "}
-                {!hasSelection ? <span className="text-destructive">(escolha ao menos uma)</span> : null}
+                {!hasSelection ? (
+                  <span className="text-destructive">(escolha ao menos uma)</span>
+                ) : null}
               </Label>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {flatOptions.map((v) => {
@@ -1086,12 +1116,12 @@ function ProdutoPage() {
             type="button"
             size="lg"
             className="mt-3 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
-            disabled={!hasSelection || !anyInStock}
+            disabled={!hasSelection || !anyInStock || priceInvalid}
             onClick={handleAddToCart}
           >
             {!hasSelection
               ? "Selecione uma variação"
-              : anyInStock
+              : anyInStock && !priceInvalid
                 ? "Adicionar ao carrinho"
                 : "Produto indisponível"}
           </Button>

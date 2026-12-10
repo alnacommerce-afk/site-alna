@@ -684,7 +684,9 @@ function PrecificacaoPage() {
                           formatCentsToBRL(calc.precoVendaCents)
                         )
                       ) : !calc.denomValid ? (
-                        <span className="text-destructive">soma dos % ≥ 100%</span>
+                        <span className="text-destructive">
+                          {calc.hasCost ? calc.motivo : "sem custo sincronizado"}
+                        </span>
                       ) : (
                         "—"
                       )}

@@ -10,16 +10,17 @@ import { MAX_COUPONS, useCart } from "@/lib/cart/cart-context";
 import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-info";
 import { fetchShippingQuote, onlyDigits, type ShippingQuote } from "@/lib/shipping/quote";
 import { validateCoupon } from "@/lib/checkout/validate-coupon";
-import { capturePendingCouponFromUrl, clearPendingCoupon, getPendingCoupon } from "@/lib/marketing/pending-coupon";
+import {
+  capturePendingCouponFromUrl,
+  clearPendingCoupon,
+  getPendingCoupon,
+} from "@/lib/marketing/pending-coupon";
 import { fetchSavedCart, setSavedCartState, type SavedCartState } from "@/lib/cart/saved-cart";
 import { SaveCartBox } from "@/components/site/save-cart-box";
 import { SiteHeader } from "@/components/site/site-header";
 import { FreeShippingProgress } from "@/components/site/free-shipping-progress";
 import { PromotedCouponBox, usePromotedCoupon } from "@/components/site/promoted-coupon-box";
-import {
-  QUANTITY_COUPON_CODE,
-  QUANTITY_COUPON_MIN_CENTS,
-} from "@/lib/quantity-options";
+import { QUANTITY_COUPON_CODE, QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-options";
 import { CompleteOrderSuggestions } from "@/components/site/complete-order-suggestions";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Button } from "@/components/ui/button";
@@ -28,10 +29,7 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
-    meta: [
-      { title: "Carrinho - ALNA" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Carrinho - ALNA" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: CarrinhoPage,
 });
@@ -40,8 +38,19 @@ function CarrinhoPage() {
   const { data: siteSettings } = useSiteSettings();
   const { data: promotedCoupon } = usePromotedCoupon();
   const freeShippingThresholdCents = siteSettings?.free_shipping_threshold_cents ?? null;
-  const { items, subtotalCents, coupons, eligibleCoupons, discountPercent, discountCents, setQuantity, remove, addCoupon, removeCoupon, add } =
-    useCart();
+  const {
+    items,
+    subtotalCents,
+    coupons,
+    eligibleCoupons,
+    discountPercent,
+    discountCents,
+    setQuantity,
+    remove,
+    addCoupon,
+    removeCoupon,
+    add,
+  } = useCart();
 
   // "Voltar ao meu carrinho" in the reminder e-mails opens /carrinho?c=<token>: the saved items come back with
   // today's prices and stock. Items already in this browser's cart keep their quantity (never doubled).
@@ -74,7 +83,8 @@ function CarrinhoPage() {
         toast.error("Os produtos desse carrinho não estão mais disponíveis.");
       } else {
         toast.success(restored > 0 ? "Seu carrinho foi recuperado!" : "Seu carrinho está aqui.");
-        if (saved.unavailable > 0) toast.error("Alguns itens não estão mais disponíveis e ficaram de fora.");
+        if (saved.unavailable > 0)
+          toast.error("Alguns itens não estão mais disponíveis e ficaram de fora.");
       }
     });
     return () => {
@@ -218,8 +228,8 @@ function CarrinhoPage() {
                   promotedCoupon?.code !== QUANTITY_COUPON_CODE ? (
                     <div className="mt-3 rounded-lg border border-[#12294f]/20 bg-white p-3 text-sm text-[#12294f]">
                       Compra acima de {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}: digite{" "}
-                      <strong>{QUANTITY_COUPON_CODE}</strong> no campo Cupom de desconto e ganhe 5% de
-                      desconto.
+                      <strong>{QUANTITY_COUPON_CODE}</strong> no campo Cupom de desconto e ganhe 5%
+                      de desconto.
                     </div>
                   ) : null}
                   <div className="mt-3">
@@ -314,7 +324,8 @@ function CarrinhoPage() {
                   </div>
                 ))}
 
-                {freeShippingThresholdCents !== null && subtotalCents < freeShippingThresholdCents ? (
+                {freeShippingThresholdCents !== null &&
+                subtotalCents < freeShippingThresholdCents ? (
                   <CompleteOrderSuggestions />
                 ) : null}
               </div>
@@ -337,7 +348,9 @@ function CarrinhoPage() {
                       <div key={coupon.code} className="space-y-1">
                         <div className="flex items-center justify-between rounded-md border border-[#15803d]/30 bg-[#15803d]/5 px-3 py-2 text-sm">
                           <span className="font-semibold text-[#15803d]">
-                            {coupon.code} {eligible ? "aplicado" : "adicionado"} (-{coupon.discountPercent}%)
+                            {eligible
+                              ? `${coupon.code} aplicado (-${coupon.discountPercent}%)`
+                              : `${coupon.code} adicionado, ainda não aplicado`}
                           </span>
                           <button
                             type="button"
@@ -349,8 +362,9 @@ function CarrinhoPage() {
                         </div>
                         {!eligible ? (
                           <p className="text-xs text-amber-700">
-                            Esse cupom vale para compras a partir de {formatCentsToBRL(coupon.minOrderCents ?? 0)}.
-                            Faltam {formatCentsToBRL((coupon.minOrderCents ?? 0) - subtotalCents)}.
+                            Esse cupom vale para compras a partir de{" "}
+                            {formatCentsToBRL(coupon.minOrderCents ?? 0)}. Faltam{" "}
+                            {formatCentsToBRL((coupon.minOrderCents ?? 0) - subtotalCents)}.
                           </p>
                         ) : null}
                       </div>
@@ -388,7 +402,8 @@ function CarrinhoPage() {
                   {coupons.length > 0 && coupons.length < MAX_COUPONS ? (
                     <p className="text-xs text-muted-foreground">
                       Você pode adicionar mais {MAX_COUPONS - coupons.length}{" "}
-                      {MAX_COUPONS - coupons.length === 1 ? "cupom" : "cupons"}: os descontos se somam.
+                      {MAX_COUPONS - coupons.length === 1 ? "cupom" : "cupons"}: os descontos se
+                      somam.
                     </p>
                   ) : null}
                   {couponError ? <p className="text-xs text-destructive">{couponError}</p> : null}
@@ -429,9 +444,7 @@ function CarrinhoPage() {
                     <span className="text-xs text-muted-foreground">Informe o CEP</span>
                   )}
                 </div>
-                {shippingError ? (
-                  <p className="text-xs text-destructive">{shippingError}</p>
-                ) : null}
+                {shippingError ? <p className="text-xs text-destructive">{shippingError}</p> : null}
 
                 <div className="flex items-center justify-between border-t pt-3 text-base font-bold text-[#12294f]">
                   <span>Total</span>

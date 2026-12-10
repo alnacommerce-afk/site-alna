@@ -1,5 +1,7 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**10/12/2026 — Divergências admin × loja (pedido 9638). Pendente de publicação no Lovable:** guarda de preço zero na página do produto, mensagem de cupom no carrinho e mensagem da Precificação. **Pendente de decisão:** a barreira de venda sem custo no servidor (checkout-create) precisa publicar a função completa com os 8 arquivos _shared; não foi feita para não quebrar o checkout. **Pendente do dono:** conferir se o Socador R\$ 5,29 e as 21 variações fora da regra estão certos.
+
 **10/12/2026 — Precificação por margem (no ar pela sincronização; tela publicada pelo dono):**
 - Fórmula única em `supabase/functions/_shared/price-formula.ts`, usada pela sincronização (`sync-skus`, versão 90) e pela tela Precificação. Sem fila de aprovação: o preço calculado é gravado direto, com histórico em `price_history` e alertas em `price_alerts`.
 - Aplicado: 73 preços subiram (ex.: Socador R$ 4,58 → R$ 5,29); ESTILETE_1 desbloqueado (R$ 3,08 → R$ 3,78). Segunda sincronização: nenhuma alteração.
