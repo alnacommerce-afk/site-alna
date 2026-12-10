@@ -160,8 +160,12 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/50">
-        Copyright © {year} ALNA
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">
+        <p>
+          Pague no Pix ou no cartão em até 12x sem juros. Bandeiras de crédito aceitas: Visa,
+          Mastercard, Elo, Diners Club, Discover, American Express e Hipercard.
+        </p>
+        <p className="mt-2 text-white/50">Copyright © {year} ALNA</p>
       </div>
     </footer>
   );

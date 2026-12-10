@@ -406,3 +406,12 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Verificado no código:** `pix_discount_pct` é `null` no checkout (`supabase/functions/checkout-create`), então não há desconto de Pix sendo aplicado.
 - **Fora do repositório (dono precisa trocar):** os textos de anúncio Meta (`docs/META-ADS-COMANDOS.md`, `docs/META-ADS-PASSO-A-PASSO.md`) e os modelos de WhatsApp (`docs/WHATSAPP-ATACADO-MODELOS.md`) e os textos de Marketing (`docs/marketing-integrations.md`) ainda citam 4% no Pix. Estão no histórico; precisam ser trocados nas ferramentas onde são usados.
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — Comunicação de pagamento: sem juros, bandeiras e frete (aprovado pelo dono)
+- **Fatos do dono (verificados no checkout):** parcelamento em até 12x sem juros; sem pedido mínimo (compra de 1 unidade, frete pago pelo cliente); sem desconto no Pix; gateway Asaas; bandeiras de crédito: Visa, Mastercard, Elo, Diners Club, Discover, American Express e Hipercard (sem débito).
+- **Conferido no código:** o total no cartão nunca passa do valor à vista (`checkoutTotals` e `checkout-create` limitam ao total da lista). Por isso "sem juros" é exato. **"Total igual ao à vista" não é exato em todos os casos:** em compras pequenas (abaixo de cerca de R$ 18), a cobertura de R$ 1,00 por unidade faz o cartão sair abaixo do à vista. Por isso o texto usa "sem juros" e não "total igual".
+- **Ponto para o dono decidir:** no Pix o total é a lista menos R$ 0,99 de taxa coberta a menos por unidade, ou seja, o checkout pode mostrar "Desconto da loja" de R$ 0,01 por unidade no Pix. Não alterado nesta etapa (regra do dono: não mexer no checkout).
+- **Alterações:** cabeçalho (faixa: "Parcele em até 12x sem juros" e "Pague no Pix ou no cartão" no lugar de "Compra 100% segura"); rodapé com a frase de pagamento e as bandeiras; produto (selos); Sobre; /atacado (FAQ com sem juros e bandeiras); home (cartões de frete, parcelamento e pagamento) e página estática de atacado.
+- **Frete:** onde aparece "Frete para todo o Brasil" há a condição de R$ 150 (faixa superior, produto, Sobre e Home).
+- **Bandeiras:** em texto, sem imagens (menos peso na página).
+- **Reversão:** `git revert` do commit desta data.

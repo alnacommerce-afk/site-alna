@@ -1007,9 +1007,9 @@ function ProdutoPage() {
 
           <div className="mt-6 grid grid-cols-2 gap-4 border-t pt-6 sm:grid-cols-4">
             {[
-              { icon: ShieldCheck, label: "Compra 100% segura" },
-              { icon: Truck, label: "Frete para todo o Brasil" },
-              { icon: Star, label: "Parcele em até 12x" },
+              { icon: ShieldCheck, label: "Pague no Pix ou no cartão" },
+              { icon: Truck, label: "Frete grátis acima de R$ 150" },
+              { icon: Star, label: "Parcele em até 12x sem juros" },
               { icon: Undo2, label: "7 dias para devolução" },
             ].map((item) => (
               <div key={item.label} className="flex flex-col items-center gap-1.5 text-center">

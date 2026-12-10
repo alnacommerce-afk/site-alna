@@ -282,7 +282,8 @@ function AtacadoPage() {
         </div>
         <div>
           <h3 className="font-semibold text-[#12294f]">Quais as formas de pagamento?</h3>
-          <p>Pix ou cartão de crédito em até 12 parcelas.</p>
+          <p>Pix ou cartão de crédito em até 12x sem juros.</p>
+          <p>Bandeiras de crédito aceitas: Visa, Mastercard, Elo, Diners Club, Discover, American Express e Hipercard.</p>
         </div>
         <div>
           <h3 className="font-semibold text-[#12294f]">
