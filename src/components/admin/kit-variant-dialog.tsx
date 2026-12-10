@@ -47,10 +47,13 @@ export function KitVariantDialog({
   open,
   onOpenChange,
   productId,
+  presetBaseId = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   productId: string;
+  /** Variação base já escolhida (ex.: a secundária cujo cartão pediu o kit). */
+  presetBaseId?: string | null;
 }) {
   const [bases, setBases] = useState<BaseRow[]>([]);
   const [kits, setKits] = useState<KitRow[]>([]);
@@ -80,6 +83,14 @@ export function KitVariantDialog({
     if (open) load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, productId]);
+
+  // Com base pré-escolhida (kit de uma secundária), já abre com ela selecionada.
+  useEffect(() => {
+    if (open && presetBaseId) setBaseId(presetBaseId);
+  }, [open, presetBaseId]);
+
+  const selectedBase = bases.find((b) => b.id === baseId);
+  const baseIsSecondary = Boolean(selectedBase?.parent_variant_id);
 
   async function createKit() {
     const base = bases.find((b) => b.id === baseId);
@@ -193,7 +204,17 @@ export function KitVariantDialog({
             </div>
             <div className="space-y-1">
               <Label htmlFor="kit-name">Nome da variação</Label>
-              <Input id="kit-name" placeholder="15 unid" value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="kit-name"
+                placeholder={baseIsSecondary ? `${selectedBase!.name.trim()} · 15 unid` : "15 unid"}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              {baseIsSecondary ? (
+                <p className="text-xs text-muted-foreground">
+                  A base é uma variação secundária: inclua o nome dela (ex.: "{selectedBase!.name.trim()} · 15 unid"), para o cliente saber de qual tamanho é o kit.
+                </p>
+              ) : null}
             </div>
             {baseId && Number(units) >= 2 ? (
               <p className="rounded-md bg-muted/50 p-2 text-sm">

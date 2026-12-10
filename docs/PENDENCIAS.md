@@ -217,3 +217,5 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **10/12 (categorias):** faixa de categorias abaixo do menu, no lugar do dropdown CATEGORIAS. Aguarda publicação no Lovable para conferir ao vivo.
 
 - **Busca (11/12):** cadastrar sinônimos e nomes de linha em seo_keywords/focus_keyword (hoje vazios em todos os 34 produtos). Decidir se o título da Collore ganha o nome "Collore" (a busca já encontra sem isso).
+
+- **Kit por secundária (11/12):** o dono testar no admin: criar kit numa secundária salva e conferir o nome e o pai. Se a loja mostrar o kit ao lado dos tamanhos, confirmar na vitrine.

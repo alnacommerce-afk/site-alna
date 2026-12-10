@@ -274,3 +274,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 11/12/2026 — Busca por variação
 - **Feito:** busca indexa variações, SKU, slug e palavras-chave; Enter e lupa filtram a grade; busca no celular dentro do menu; testes (12/12); varredura 79→0; build e lint (sem erros novos).
 - **Pendente:** publicação no Lovable pelo dono; cadastrar sinônimos (campo seo_keywords está vazio em todos os produtos).
+
+## 11/12/2026 — Kit por variação secundária
+- **Feito:** botão "+ Variação com kit" em cada secundária salva; diálogo abre com a base escolhida; aviso antes de apagar secundária com kits. Build ok; lint do formulário sem erro novo (28 contra 29 do original).
+- **Pendente:** teste no admin pelo dono (o admin exige login, não foi testado ao vivo aqui).

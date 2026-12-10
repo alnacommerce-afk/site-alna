@@ -120,6 +120,24 @@ export function ProductForm({ productId }: { productId?: string }) {
   const [originalImages, setOriginalImages] = useState<ExistingImage[]>([]);
   const [originalVariantIds, setOriginalVariantIds] = useState<string[]>([]);
   const [kitOpen, setKitOpen] = useState(false);
+  // Variação (secundária) cujo cartão pediu o kit; vazio = kit do produto, com a base escolhida no diálogo.
+  const [kitBaseKey, setKitBaseKey] = useState<string | null>(null);
+  // Ids (do banco) das variações já salvas e quantos kits cada uma tem. Kit só é criado em variação salva.
+  const [savedVariantIds, setSavedVariantIds] = useState<Set<string>>(new Set());
+  const [kitCountByBase, setKitCountByBase] = useState<Record<string, number>>({});
+  async function refreshKitCounts(pid: string) {
+    const { data: kitRows } = await supabase
+      .from("product_variants")
+      .select("kit_of_variant_id")
+      .eq("product_id", pid)
+      .not("kit_of_variant_id", "is", null);
+    const counts: Record<string, number> = {};
+    for (const row of kitRows ?? []) {
+      const base = row.kit_of_variant_id as string;
+      counts[base] = (counts[base] ?? 0) + 1;
+    }
+    setKitCountByBase(counts);
+  }
   // Video (own file) + its cover image. The cover is what the customer sees in the gallery before pressing play.
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -306,6 +324,8 @@ export function ProductForm({ productId }: { productId?: string }) {
           gtinEan: v.gtin_ean ?? "",
           stockQuantity: String(v.stock_quantity),
         }));
+      setSavedVariantIds(new Set((variants ?? []).map((v) => v.id)));
+      await refreshKitCounts(editingProductId);
       setHasSecondary(loadedSecondaries.length > 0);
       form.reset({
         title: product.title,
@@ -1197,12 +1217,26 @@ export function ProductForm({ productId }: { productId?: string }) {
               variant="outline"
               disabled={!productId}
               title={productId ? undefined : "Salve o produto antes de criar kits"}
-              onClick={() => setKitOpen(true)}
+              onClick={() => {
+                setKitBaseKey(null);
+                setKitOpen(true);
+              }}
             >
               + Variação com kit
             </Button>
             {productId ? (
-              <KitVariantDialog open={kitOpen} onOpenChange={setKitOpen} productId={productId} />
+              <KitVariantDialog
+                open={kitOpen}
+                onOpenChange={(open) => {
+                  setKitOpen(open);
+                  if (!open) {
+                    setKitBaseKey(null);
+                    refreshKitCounts(productId);
+                  }
+                }}
+                productId={productId}
+                presetBaseId={kitBaseKey}
+              />
             ) : null}
             <div className="space-y-3 border-t pt-4">
               <div>
@@ -1331,9 +1365,43 @@ export function ProductForm({ productId }: { productId?: string }) {
                               )}
                             />
                           </div>
-                          <Button type="button" variant="ghost" size="icon" onClick={() => removeSecondary(index)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          <div className="flex flex-col items-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={!productId || !savedVariantIds.has(field.localKey ?? "")}
+                              title={
+                                !productId || !savedVariantIds.has(field.localKey ?? "")
+                                  ? "Salve o produto antes de criar o kit desta variação"
+                                  : undefined
+                              }
+                              onClick={() => {
+                                setKitBaseKey(field.localKey ?? null);
+                                setKitOpen(true);
+                              }}
+                            >
+                              + Variação com kit
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                const kits = kitCountByBase[field.localKey ?? ""] ?? 0;
+                                if (
+                                  kits > 0 &&
+                                  !window.confirm(
+                                    `Esta variação tem ${kits} kit(s). Ao salvar, os kits dela também serão apagados. Continuar?`,
+                                  )
+                                )
+                                  return;
+                                removeSecondary(index);
+                              }}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
