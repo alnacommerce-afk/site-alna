@@ -23,6 +23,7 @@ import {
 } from "@/lib/admin/product-draft-store";
 import { CategorySelect } from "@/components/admin/category-select";
 import { QuantityOptionsAdmin } from "@/components/admin/quantity-options-admin";
+import { KitVariantDialog } from "@/components/admin/kit-variant-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,6 +120,7 @@ export function ProductForm({ productId }: { productId?: string }) {
   const [images, setImages] = useState<ImageItem[]>(initialDraft?.images ?? []);
   const [originalImages, setOriginalImages] = useState<ExistingImage[]>([]);
   const [originalVariantIds, setOriginalVariantIds] = useState<string[]>([]);
+  const [kitOpen, setKitOpen] = useState(false);
   // Video (own file) + its cover image. The cover is what the customer sees in the gallery before pressing play.
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -269,10 +271,12 @@ export function ProductForm({ productId }: { productId?: string }) {
         return;
       }
 
+      // Kits (variação com kit) são geridos no próprio diálogo: ficam fora do formulário para não serem apagados ao salvar.
       const { data: variants } = await supabase
         .from("product_variants")
         .select("*")
         .eq("product_id", editingProductId)
+        .is("kit_of_variant_id", null)
         .order("created_at");
 
       const { data: productImages } = await supabase
@@ -1189,6 +1193,18 @@ export function ProductForm({ productId }: { productId?: string }) {
             <Button type="button" variant="outline" onClick={appendPrimary}>
               + Adicionar variação
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!productId}
+              title={productId ? undefined : "Salve o produto antes de criar kits"}
+              onClick={() => setKitOpen(true)}
+            >
+              + Variação com kit
+            </Button>
+            {productId ? (
+              <KitVariantDialog open={kitOpen} onOpenChange={setKitOpen} productId={productId} />
+            ) : null}
             <div className="space-y-3 border-t pt-4">
               <div>
                 <p className="text-sm font-medium text-[#12294f]">Este produto tem variação secundária?</p>

@@ -432,3 +432,12 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Como ficou:** as variações (e os grupos de cor) são ordenados pelo menor preço. O selo aparece em cada variação com preço ≥ limite. Nada foi alterado em preço, frete, cupom ou checkout.
 - **Padrão de seleção:** a variação pré-selecionada é a primeira disponível, ou seja, a mais barata com estoque.
 - **Não alterado:** o card da listagem continua mostrando o menor preço do produto.
+
+## 10/12/2026 — Variação com kit (estoque debitado pela base)
+- **Pedido do dono:** cada kit é cadastrado a partir da variação base de 1 unidade (botão "+ Variação com kit", ao lado de "+ Adicionar variação"). Ex.: base "1 unid" + kit 80 e kit 150. Cada venda do kit debita o número de unidades da base (80, 150).
+- **Estoque:** o kit não guarda estoque próprio; mostra floor(estoque da base ÷ unidades). Com 14 na base, o kit de 15 fica indisponível.
+- **Preço e nome:** manuais, cadastrados no diálogo.
+- **Frete (decisão pendente):** o peso do kit é a base × N e o custo é base × N. As medidas da caixa são copiadas da base e precisam ser conferidas pelo dono (empilhado ou não).
+- **Salvar o produto:** o formulário não apaga kits (eles ficam fora da lista de variações do formulário).
+- **Apagar a base:** apaga também os kits dela (regra do banco).
+- **Quantidade por opção (feature de 09/12):** continua existindo separada; a decisão de qual usar fica com o dono.

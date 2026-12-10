@@ -460,3 +460,10 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - **Mudanças:** coluna `products.quantity_options_enabled` (boolean, padrão `false`); tabela nova `product_quantity_options` (product_id, units > 0, active, única por produto+unidades) com RLS: leitura pública só das ativas, escrita só para admin (`has_role`).
 - **Efeito imediato:** nenhum. Nenhuma opção existe e a função vem desligada em todos os produtos. O preço não é guardado: é N × preço unitário da variação.
 - **Reversão:** `drop table public.product_quantity_options; alter table public.products drop column quantity_options_enabled;`
+
+## 10/12/2026 — Variação com kit (migração `variacao_com_kit`)
+- **Aplicada no projeto Site-Alna (ogxsdptftgxrujkfscvi)**. Arquivo: `supabase/migrations/20261210000000_variacao_com_kit.sql`.
+- **Mudanças:** `product_variants.kit_of_variant_id` e `kit_units` (com checks); gatilhos de estoque inicial do kit, sincronização do kit quando a base muda, e `debit_stock_on_paid` reescrito para debitar N unidades da base por item de kit.
+- **Teste:** em transação revertida (DO com RAISE): base 14 → kit 15 = 0; base 30 → kit 15 = 2; venda de 1 kit → base 15 e kit 1. Nada persistido.
+- **Efeito imediato:** nenhum (nenhum kit cadastrado).
+- **Reversão:** remover os gatilhos, recriar `debit_stock_on_paid` anterior e dropar as colunas `kit_*`.
