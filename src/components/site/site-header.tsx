@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  ChevronDown,
   CreditCard,
   Gift,
   Menu,
@@ -20,16 +19,11 @@ import logoAlna from "@/assets/brand/logo-alna.png";
 import { WHATSAPP_URL, WhatsappIcon } from "@/components/site/whatsapp-float-button";
 import { HeaderSearch } from "@/components/site/header-search";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export function SiteHeader() {
   const { itemCount } = useCart();
-  const { data: categories = [], isLoading: loadingCategories } = useCategories();
+  const { data: categories = [] } = useCategories();
   const { data: settings } = useSiteSettings();
   const freeShippingThresholdCents = settings?.free_shipping_threshold_cents ?? null;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -127,34 +121,6 @@ export function SiteHeader() {
             ATACADO
           </a>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-1 whitespace-nowrap border-b border-[#12294f]/10 py-3 text-left outline-none hover:text-[#15803d] md:border-0 md:py-0">
-              CATEGORIAS
-              <ChevronDown className="h-3.5 w-3.5" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              {loadingCategories ? (
-                <DropdownMenuItem disabled>Carregando...</DropdownMenuItem>
-              ) : categories.length === 0 ? (
-                <DropdownMenuItem disabled>Nenhuma categoria ainda</DropdownMenuItem>
-              ) : (
-                categories.map((category) => (
-                  <DropdownMenuItem key={category.id} asChild>
-                    <Link to="/loja/$categoria" params={{ categoria: category.slug }}>
-                      {category.name}
-                    </Link>
-                  </DropdownMenuItem>
-                ))
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link to="/loja" search={{ categoria: undefined }}>
-                  Ver todas as categorias
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
           <Link
             to="/sobre"
             className="whitespace-nowrap border-b border-[#12294f]/10 py-3 hover:text-[#15803d] md:border-0 md:py-0"
@@ -169,6 +135,25 @@ export function SiteHeader() {
           </Link>
         </div>
       </nav>
+      {categories.length > 0 ? (
+        <nav
+          aria-label="Categorias"
+          className="border-t border-[#12294f]/10 bg-white"
+        >
+          <div className="mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto px-4 py-2.5 text-sm font-medium text-[#12294f] md:gap-6">
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                to="/loja/$categoria"
+                params={{ categoria: category.slug }}
+                className="whitespace-nowrap hover:text-[#15803d]"
+              >
+                {category.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      ) : null}
     </header>
   );
 }

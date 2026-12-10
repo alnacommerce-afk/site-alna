@@ -470,3 +470,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Sem "de/por":** o kit não mostra preço "de" (compare-at fica vazio), para não confundir o cliente.
 - **Como:** coluna `product_variants.kit_discount_pct` (0 a 99), migração `kit_desconto` + `kit_desconto_recalc` (aplicadas). Função de preço em `src/lib/kit-price.ts`, com testes (`node --test src/lib/kit-price.test.ts`).
 - **Teste no banco (revertido):** base 100, 10 unid, 10% = 900; base 101 = 909; sem desconto = 1010.
+
+## 10/12/2026 — Categorias em faixa abaixo do menu (cabeçalho)
+- **Pedido do dono:** tirar "CATEGORIAS" do menu principal e mostrar as categorias abaixo dele, em linha (ex.: Cozinha, Toalhas, Roupas, Ferramentas).
+- **Efeito:** menu ficou com HOME, LOJA, ATACADO, SOBRE, CONTATO. A faixa usa as categorias já carregadas com a página (sem consulta extra), em links de texto, sem imagem, então não pesa na abertura. No celular a faixa rola na horizontal.
+- **Onde:** `src/components/site/site-header.tsx`. A caixa "Veja nossas categorias" da página da loja não foi alterada.

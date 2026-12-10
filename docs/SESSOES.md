@@ -259,3 +259,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 10/12/2026 — Desconto por kit (madrugada)
 - **Feito:** desconto (%) por kit no diálogo; preço = base × unidades − desconto; migrações `kit_desconto` e `kit_desconto_recalc` aplicadas; testes da função de preço e do banco ok.
 - **Pendente:** publicação no Lovable pelo dono e conferência ao vivo.
+
+## 10/12/2026 — Categorias abaixo do menu
+- **Feito:** "CATEGORIAS" saiu do menu do cabeçalho; faixa de categorias abaixo do menu (desktop e celular conferidos no servidor local); lint e build ok.
+- **Pendente:** publicação no Lovable pelo dono e conferência ao vivo.
