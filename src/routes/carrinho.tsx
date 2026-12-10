@@ -15,7 +15,11 @@ import { fetchSavedCart, setSavedCartState, type SavedCartState } from "@/lib/ca
 import { SaveCartBox } from "@/components/site/save-cart-box";
 import { SiteHeader } from "@/components/site/site-header";
 import { FreeShippingProgress } from "@/components/site/free-shipping-progress";
-import { PromotedCouponBox } from "@/components/site/promoted-coupon-box";
+import { PromotedCouponBox, usePromotedCoupon } from "@/components/site/promoted-coupon-box";
+import {
+  QUANTITY_COUPON_CODE,
+  QUANTITY_COUPON_MIN_CENTS,
+} from "@/lib/quantity-options";
 import { CompleteOrderSuggestions } from "@/components/site/complete-order-suggestions";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Button } from "@/components/ui/button";
@@ -34,6 +38,7 @@ export const Route = createFileRoute("/carrinho")({
 
 function CarrinhoPage() {
   const { data: siteSettings } = useSiteSettings();
+  const { data: promotedCoupon } = usePromotedCoupon();
   const freeShippingThresholdCents = siteSettings?.free_shipping_threshold_cents ?? null;
   const { items, subtotalCents, coupons, eligibleCoupons, discountPercent, discountCents, setQuantity, remove, addCoupon, removeCoupon, add } =
     useCart();
@@ -207,6 +212,16 @@ function CarrinhoPage() {
                     subtotalCents={subtotalCents}
                     thresholdCents={freeShippingThresholdCents}
                   />
+                  {/* Lembrete próprio só quando o cupom divulgado não é o ALNA5%OFF (evita o mesmo aviso duas vezes). */}
+                  {subtotalCents > QUANTITY_COUPON_MIN_CENTS &&
+                  !coupons.some((c) => c.code === QUANTITY_COUPON_CODE) &&
+                  promotedCoupon?.code !== QUANTITY_COUPON_CODE ? (
+                    <div className="mt-3 rounded-lg border border-[#12294f]/20 bg-white p-3 text-sm text-[#12294f]">
+                      Compra acima de {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}: digite{" "}
+                      <strong>{QUANTITY_COUPON_CODE}</strong> no campo Cupom de desconto e ganhe 5% de
+                      desconto.
+                    </div>
+                  ) : null}
                   <div className="mt-3">
                     <PromotedCouponBox canApply />
                   </div>
@@ -273,9 +288,27 @@ function CarrinhoPage() {
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <p className="text-sm font-bold text-[#12294f]">
-                          {formatCentsToBRL(item.priceCents * item.quantity)}
-                        </p>
+                        <div className="text-right">
+                          <p className="text-sm font-bold text-[#12294f]">
+                            {formatCentsToBRL(item.priceCents * item.quantity)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {item.quantity} un. × {formatCentsToBRL(item.priceCents)}
+                          </p>
+                          <div className="mt-1 flex flex-wrap justify-end gap-1">
+                            {freeShippingThresholdCents !== null &&
+                            item.priceCents * item.quantity >= freeShippingThresholdCents ? (
+                              <span className="rounded-full border border-[#15803d] px-2 py-0.5 text-[10px] font-bold text-[#15803d]">
+                                Frete grátis
+                              </span>
+                            ) : null}
+                            {item.priceCents * item.quantity > QUANTITY_COUPON_MIN_CENTS ? (
+                              <span className="rounded-full border border-[#12294f] px-2 py-0.5 text-[10px] font-bold text-[#12294f]">
+                                5% OFF com cupom {QUANTITY_COUPON_CODE}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>

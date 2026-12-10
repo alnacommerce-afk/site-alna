@@ -8,6 +8,8 @@ import { formatCentsToBRL } from "@/lib/money";
 import heroAmbassador from "@/assets/brand/hero-ambassador-cutout.png";
 import { SiteHeader } from "@/components/site/site-header";
 import { FreeShippingBanner } from "@/components/site/free-shipping-progress";
+import { useSiteSettings } from "@/lib/site-data";
+import { freeShippingUnitsForCard } from "@/lib/quantity-options";
 import { SiteFooter } from "@/components/site/site-footer";
 import { WelcomePopupLoader } from "@/components/site/welcome-popup-loader";
 import { Reveal } from "@/components/site/reveal";
@@ -54,6 +56,8 @@ type ProductCard = {
   priceCents: number;
   compareAtPriceCents: number | null;
   createdAt: string;
+  qtyEnabled: boolean;
+  qtyOptions: { units: number; active: boolean }[];
 };
 
 type SortOption = "relevancia" | "recentes" | "menor-preco" | "maior-preco";
@@ -80,6 +84,7 @@ export async function fetchCatalog(): Promise<{
         .select(
           `id, title, slug, category_id, created_at,
              product_images(storage_path, alt_text, position),
+             quantity_options_enabled, product_quantity_options(units, active),
              product_variants(id, parent_variant_id, price_cents, compare_at_price_cents)`,
         )
         .eq("status", "published")
@@ -108,6 +113,8 @@ export async function fetchCatalog(): Promise<{
         priceCents: cheapest?.price_cents ?? 0,
         compareAtPriceCents: cheapest?.compare_at_price_cents ?? null,
         createdAt: p.created_at,
+        qtyEnabled: Boolean(p.quantity_options_enabled),
+        qtyOptions: (p.product_quantity_options ?? []) as { units: number; active: boolean }[],
       };
     });
 
@@ -165,6 +172,14 @@ function discountPercent(price: number, compareAt: number | null): number | null
 
 function ProductGridCard({ product, priority }: { product: ProductCard; priority: boolean }) {
   const off = discountPercent(product.priceCents, product.compareAtPriceCents);
+  const { data: qtySettings } = useSiteSettings();
+  // Selo "Frete grátis" no card: menor quantidade ativa que chega ao frete grátis (preço mais baixo do produto).
+  const freeShippingUnits = freeShippingUnitsForCard({
+    enabled: product.qtyEnabled,
+    options: product.qtyOptions,
+    referenceUnitCents: product.priceCents,
+    freeShippingThresholdCents: qtySettings?.free_shipping_threshold_cents ?? null,
+  });
 
   return (
     <Link
@@ -206,6 +221,11 @@ function ProductGridCard({ product, priority }: { product: ProductCard; priority
             {formatCentsToBRL(product.priceCents)}
           </span>
         </div>
+        {freeShippingUnits !== null ? (
+          <span className="mt-2 inline-block rounded-full border border-[#15803d] px-2 py-0.5 text-[10px] font-bold text-[#15803d]">
+            Frete grátis a partir de {freeShippingUnits} un.
+          </span>
+        ) : null}
       </div>
     </Link>
   );

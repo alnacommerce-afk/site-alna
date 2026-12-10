@@ -11,6 +11,10 @@ import { trackMeta } from "@/lib/analytics/meta-events";
 import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-info";
 import { fetchShippingQuote, onlyDigits } from "@/lib/shipping/quote";
 import { RestockNotifyBox } from "@/components/site/restock-notify-box";
+import { QuantityOptionsPicker } from "@/components/site/quantity-options-picker";
+import { useSiteSettings } from "@/lib/site-data";
+import { buildQuantityOptionViews, buildQuoteWhatsappUrl } from "@/lib/quantity-options";
+import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
 import { SiteHeader } from "@/components/site/site-header";
 import { FreeShippingBanner, VerCarrinhoButton } from "@/components/site/free-shipping-progress";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -159,6 +163,8 @@ export const Route = createFileRoute("/produto/$slug")({
          category_id,
          categories(name, slug),
          product_images(id, storage_path, alt_text, position),
+         quantity_options_enabled,
+         product_quantity_options(id, units, active),
          product_variants(id, name, price_cents, compare_at_price_cents, sku, stock_quantity, gtin_ean, parent_variant_id, cover_image_path)`,
       )
       .eq("slug", params.slug)
@@ -487,6 +493,16 @@ function ProdutoPage() {
   }, [product]);
 
   const selectedVariants =sellable.filter((v) => selectedVariantIds.includes(v.id));
+
+  // Hooks das opções de quantidade ficam antes do retorno antecipado (produto não encontrado).
+  const { data: qtySettings } = useSiteSettings();
+  const stockForQty = selectedVariants.length
+    ? Math.min(...selectedVariants.map((v) => v.stock_quantity))
+    : 1;
+  // Se trocar a cor/tamanho e o estoque cair abaixo da quantidade escolhida, ajusta para o máximo disponível.
+  useEffect(() => {
+    if (quantity > stockForQty) setQuantity(Math.max(1, stockForQty));
+  }, [quantity, stockForQty]);
   const hasSelection = selectedVariants.length > 0;
   const selectedMedia = media[selectedImageIndex] ?? media[0];
   const showingVideo = selectedMedia?.kind === "video";
@@ -558,6 +574,23 @@ function ProdutoPage() {
   const maxQuantity = selectedVariants.length
     ? Math.min(...selectedVariants.map((v) => v.stock_quantity))
     : 1;
+
+  // Opções de quantidade: preço = N × preço unitário das variações escolhidas (servidor recalcula ao comprar).
+  const unitSelectionCents = selectedVariants.reduce((sum, v) => sum + v.price_cents, 0);
+  const quantityViews = buildQuantityOptionViews({
+    enabled: Boolean(product?.quantity_options_enabled),
+    options: (product?.product_quantity_options ?? []) as { units: number; active: boolean }[],
+    unitCents: unitSelectionCents,
+    stock: maxQuantity,
+    freeShippingThresholdCents: qtySettings?.free_shipping_threshold_cents ?? null,
+  });
+  const selectedLabel = selectedVariants
+    .map((v) =>
+      v.parent_variant_id
+        ? `${variants.find((p) => p.id === v.parent_variant_id)?.name ?? ""} - ${v.name}`.replace(/^ - /, "")
+        : v.name,
+    )
+    .join(", ");
 
 
   async function handleCheckShipping(options?: { silent?: boolean }) {
@@ -949,6 +982,21 @@ function ProdutoPage() {
               <p className="text-sm text-destructive">{shippingError}</p>
             ) : null}
           </div>
+
+          <QuantityOptionsPicker
+            views={quantityViews}
+            selectedUnits={quantity}
+            onSelect={(units) => setQuantity(units)}
+            whatsappHref={(view) =>
+              buildQuoteWhatsappUrl({
+                whatsappUrl: WHATSAPP_URL,
+                productTitle: product?.title ?? "",
+                variantLabel: selectedLabel || null,
+                units: view.units,
+                totalCents: view.totalCents,
+              })
+            }
+          />
 
           <div className="mt-5 flex items-center gap-3">
             <div className="flex items-center rounded-md border border-[#12294f]/15">

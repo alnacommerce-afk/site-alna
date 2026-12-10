@@ -235,3 +235,9 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Não conferido:** tela de Conexões de API (login do admin); pixel carregando (depende de consentimento); celular real.
 - **Pendente:** ok do dono para fechar a permissão de gravação do Meta Pixel ID no banco; link "Garanta o desconto do mês" na Home; restrição de leitura de avaliações escondidas.
 - **Registrado no diário:** `docs/DECISOES.md` (cada decisão com data) e `docs/PENDENCIAS.md` (resumo do dia).
+
+## 10/12/2026 — Opções de quantidade (admin, página do produto, listagem, carrinho)
+- **Feito (main):** migração `product_quantity_options` (aplicada), admin com ativar/desativar por produto e por opção (`9592759`), regras e testes (`src/lib/quantity-options.ts` + `.test.ts`, 14 testes), seletor na página do produto, selo no card, linhas do carrinho com selos e lembrete do cupom.
+- **Testado:** 14 testes de regra; build; lint sem erros; rota temporária de teste (apagada) para as faixas abaixo de R$ 150, entre R$ 150 e R$ 250, acima de R$ 250, 50+ unidades e estoque insuficiente, em desktop e celular; carrinho com 20 un. (acima de R$ 250) e 2 un. em desktop e celular, com dados reais de produtos publicados (carrinho só no navegador local).
+- **Não testado:** opção real em produto publicado (não há nenhuma cadastrada; criar agora deixaria visível na loja ao vivo).
+- **Pendente:** dono decidir o padrão de quantidade por produto; publicar; ligar produtos pelo admin.

@@ -415,3 +415,14 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Frete:** onde aparece "Frete para todo o Brasil" há a condição de R$ 150 (faixa superior, produto, Sobre e Home).
 - **Bandeiras:** em texto, sem imagens (menos peso na página).
 - **Reversão:** `git revert` do commit desta data.
+
+## 10/12/2026 — Opções de quantidade: página do produto, listagem e carrinho (ligadas só por produto, pelo admin)
+- **Modelo (aprovado pelo dono):** opção = N unidades do mesmo produto; preço = N × preço unitário da cor/tamanho escolhido; o servidor já recalcula o total ao comprar (`checkout-create`). Nenhum preço novo, checkout, frete ou cupom alterados.
+- **Selos (cálculo dinâmico, `src/lib/quantity-options.ts`):** total ≥ R$ 150 → "Frete grátis" (limite vem de `site_settings`); total > R$ 250 → "5% OFF com cupom ALNA5%OFF" (cupom no banco: 5%, mínimo R$ 250, ativo); ≥ 50 unidades → "Cotar no WhatsApp" com produto, cor/tamanho, quantidade e valor na mensagem.
+- **Destaque:** a primeira opção disponível que chega a R$ 150 ganha borda e a etiqueta "Primeira com frete grátis". As demais continuam visíveis.
+- **Estoque:** opção sem estoque para N unidades aparece desativada com a mensagem "Sem estoque para N unidades".
+- **Listagem:** card mostra "Frete grátis a partir de N un." usando o preço unitário mais baixo do produto como referência.
+- **Carrinho:** a opção soma na mesma linha da variação (sem mudar o checkout). A linha mostra "N un. × preço", selo "Frete grátis" (quando a linha chega a R$ 150) e selo do cupom (quando passa de R$ 250). Acima de R$ 250 e sem o cupom aplicado, aparece o lembrete "digite ALNA5%OFF"; se o cupom divulgado já for o ALNA5%OFF, o aviso que já existe basta (não repete).
+- **Padrão inicial:** 1 unidade. **Não implementado:** campo no admin para outro padrão de quantidade (o dono pediu essa opção; fica para decidir).
+- **Peso na listagem:** a consulta de produtos ganha ~2 KB (+3%); tempo de resposta sem diferença mensurável no teste (0,12–0,21 s, ruído de rede).
+- **Ativação:** a função nasce desligada em todos os produtos e nenhuma opção existe. Quem liga é o dono, produto a produto, pelo admin.

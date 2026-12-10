@@ -950,6 +950,38 @@ export type Database = {
         }
         Relationships: []
       }
+      product_quantity_options: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          product_id: string
+          units: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          product_id: string
+          units: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          product_id?: string
+          units?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_quantity_options_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_images: {
         Row: {
           alt_text: string
@@ -1172,6 +1204,7 @@ export type Database = {
       }
       products: {
         Row: {
+          quantity_options_enabled: boolean
           category_id: string | null
           cest: string | null
           cfop_exportacao: string | null
@@ -1195,6 +1228,7 @@ export type Database = {
           video_url: string | null
         }
         Insert: {
+          quantity_options_enabled?: boolean
           category_id?: string | null
           cest?: string | null
           cfop_exportacao?: string | null
@@ -1218,6 +1252,7 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          quantity_options_enabled?: boolean
           category_id?: string | null
           cest?: string | null
           cfop_exportacao?: string | null

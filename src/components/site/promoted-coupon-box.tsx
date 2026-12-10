@@ -16,7 +16,7 @@ type PromotedCoupon = {
   remaining: number | null;
 };
 
-function usePromotedCoupon() {
+export function usePromotedCoupon() {
   return useQuery({
     queryKey: ["site", "promoted-coupon"],
     staleTime: 60 * 1000,
