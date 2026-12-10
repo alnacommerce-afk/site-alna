@@ -190,3 +190,9 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Dono deve decidir:** (1) se o kit fica com o peso e as medidas da base × N (frete); (2) quando o preço da base mudar, ajustar o kit (o preço é gravado); (3) usar opções de quantidade ou kits para compra em quantidade.
 - **Pendente de confirmar com o dono:** o exemplo "1 unidade disponível" com 14 em estoque (o kit de 15 fica indisponível, conforme pedido).
 - **Para conferir depois da publicação:** criar um kit de teste em produto em rascunho; checar o diálogo "+ Variação com kit", o débito de N por venda e o pedido mostrando "N unidades".
+
+## Atualização 10/12/2026 (fim da noite) — kit acompanha a base
+- **No `main`, aguardando publicação do dono:** kit com preço e custo que acompanham a base × unidades (`c00eded`), migração `kit_preco_segue_base` já aplicada no banco.
+- **Regra fechada pelo dono:** o preço do kit vem da sincronização de SKUs (Precificação). Não é digitado.
+- **Dono deve decidir:** frete do kit (peso e medidas da base × N); quando usar kit ou opção de quantidade.
+- **Para conferir depois da publicação:** criar um kit de teste em produto em rascunho; conferir o preço do kit (base × N), a mudança após sincronizar um SKU, o débito de N por venda e o pedido mostrando "N unidades".

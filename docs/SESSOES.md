@@ -246,3 +246,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito (main):** `377ab95` opções de quantidade (produto, listagem, carrinho); `1a0dfba` ordem das variações por preço e selo "Frete grátis" nas variações; `9fdc1d6` auditoria (publicado e conferido); `6714279` kit com estoque derivado da base e débito de N por venda; `6152e28` kit com preço por unidade, sem SKU, pedido mostra unidades vendidas.
 - **Banco:** migrações `product_quantity_options` (aplicada) e `variacao_com_kit` (aplicada); teste da lógica do kit em transação revertida.
 - **Pendente:** dono publicar no Lovable; conferir o kit ao vivo; decisões em `docs/PENDENCIAS.md`.
+
+## 10/12/2026 — Kit: preço acompanha a base (fim da noite)
+- **Feito (main):** `c00eded` kit com preço e custo × N, acompanhando a sincronização de SKUs; diálogo sem campo de preço.
+- **Banco:** migração `kit_preco_segue_base` aplicada; teste em transação revertida (base 100 → kit 1500; base 101 → kit 1515).
+- **Documentos:** decisão em `docs/DECISOES.md`; banco em `docs/db-changes-applied-by-claude.md`; pendências em `docs/PENDENCIAS.md`.
