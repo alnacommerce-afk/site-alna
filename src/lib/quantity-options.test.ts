@@ -52,7 +52,7 @@ test("entre R$ 150 e R$ 250: frete grátis, sem cupom", () => {
   assert.equal(v.couponOff, false);
 });
 
-test("exatamente R$ 250: sem selo de cupom (acima de R$ 250 é estritamente maior)", () => {
+test("exatamente R$ 250: selo de cupom (a partir de R$ 250, igual ao checkout)", () => {
   const [v] = buildQuantityOptionViews({
     enabled: true,
     options: opts(5),
@@ -61,7 +61,7 @@ test("exatamente R$ 250: sem selo de cupom (acima de R$ 250 é estritamente maio
     freeShippingThresholdCents: THRESHOLD,
   });
   assert.equal(v.totalCents, 25000);
-  assert.equal(v.couponOff, false);
+  assert.equal(v.couponOff, true);
 });
 
 test("acima de R$ 250: frete grátis e selo do cupom ALNA5%OFF", () => {

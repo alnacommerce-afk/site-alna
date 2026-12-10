@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CONTACT_EMAIL } from "@/lib/site-urls";
+import { useStoreInfo } from "@/lib/store-info";
 
 import { LegalPageLayout, LegalSection } from "@/components/site/legal-page-layout";
 import { RETURN_POLICY, RETURN_POLICY_URL } from "@/lib/return-policy";
@@ -25,7 +25,7 @@ const SUMMARY: { label: string; value: string }[] = [
   { label: "Taxas", value: "Não cobramos taxa de devolução nem de reposição." },
   { label: "Reembolso", value: "Integral, incluindo o frete, na mesma forma de pagamento (Pix ou cartão)." },
   { label: "Prazo do reembolso", value: "Até 10 dias úteis depois que recebermos e conferirmos o produto." },
-  { label: "Como pedir", value: `WhatsApp (51) 99491-1125 ou ${CONTACT_EMAIL}, informando o número do pedido.` },
+  { label: "Como pedir", value: "" },
   { label: "Onde vale", value: "Compras com entrega em qualquer endereço do Brasil (BR)." },
 ];
 
@@ -48,6 +48,12 @@ export const Route = createFileRoute("/politica-de-troca-e-devolucao")({
 });
 
 function PoliticaDeTrocaEDevolucaoPage() {
+  const store = useStoreInfo();
+  const summaryRows = SUMMARY.map((item) =>
+    item.label === "Como pedir"
+      ? { ...item, value: `WhatsApp ${store.phone} ou ${store.email}, informando o número do pedido.` }
+      : item,
+  );
   return (
     <LegalPageLayout title="Política de Trocas e Devoluções" updatedAt="setembro de 2026">
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -60,7 +66,7 @@ function PoliticaDeTrocaEDevolucaoPage() {
           Resumo da política
         </h2>
         <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[14rem_1fr]">
-          {SUMMARY.map((item) => (
+          {summaryRows.map((item) => (
             <div key={item.label} className="contents">
               <dt className="font-semibold text-[#12294f]">{item.label}</dt>
               <dd className="text-muted-foreground">{item.value}</dd>
@@ -114,7 +120,7 @@ function PoliticaDeTrocaEDevolucaoPage() {
         <LegalSection heading="4. Como solicitar a troca ou devolução">
           <ol className="list-decimal space-y-1 pl-5">
             <li>
-              Entre em contato pelo WhatsApp (51) 99491-1125 ou pelo e-mail {CONTACT_EMAIL} informando o número do pedido e o
+              Entre em contato pelo WhatsApp {store.phone} ou pelo e-mail {store.email} informando o número do pedido e o
               motivo da solicitação. Se for defeito ou avaria, envie fotos do produto;
             </li>
             <li>
@@ -177,7 +183,7 @@ function PoliticaDeTrocaEDevolucaoPage() {
         <LegalSection heading="9. Contato">
           <p>
             Nossa equipe está pronta para ajudar em qualquer etapa do processo. Fale conosco pelo
-            WhatsApp (51) 99491-1125 ou e-mail {CONTACT_EMAIL}, segunda a sexta das 8h às 18h e sábado das 8h às 12h.
+            WhatsApp {store.phone} ou e-mail {store.email}. Horário de atendimento: {store.hours}.
           </p>
         </LegalSection>
       </div>

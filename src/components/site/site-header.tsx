@@ -16,7 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatCentsToBRL } from "@/lib/money";
 import { useCart } from "@/lib/cart/cart-context";
 import logoAlna from "@/assets/brand/logo-alna.png";
-import { WHATSAPP_URL, WhatsappIcon } from "@/components/site/whatsapp-float-button";
+import { WhatsappIcon } from "@/components/site/whatsapp-float-button";
+import { useStoreInfo } from "@/lib/store-info";
 import { HeaderSearch } from "@/components/site/header-search";
 import {
 } from "@/components/ui/dropdown-menu";
@@ -25,6 +26,7 @@ export function SiteHeader() {
   const { itemCount } = useCart();
   const { data: categories = [] } = useCategories();
   const { data: settings } = useSiteSettings();
+  const store = useStoreInfo();
   const freeShippingThresholdCents = settings?.free_shipping_threshold_cents ?? null;
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -34,7 +36,7 @@ export function SiteHeader() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-1.5 text-xs font-medium">
           {freeShippingThresholdCents ? (
             <span className="reveal flex items-center gap-1.5 font-bold">
-              <Gift className="h-3.5 w-3.5" /> Frete grátis em compras acima de{" "}
+              <Gift className="h-3.5 w-3.5" /> Frete grátis a partir de{" "}
               {formatCentsToBRL(freeShippingThresholdCents)}
             </span>
           ) : null}
@@ -74,7 +76,7 @@ export function SiteHeader() {
             <span className="hidden sm:inline">Carrinho</span> {itemCount}
           </Link>
           <a
-            href={WHATSAPP_URL}
+            href={store.whatsappUrl || undefined}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Falar no WhatsApp"

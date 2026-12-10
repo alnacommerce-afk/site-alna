@@ -14,8 +14,9 @@ import { fetchShippingQuote, onlyDigits } from "@/lib/shipping/quote";
 import { RestockNotifyBox } from "@/components/site/restock-notify-box";
 import { QuantityOptionsPicker } from "@/components/site/quantity-options-picker";
 import { useSiteSettings } from "@/lib/site-data";
+import { useStoreInfo } from "@/lib/store-info";
+import { freeShippingFrom } from "@/lib/free-shipping-setting";
 import { buildQuantityOptionViews, buildQuoteWhatsappUrl } from "@/lib/quantity-options";
-import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
 import { SiteHeader } from "@/components/site/site-header";
 import { HeaderSearch } from "@/components/site/header-search";
 import { FreeShippingBanner, VerCarrinhoButton } from "@/components/site/free-shipping-progress";
@@ -495,6 +496,7 @@ function FreeShippingChip() {
 }
 
 function ProdutoPage() {
+  const store = useStoreInfo();
   const { product, extras } = Route.useLoaderData();
   const requestedVariantId = Route.useSearch().variante;
   const cart = useCart();
@@ -734,7 +736,10 @@ function ProdutoPage() {
                 "",
               )
             : variant.name,
-          thumbnailUrl,
+          // Foto da variação escolhida (cover) aparece no carrinho e no checkout; sem foto própria, a principal.
+          thumbnailUrl: variant.cover_image_path
+            ? supabase.storage.from("product-media").getPublicUrl(variant.cover_image_path).data.publicUrl
+            : thumbnailUrl,
           priceCents: variant.price_cents,
           maxQuantity: variant.stock_quantity,
         },
@@ -1080,7 +1085,11 @@ function ProdutoPage() {
             </div>
             {shippingResult ? (
               <p className="text-sm font-semibold text-[#12294f]">
-                Chega em até {shippingResult.deliveryTimeDays} dias úteis
+                Frete:{" "}
+                {shippingResult.priceCents > 0
+                  ? formatCentsToBRL(shippingResult.priceCents)
+                  : "grátis"}{" "}
+                · chega em até {shippingResult.deliveryTimeDays} dias úteis
               </p>
             ) : shippingError ? (
               <p className="text-sm text-destructive">{shippingError}</p>
@@ -1093,7 +1102,7 @@ function ProdutoPage() {
             onSelect={(units) => setQuantity(units)}
             whatsappHref={(view) =>
               buildQuoteWhatsappUrl({
-                whatsappUrl: WHATSAPP_URL,
+                whatsappUrl: store.whatsappUrl,
                 productTitle: product?.title ?? "",
                 variantLabel: selectedLabel || null,
                 units: view.units,
@@ -1160,7 +1169,7 @@ function ProdutoPage() {
           <div className="mt-6 grid grid-cols-2 gap-4 border-t pt-6 sm:grid-cols-4">
             {[
               { icon: ShieldCheck, label: "Pague no Pix ou no cartão" },
-              { icon: Truck, label: "Frete grátis acima de R$ 150" },
+              { icon: Truck, label: `Frete grátis ${freeShippingFrom(qtySettings?.free_shipping_threshold_cents ?? null)}` },
               { icon: Star, label: "Parcele em até 12x sem juros" },
               { icon: Undo2, label: "7 dias para devolução" },
             ].map((item) => (

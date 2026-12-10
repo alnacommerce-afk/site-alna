@@ -222,3 +222,13 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Busca 9638 (11/12): decisões do dono.** (a) Onde apareceu "Toalha Banhão 500g/m² – 86x150cm Algodão Egípcio" a R$ 89,90 (URL, print, celular ou computador)? Não está em nenhuma fonte verificada. (b) Medida real da Collore: título e especificações dizem 80x150; a descrição diz 75x150 (confirmado no banco). Só alinho após a resposta.
 - **Limite conhecido (busca/preço):** a página do produto pré-seleciona a primeira opção com estoque do grupo mais barato; a grade usa a comprável mais barata do produto inteiro. Hoje dão o mesmo valor em todos os produtos publicados.
 - **Foto por variação (11/12):** variação sem foto própria mostra a foto principal. Cadastrar a foto da cor no admin (variação secundária) para a busca mostrar a cor certa. Confirmar no site publicado depois do Lovable.
+
+## Atualização 12/12/2026 — correções finais da loja (pedido 9638)
+- **Feito no código:** dados da loja lidos da configuração (cabeçalho, rodapé, contato, sobre, atacado, políticas, checkout); "a partir de" no lugar de "acima de"; selo do cupom alinhado ao checkout; calculadora do produto mostra valor; botão final com total; foto da variação no carrinho.
+- **Não feito e por quê:**
+  - **Home (alna.sale, `home-cloudflare/`):** é HTML estático; para ler a configuração precisa de decisão de arquitetura (build a partir do banco ou leitura no navegador após a primeira tela, que mexe na meta de 0,5 s). Também falta decidir o "Desconto do mês" (definir percentual, condição e prazo, ou remover) e o valor do frete no hero. **Aguarda o dono.**
+  - **Endereço completo (rua):** saiu do site junto com `company.ts`, porque não existe no cadastro da configuração. Opção: incluir campo "Rua e número" em Dados da loja. **Aguarda o dono.**
+  - **Teste de reflexo** (alterar horário e frete grátis e restaurar): não feito no banco de produção, para não mudar valores reais dos clientes. Precisa de ambiente de teste ou de autorização.
+  - **Collore/Banhão** (medida 80x150 ou 75x150): aguarda confirmação do dono. "Cores sortidas" e foto do Short Branco não conferidos nesta rodada.
+  - **Toalha Paris:** conferência de título, descrição e fotos não feita nesta rodada.
+  - **Google Ads:** nenhuma contestação enviada; o pedido toca o assunto, então o texto de contestação segue com o Jurídico.

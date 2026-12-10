@@ -1,4 +1,3 @@
-export const WHATSAPP_URL = "https://wa.me/5551994911125";
 
 // Logo oficial do WhatsApp (Simple Icons, CC0), igual ao usado na Home.
 export function WhatsappIcon({ className }: { className?: string }) {

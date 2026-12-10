@@ -30,10 +30,6 @@ export async function fetchFreeShippingThresholdCents(): Promise<number | null> 
   }
 }
 
-/** "acima de R$ 150,00" — or, when the value is unknown, "acima do valor mínimo da loja". */
-export function freeShippingAbove(cents: number | null): string {
-  return cents ? `acima de ${formatCentsToBRL(cents)}` : "acima do valor mínimo da loja";
-}
 
 /** "a partir de R$ 150,00" — or, when the value is unknown, "a partir do valor mínimo da loja". */
 export function freeShippingFrom(cents: number | null): string {

@@ -5,7 +5,6 @@ export const STORE_URL = "https://store.alna.sale";
 
 // Customer-service address shown on the site (contact page, footer, policies). It is a real inbox
 // only once Cloudflare Email Routing forwards it — keep the site copy and that setup in step.
-export const CONTACT_EMAIL = "contato@alna.sale";
 
 export const storeLink = (path = "/loja") => `${STORE_URL}${path}`;
 

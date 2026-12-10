@@ -286,3 +286,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 11/12/2026 — Foto da variação na busca
 - **Feito:** foto e preço da variação que casou nas sugestões e na grade; reserva na foto principal; página abre com a variação marcada (?variante=); branco/branca equivalentes. 20/20 testes; build ok; lint sem erro novo. Ao vivo (desktop e celular): branc/branco com fotos brancas e preço da variação; Floral Branca abre marcada a R$ 30,56; Banhão Branca marcada a R$ 34,97; salmao e Collore conferidos no celular.
 - **Limite:** termos que casam por palavra-chave (ex.: "Mesa Bandeja" com "branc") não têm variação para indicar; ficam com a foto principal.
+
+## 12/12/2026 — Correções finais da loja (pedido 9638)
+- **Feito:** fonte única dos dados da loja, "a partir de" no lugar de "acima de", selo do cupom igual ao checkout (>=), calculadora de frete com valor, botão final com total, foto da variação no carrinho. Build ok; testes de quantidade 14/14; lint sem erro novo nos arquivos de texto. Ao vivo (servidor local, banco de produção em leitura): cabeçalho "a partir de R$ 150,00", contato e rodapé com os dados oficiais.
+- **Pendente:** Home, endereço completo, teste de reflexo, Collore, Paris, Short Branco. Ver docs/PENDENCIAS.md.

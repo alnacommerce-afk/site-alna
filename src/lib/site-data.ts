@@ -19,6 +19,9 @@ export type SiteSettings = {
   address_city: string | null;
   address_state: string | null;
   business_hours: string | null;
+  store_name: string | null;
+  whatsapp: string | null;
+  facebook_url: string | null;
   /** Same number as the RECOMPENSA_INDICACAO coupon (kept in sync by a database trigger). */
   referral_reward_percent: number;
   /** Percentage of the BOAS_VINDAS coupon; null when that coupon is turned off (no welcome pop-up then). */
@@ -26,7 +29,7 @@ export type SiteSettings = {
 };
 
 export const SETTINGS_SELECT =
-  "free_shipping_threshold_cents, cnpj, razao_social, phone, email, instagram_handle, address_city, address_state, business_hours, referral_reward_percent, welcome_coupon_percent";
+  "free_shipping_threshold_cents, cnpj, razao_social, store_name, phone, whatsapp, email, instagram_handle, facebook_url, address_city, address_state, business_hours, referral_reward_percent, welcome_coupon_percent";
 
 /** Header/footer data read on the server by the root route, so the first HTML already contains it. */
 export type SiteSeed = { categories: NavCategory[]; settings: SiteSettings | null };

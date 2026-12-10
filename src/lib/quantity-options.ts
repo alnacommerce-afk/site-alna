@@ -19,7 +19,7 @@ export type QuantityOptionView = {
   available: boolean;
   /** Total igual ou acima do frete grátis. */
   freeShipping: boolean;
-  /** Total acima de R$ 250,00. */
+  /** Total a partir de R$ 250,00 (valor exato qualifica, igual ao checkout). */
   couponOff: boolean;
   /** Quantidade igual ou acima de 50: mostra "Cotar no WhatsApp". */
   quoteOnWhatsapp: boolean;
@@ -60,7 +60,7 @@ export function buildQuantityOptionViews(input: {
       totalCents,
       available,
       freeShipping,
-      couponOff: totalCents > QUANTITY_COUPON_MIN_CENTS,
+      couponOff: totalCents >= QUANTITY_COUPON_MIN_CENTS, // mesmo critério do checkout: valor exato qualifica
       quoteOnWhatsapp: n >= QUOTE_MIN_UNITS,
       highlight,
     };

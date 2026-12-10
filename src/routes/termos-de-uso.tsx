@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CONTACT_EMAIL } from "@/lib/site-urls";
+import { useStoreInfo } from "@/lib/store-info";
 
 import { LegalPageLayout, LegalSection } from "@/components/site/legal-page-layout";
 
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/termos-de-uso")({
 });
 
 function TermosDeUsoPage() {
+  const store = useStoreInfo();
   return (
     <LegalPageLayout title="Termos de Uso" updatedAt="setembro de 2026">
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -135,7 +136,7 @@ function TermosDeUsoPage() {
 
       <LegalSection heading="11. Contato">
         <p>
-          Dúvidas sobre estes Termos de Uso podem ser enviadas pelo WhatsApp (51) 99491-1125 ou pelo e-mail {CONTACT_EMAIL}.
+          Dúvidas sobre estes Termos de Uso podem ser enviadas pelo WhatsApp {store.phone} ou pelo e-mail {store.email}.
         </p>
       </LegalSection>
     </LegalPageLayout>

@@ -7,9 +7,9 @@ import { formatCentsToBRL } from "@/lib/money";
 import { useOrderStatus } from "@/lib/checkout/use-order-status";
 import { trackMetaPurchaseOnce } from "@/lib/analytics/meta-events";
 import { Button } from "@/components/ui/button";
+import { useStoreInfo } from "@/lib/store-info";
 
 const FUNCTIONS_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
-const WHATSAPP_URL = "https://wa.me/5551994911125";
 
 type PixData = { encodedImage: string; payload: string; expirationDate: string };
 type RegenState = { status: "idle" | "working" | "failed"; pix: PixData | null; message: string | null; retry: boolean };
@@ -75,6 +75,7 @@ function TrackingTimeline({ order }: { order: NonNullable<ReturnType<typeof useO
 }
 
 export function OrderStatusPanel({ orderId }: { orderId: string | null }) {
+  const store = useStoreInfo();
   const { data, loading, refresh } = useOrderStatus(orderId);
   const [regen, setRegen] = useState<RegenState>({ status: "idle", pix: null, message: null, retry: true });
   const attemptedFor = useRef<string | null>(null);
@@ -236,7 +237,7 @@ export function OrderStatusPanel({ orderId }: { orderId: string | null }) {
             </Button>
           ) : null}
           <Button asChild variant="outline">
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+            <a href={store.whatsappUrl || undefined} target="_blank" rel="noopener noreferrer">
               Falar no WhatsApp
             </a>
           </Button>

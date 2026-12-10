@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPageLayout, LegalSection } from "@/components/site/legal-page-layout";
-import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
-import { CONTACT_EMAIL, STORE_URL } from "@/lib/site-urls";
-import { COMPANY } from "@/lib/company";
+import { STORE_URL } from "@/lib/site-urls";
+import { useStoreInfo } from "@/lib/store-info";
 
 const PAGE_URL = `${STORE_URL}/contato`;
 const TITLE = "Fale com a ALNA";
@@ -26,6 +25,7 @@ export const Route = createFileRoute("/contato")({
 });
 
 function ContatoPage() {
+  const store = useStoreInfo();
   return (
     <LegalPageLayout title="Contato">
       <LegalSection heading="Dúvidas ou precisa de ajuda? Fale com a nossa equipe!">
@@ -34,7 +34,7 @@ function ContatoPage() {
           depois da sua compra.
         </p>
         <a
-          href={WHATSAPP_URL}
+          href={store.whatsappUrl || undefined}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center rounded-md bg-[#15803d] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#15803d]/90"
@@ -46,21 +46,24 @@ function ContatoPage() {
       <LegalSection heading="Outros canais">
         <ul className="space-y-1">
           <li>
-            WhatsApp: <a href={WHATSAPP_URL}>(51) 99491-1125</a>
+            WhatsApp: <a href={store.whatsappUrl || undefined}>{store.phone}</a>
           </li>
           <li>
-            E-mail: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            E-mail: <a href={`mailto:${store.email}`}>{store.email}</a>
           </li>
+          {store.instagramUrl ? (
+            <li>
+              Instagram:{" "}
+              <a href={store.instagramUrl} target="_blank" rel="noopener noreferrer">
+                @{store.instagramHandle}
+              </a>
+            </li>
+          ) : null}
           <li>
-            Instagram:{" "}
-            <a href="https://www.instagram.com/alna.sale" target="_blank" rel="noopener noreferrer">
-              @store.alna.sale
-            </a>
+            {store.legalName} · CNPJ {store.cnpj}
           </li>
-          <li>
-            {COMPANY.legalName} · CNPJ {COMPANY.cnpj}
-          </li>
-          <li>{COMPANY.addressLine}</li>
+          {store.cityState ? <li>{store.cityState}</li> : null}
+          {store.hours ? <li>Atendimento: {store.hours}</li> : null}
         </ul>
       </LegalSection>
     </LegalPageLayout>

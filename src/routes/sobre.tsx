@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { LegalPageLayout, LegalSection } from "@/components/site/legal-page-layout";
 import { STORE_URL } from "@/lib/site-urls";
-import { COMPANY } from "@/lib/company";
+import { useStoreInfo } from "@/lib/store-info";
+import { useSiteSettings } from "@/lib/site-data";
+import { freeShippingFrom } from "@/lib/free-shipping-setting";
 
 const PAGE_URL = `${STORE_URL}/sobre`;
 const TITLE = "Sobre a ALNA";
@@ -25,6 +27,9 @@ export const Route = createFileRoute("/sobre")({
 });
 
 function SobrePage() {
+  const store = useStoreInfo();
+  const { data: settings } = useSiteSettings();
+  const freeShipping = freeShippingFrom(settings?.free_shipping_threshold_cents ?? null);
   return (
     <LegalPageLayout title={TITLE}>
       <LegalSection heading="Feito para o que realmente importa.">
@@ -37,7 +42,7 @@ function SobrePage() {
 
       <LegalSection heading="Quem somos">
         <p>
-          A <strong>{COMPANY.legalName}</strong> (CNPJ {COMPANY.cnpj}), com sede em {COMPANY.addressLine}, é
+          A <strong>{store.legalName}</strong> (CNPJ {store.cnpj}){store.cityState ? `, com sede em ${store.cityState}` : ""}, é
           uma loja virtual própria que vende utensílios de madeira para cozinha, toalhas, itens de
           cama, mesa e banho e roupas, com nota fiscal e entrega para todo o Brasil. Também
           atendemos compras em quantidade para revenda: veja a página de{" "}
@@ -47,8 +52,7 @@ function SobrePage() {
           .
         </p>
         <p>
-          Atendimento de segunda a sexta, das 8h às 18h, e aos sábados, das 8h às 12h, pelo
-          WhatsApp (51) 99491-1125 e pelo e-mail contato@alna.sale. Veja também a nossa página de{" "}
+          Atendimento: {store.hours}. Pelo WhatsApp {store.phone} e pelo e-mail {store.email}. Veja também a nossa página de{" "}
           <Link to="/contato" className="font-semibold text-[#15803d] hover:underline">
             contato
           </Link>
@@ -58,7 +62,7 @@ function SobrePage() {
 
       <LegalSection heading="Por que comprar na ALNA?">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Frete para todo o Brasil, grátis em compras acima de R$ 150,00, com entrega ágil e segura.</li>
+          <li>Frete para todo o Brasil, grátis {freeShipping}, com entrega ágil e segura.</li>
           <li>Parcelamento em até 12x sem juros no cartão de crédito.</li>
           <li>Pague no Pix ou no cartão, com seus dados protegidos em todas as etapas.</li>
           <li>Atendimento humanizado, sempre pronto para ajudar.</li>

@@ -227,7 +227,7 @@ function CarrinhoPage() {
                   !coupons.some((c) => c.code === QUANTITY_COUPON_CODE) &&
                   promotedCoupon?.code !== QUANTITY_COUPON_CODE ? (
                     <div className="mt-3 rounded-lg border border-[#12294f]/20 bg-white p-3 text-sm text-[#12294f]">
-                      Compra acima de {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}: digite{" "}
+                      Compra a partir de {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}: digite{" "}
                       <strong>{QUANTITY_COUPON_CODE}</strong> no campo Cupom de desconto e ganhe 5%
                       de desconto.
                     </div>

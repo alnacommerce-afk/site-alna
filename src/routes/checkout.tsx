@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
+import { useStoreInfo } from "@/lib/store-info";
 import { checkoutTotals, loadAccountRates } from "@/lib/payment-fees";
 import { useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
@@ -46,6 +47,7 @@ const FUNCTIONS_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
 const INSTALLMENT_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 function CheckoutPage() {
+  const store = useStoreInfo();
   const { items, subtotalCents, eligibleCoupons, discountPercent, discountCents, clear } = useCart();
   const [resultOpen, setResultOpen] = useState(false);
   const [resultOrderId, setResultOrderId] = useState<string | null>(null);
@@ -689,7 +691,11 @@ function CheckoutPage() {
                 disabled={submitting || shippingCents == null}
                 className="mt-2 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
               >
-                {submitting ? "Processando..." : "Finalizar pedido"}
+                {submitting
+                  ? "Processando..."
+                  : displayTotalCents != null
+                    ? `Finalizar pedido · ${formatCentsToBRL(displayTotalCents)}`
+                    : "Finalizar pedido"}
               </Button>
             </section>
           </div>
@@ -715,7 +721,7 @@ function CheckoutPage() {
                   <li>Depois do pagamento, a própria Asaas mostra a confirmação. A confirmação do pedido também chega no seu e-mail.</li>
                 </ol>
                 <p className="text-xs text-muted-foreground">
-                  Ficou com alguma dúvida? Fale com a gente pelo WhatsApp (51) 99491-1125.
+                  Ficou com alguma dúvida? Fale com a gente pelo WhatsApp {store.phone}.
                 </p>
               </div>
             ) : (

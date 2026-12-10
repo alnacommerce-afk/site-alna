@@ -1,17 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Instagram, Mail, MapPin, Phone } from "lucide-react";
 
-import { useCategories, useSiteSettings } from "@/lib/site-data";
-import { CONTACT_EMAIL, SITE_URL } from "@/lib/site-urls";
-import { COMPANY } from "@/lib/company";
+import { useCategories } from "@/lib/site-data";
+import { SITE_URL } from "@/lib/site-urls";
+import { useStoreInfo } from "@/lib/store-info";
 import logoAlnaTransparent from "@/assets/brand/logo-alna.png";
-import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
 import { openCookiePreferences } from "@/lib/cookies/consent";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
   const { data: categories = [] } = useCategories();
-  const { data: settings } = useSiteSettings();
+  const store = useStoreInfo();
 
   return (
     <footer className="bg-[#12294f] text-white">
@@ -21,7 +20,7 @@ export function SiteFooter() {
             Dúvidas ou precisa de ajuda? Fale com a nossa equipe!
           </p>
           <a
-            href={WHATSAPP_URL}
+            href={store.whatsappUrl || undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#15803d] transition-colors hover:bg-white/90"
@@ -38,11 +37,10 @@ export function SiteFooter() {
             Utensílios de madeira para cozinha e itens de cama, mesa e banho que trazem
             praticidade e bem-estar para sua casa.
           </p>
-          <p className="mt-4 text-xs text-white/50">CNPJ: {settings?.cnpj ?? COMPANY.cnpj}</p>
-          <p className="text-xs text-white/50">
-            Razão Social: {settings?.razao_social ?? COMPANY.legalName}
-          </p>
-          <p className="text-xs text-white/50">{COMPANY.addressLine}</p>
+          {store.cnpj ? <p className="mt-4 text-xs text-white/50">CNPJ: {store.cnpj}</p> : null}
+          {store.legalName ? (
+            <p className="text-xs text-white/50">Razão Social: {store.legalName}</p>
+          ) : null}
         </div>
 
         <div>
@@ -130,32 +128,38 @@ export function SiteFooter() {
             Atendimento
           </h3>
           <ul className="space-y-2 text-sm text-white/70">
-            <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 shrink-0" /> {settings?.phone ?? "(51) 99491-1125"}
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 shrink-0" />
-              <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline">
-                {CONTACT_EMAIL}
-              </a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Instagram className="h-4 w-4 shrink-0" /> @
-              {settings?.instagram_handle ?? "alna.sale"}
-            </li>
-            <li className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 shrink-0" />{" "}
-              {settings
-                ? `${settings.address_city}, ${settings.address_state}`
-                : "Brusque, Santa Catarina"}
-            </li>
-            <li className="flex items-start gap-2">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {settings?.business_hours ??
-                  "Segunda a Sexta: 8h às 18h | Sábado: 8h às 12h"}
-              </span>
-            </li>
+            {store.phone ? (
+              <li className="flex items-center gap-2">
+                <Phone className="h-4 w-4 shrink-0" /> {store.phone}
+              </li>
+            ) : null}
+            {store.email ? (
+              <li className="flex items-center gap-2">
+                <Mail className="h-4 w-4 shrink-0" />
+                <a href={`mailto:${store.email}`} className="hover:underline">
+                  {store.email}
+                </a>
+              </li>
+            ) : null}
+            {store.instagramHandle ? (
+              <li className="flex items-center gap-2">
+                <Instagram className="h-4 w-4 shrink-0" />
+                <a href={store.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  @{store.instagramHandle}
+                </a>
+              </li>
+            ) : null}
+            {store.cityState ? (
+              <li className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 shrink-0" /> {store.cityState}
+              </li>
+            ) : null}
+            {store.hours ? (
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{store.hours}</span>
+              </li>
+            ) : null}
           </ul>
         </div>
       </div>

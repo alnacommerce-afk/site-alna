@@ -2,21 +2,22 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShoppingCart } from "lucide-react";
 
 import { LegalPageLayout, LegalSection } from "@/components/site/legal-page-layout";
-import { COMPANY } from "@/lib/company";
-import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
+import { storeInfoFrom } from "@/lib/store-info";
+import { fetchSiteSeed } from "@/lib/site-seed";
+
 import { Button } from "@/components/ui/button";
-import { fetchFreeShippingThresholdCents, freeShippingAbove, freeShippingFrom } from "@/lib/free-shipping-setting";
-import { CONTACT_EMAIL, STORE_URL } from "@/lib/site-urls";
+import { freeShippingFrom } from "@/lib/free-shipping-setting";
+import { STORE_URL } from "@/lib/site-urls";
 
 const PAGE_URL = `${STORE_URL}/atacado`;
 const TITLE = "Atacado de Utilidades Domésticas, Toalhas e Cozinha";
 // The free-shipping value comes from Admin > Configurações (never typed here), so the text Google reads is always the current one.
 const buildDescription = (freeShippingCents: number | null) =>
-  `Compre em quantidade para revenda: utensílios de madeira, toalhas e mais. 5% de desconto acima de R$ 250, frete grátis ${freeShippingAbove(freeShippingCents)} e nota fiscal.`;
+  `Compre em quantidade para revenda: utensílios de madeira, toalhas e mais. 5% de desconto a partir de R$ 250, frete grátis ${freeShippingFrom(freeShippingCents)} e nota fiscal.`;
 
-const WHATSAPP_ATACADO_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
-  "Olá! Quero comprar em quantidade na ALNA (atacado).",
-)}`;
+// Link do WhatsApp do atacado: usa o número da configuração (Admin > Dados da loja).
+const whatsappAtacadoUrl = (base: string) =>
+  base ? `${base}?text=${encodeURIComponent("Olá! Quero comprar em quantidade na ALNA (atacado).")}` : undefined;
 
 const FEATURED_GROUPS = [
   {
@@ -67,7 +68,13 @@ const FEATURED_GROUPS = [
 
 export const Route = createFileRoute("/atacado")({
   // Runs on the server for the first request, so the HTML the crawlers receive already has the real value.
-  loader: async () => ({ freeShippingCents: await fetchFreeShippingThresholdCents() }),
+  loader: async () => {
+    const seed = await fetchSiteSeed();
+    return {
+      freeShippingCents: seed.settings?.free_shipping_threshold_cents ?? null,
+      store: storeInfoFrom(seed.settings),
+    };
+  },
   head: ({ loaderData }) => ({
     meta: [
       { title: `${TITLE} | Alna` },
@@ -86,17 +93,15 @@ export const Route = createFileRoute("/atacado")({
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "ALNA",
-          legalName: COMPANY.legalName,
-          taxID: COMPANY.cnpj,
+          legalName: loaderData?.store.legalName || undefined,
+          taxID: loaderData?.store.cnpj || undefined,
           url: PAGE_URL,
-          email: CONTACT_EMAIL,
-          telephone: "+55 51 99491-1125",
+          email: loaderData?.store.email || undefined,
+          telephone: loaderData?.store.phone ? `+55 ${loaderData.store.phone.replace(/\D/g, "").slice(-11)}` : undefined,
           address: {
             "@type": "PostalAddress",
-            streetAddress: COMPANY.street,
-            addressLocality: COMPANY.city,
-            addressRegion: COMPANY.state,
-            postalCode: COMPANY.zip,
+            addressLocality: loaderData?.store.city || undefined,
+            addressRegion: loaderData?.store.state || undefined,
             addressCountry: "BR",
           },
         }),
@@ -123,15 +128,16 @@ function BigCta({ freeShippingText }: { freeShippingText: string }) {
         </Link>
       </Button>
       <p className="mt-3 text-sm font-semibold text-[#12294f]">
-        5% de desconto acima de R$ 250 · Frete grátis {freeShippingText} · Nota fiscal
+        5% de desconto a partir de R$ 250 · Frete grátis {freeShippingText} · Nota fiscal
       </p>
     </div>
   );
 }
 
 function AtacadoPage() {
-  const { freeShippingCents } = Route.useLoaderData();
-  const freeShippingText = freeShippingAbove(freeShippingCents);
+  const { freeShippingCents, store } = Route.useLoaderData();
+  const WHATSAPP_ATACADO_URL = whatsappAtacadoUrl(store.whatsappUrl);
+  const freeShippingText = freeShippingFrom(freeShippingCents);
   const freeShippingFromText = freeShippingFrom(freeShippingCents);
 
   return (
@@ -150,7 +156,7 @@ function AtacadoPage() {
       <LegalSection heading="Condições para compras em quantidade">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>5% de desconto</strong> em compras acima de R$ 250,00: use o cupom{" "}
+            <strong>5% de desconto</strong> em compras a partir de R$ 250,00: use o cupom{" "}
             <strong>ALNA5%OFF</strong> no carrinho.
           </li>
           <li>
@@ -217,7 +223,7 @@ function AtacadoPage() {
             carrinho.
           </li>
           <li>
-            Acompanhe a barra do frete grátis e, ao passar de R$ 250,00, aplique o cupom ALNA5%OFF.
+            Acompanhe a barra do frete grátis e, ao chegar a R$ 250,00, aplique o cupom ALNA5%OFF.
           </li>
           <li>Informe o CEP no carrinho para ver o frete e o prazo de entrega.</li>
           <li>Finalize com Pix ou cartão. Se precisar de nota fiscal, é só avisar.</li>
@@ -239,8 +245,8 @@ function AtacadoPage() {
 
       <LegalSection heading="Quem somos">
         <p>
-          A loja é operada pela <strong>{COMPANY.legalName}</strong>, CNPJ {COMPANY.cnpj}, com sede
-          em {COMPANY.addressLine}. Vendemos com nota fiscal e entregamos em todo o Brasil.
+          A loja é operada pela <strong>{store.legalName}</strong>, CNPJ {store.cnpj}
+          {store.cityState ? `, com sede em ${store.cityState}` : ""}. Vendemos com nota fiscal e entregamos em todo o Brasil.
         </p>
         <p>
           Contato: WhatsApp{" "}
@@ -250,9 +256,9 @@ function AtacadoPage() {
             rel="noopener noreferrer"
             className="font-semibold text-[#15803d] hover:underline"
           >
-            (51) 99491-1125
+            {store.phone}
           </a>{" "}
-          · <a href="mailto:contato@alna.sale" className="font-semibold text-[#15803d] hover:underline">contato@alna.sale</a>.
+          · <a href={`mailto:${store.email}`} className="font-semibold text-[#15803d] hover:underline">{store.email}</a>.
           Veja também <Link to="/sobre" className="font-semibold text-[#15803d] hover:underline">Sobre</Link>,{" "}
           <Link to="/contato" className="font-semibold text-[#15803d] hover:underline">Contato</Link>,{" "}
           <Link to="/politica-de-privacidade" className="font-semibold text-[#15803d] hover:underline">Política de Privacidade</Link>,{" "}
@@ -265,7 +271,7 @@ function AtacadoPage() {
         <div>
           <h3 className="font-semibold text-[#12294f]">Tem pedido mínimo?</h3>
           <p>
-            Não. O desconto de 5% é para compras acima de R$ 250,00 e o frete grátis para compras{" "}
+            Não. O desconto de 5% é para compras a partir de R$ 250,00 e o frete grátis para compras{" "}
             {freeShippingText}.
           </p>
         </div>

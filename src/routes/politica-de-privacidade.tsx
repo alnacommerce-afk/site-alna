@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CONTACT_EMAIL } from "@/lib/site-urls";
+import { useStoreInfo } from "@/lib/store-info";
 
 import { LegalPageLayout, LegalSection } from "@/components/site/legal-page-layout";
 import { LgpdRequestForm } from "@/components/site/lgpd-request-form";
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/politica-de-privacidade")({
 });
 
 function PoliticaDePrivacidadePage() {
+  const store = useStoreInfo();
   return (
     <LegalPageLayout title="Política de Privacidade" updatedAt="outubro de 2026">
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -118,7 +119,7 @@ function PoliticaDePrivacidadePage() {
           <li>Obter informações sobre com quem compartilhamos seus dados.</li>
         </ul>
         <p>
-          Para exercer qualquer um desses direitos, entre em contato pelo WhatsApp (51) 99491-1125 ou pelo e-mail {CONTACT_EMAIL}.
+          Para exercer qualquer um desses direitos, entre em contato pelo WhatsApp {store.phone} ou pelo e-mail {store.email}.
         </p>
       </LegalSection>
 
@@ -152,7 +153,7 @@ function PoliticaDePrivacidadePage() {
       <LegalSection heading="8. Contato">
         <p>
           Dúvidas sobre esta Política de Privacidade ou sobre o tratamento dos seus dados podem
-          ser enviadas pelo WhatsApp (51) 99491-1125 ou pelo e-mail {CONTACT_EMAIL}.
+          ser enviadas pelo WhatsApp {store.phone} ou pelo e-mail {store.email}.
         </p>
       </LegalSection>
     </LegalPageLayout>

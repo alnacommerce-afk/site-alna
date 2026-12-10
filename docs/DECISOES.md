@@ -496,3 +496,12 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Pedido do dono:** tirar "CATEGORIAS" do menu principal e mostrar as categorias abaixo dele, em linha (ex.: Cozinha, Toalhas, Roupas, Ferramentas).
 - **Efeito:** menu ficou com HOME, LOJA, ATACADO, SOBRE, CONTATO. A faixa usa as categorias já carregadas com a página (sem consulta extra), em links de texto, sem imagem, então não pesa na abertura. No celular a faixa rola na horizontal.
 - **Onde:** `src/components/site/site-header.tsx`. A caixa "Veja nossas categorias" da página da loja não foi alterada.
+
+## 12/12/2026 — Dados da loja e frete lidos da configuração (pedido 9638, correções finais)
+- **Decisão:** telefone, WhatsApp, e-mail, Instagram, horário, cidade/UF, CNPJ e razão social passam a vir de Admin > Dados da loja (`site_settings`), por `src/lib/store-info.ts` (`useStoreInfo`). Sem requisição extra: a configuração já chega pelo root route.
+- **Motivo (pedido do dono):** nenhum dado da loja escrito à mão em código ou texto; o Instagram divergente (@store.alna.sale em Contato) foi corrigido para @alna.sale.
+- **Limiar do selo de quantidade:** o cupom ALNA5%OFF passa a valer a partir de R$ 250 com valor exato (`>=`), igual ao checkout (`subtotal >= min_order_cents`). Antes o selo usava `>` e o checkout `>=`: divergência. Teste atualizado.
+- **"acima de" trocado por "a partir de"** no cabeçalho, atacado, sobre, faixa do cupom e carrinho; o frete grátis usa `freeShippingFrom` (valor da configuração).
+- **Removido:** `src/lib/company.ts` (sem uso; guardava rua, CEP e bairro). Ver pendência "endereço completo".
+- **Checkout:** botão final mostra o total (`Finalizar pedido · R$ x`), o mesmo valor do resumo. Campos de endereço já começam vazios para cliente novo.
+- **Produto:** calculadora mostra valor do frete e prazo após o CEP. Foto da variação escolhida vai para o carrinho (novos itens; itens já no carrinho mantêm a foto antiga).
