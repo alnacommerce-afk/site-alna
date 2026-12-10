@@ -116,7 +116,7 @@ ul{padding-left:1.25rem}li{margin:.35rem 0}
   <div class="acts">
    <a class="iconbtn" href="https://store.alna.sale/conta" aria-label="Minha conta"><svg class="ic"><use href="#i-user"/></svg></a>
    <a class="iconbtn" href="https://store.alna.sale/carrinho" aria-label="Carrinho"><svg class="ic"><use href="#i-cart"/></svg></a>
-   <a class="wa" href="https://wa.me/5551994911125" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="ic"><use href="#i-chat"/></svg><svg class="wa-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="wa-txt">WhatsApp</span></a>
+   <a class="wa" href="https://wa.me/5551994911125" data-store-href="wa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="ic"><use href="#i-chat"/></svg><svg class="wa-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="wa-txt">WhatsApp</span></a>
    <button class="menu-btn" type="button" aria-controls="nav-main" aria-expanded="false" aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
  </div>
@@ -131,7 +131,7 @@ ul{padding-left:1.25rem}li{margin:.35rem 0}
    <div class="cta">
     <a class="btn cta-green" href="https://store.alna.sale/loja">Ver produtos e montar meu pedido</a>
    </div>
-   <p class="cta"><small>Respondemos em horário comercial: segunda a sexta, 8h às 18h; sábado, 8h às 12h.</small></p>
+   <p class="cta"><small>Respondemos em horário comercial: <span data-store="hours">Segunda a Sexta: 8h às 18h | Sábado: 8h às 12h</span>.</small></p>
   </div>
  </div>
 
@@ -171,8 +171,8 @@ ul{padding-left:1.25rem}li{margin:.35rem 0}
   <div class="wrap">
    <h2>Condições para compras em quantidade</h2>
    <ul>
-    <li><strong>5% de desconto</strong> em compras acima de R$ 250,00 em produtos: use o cupom <strong>ALNA5%OFF</strong> no carrinho.</li>
-    <li><strong>Frete grátis</strong> <span data-frete-min="acima de {valor}">acima do valor mínimo</span>, para todo o Brasil.</li>
+    <li><strong>5% de desconto</strong> em compras a partir de R$ 250,00 em produtos: use o cupom <strong>ALNA5%OFF</strong> no carrinho.</li>
+    <li><strong>Frete grátis</strong> <span data-frete-min="a partir de {valor}">a partir de R$ 150,00</span>, para todo o Brasil.</li>
     <li><strong>Nota fiscal</strong> para pessoa física e para empresas (CNPJ).</li>
     <li>Pagamento por Pix ou cartão de crédito em até 12x sem juros.</li>
     <li>Sem pedido mínimo.</li>
@@ -185,8 +185,8 @@ ul{padding-left:1.25rem}li{margin:.35rem 0}
   <div class="wrap">
    <h2>Quem somos</h2>
    <div class="card">
-    <p>A loja é operada pela <strong>ALNA COMMERCE LTDA</strong>, CNPJ 57.135.009/0001-27, com sede em R. Luiz Rafael Flor, 450, Nova Brasília, Brusque/SC, CEP 88.352-553. Vendemos com nota fiscal e entregamos em todo o Brasil.</p>
-    <p style="margin-top:.5rem">Contato: WhatsApp <a href="https://wa.me/5551994911125" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:#15803d">(51) 99491-1125</a> · <a href="mailto:contato@alna.sale" style="font-weight:700;color:#15803d">contato@alna.sale</a>. Veja também as páginas <a href="https://store.alna.sale/sobre" style="font-weight:700;color:#15803d">Sobre</a>, <a href="https://store.alna.sale/politica-de-privacidade" style="font-weight:700;color:#15803d">Privacidade</a>, <a href="https://store.alna.sale/termos-de-uso" style="font-weight:700;color:#15803d">Termos de uso</a> e <a href="https://store.alna.sale/politica-de-troca-e-devolucao" style="font-weight:700;color:#15803d">Trocas e devoluções</a>.</p>
+    <p>A loja é operada pela <strong data-store="razao_social">ALNA COMMERCE LTDA</strong>, CNPJ <span data-store="cnpj">57.135.009/0001-27</span>, com sede em <span data-store="fullAddress">R. Luiz Rafael Flor, 450, Nova Brasília, Brusque/SC, CEP 88.352-553</span>. Vendemos com nota fiscal e entregamos em todo o Brasil.</p>
+    <p style="margin-top:.5rem">Contato: WhatsApp <a href="https://wa.me/5551994911125" data-store-href="wa" data-store="phone" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:#15803d">(51) 99491-1125</a> · <a href="mailto:contato@alna.sale" data-store-href="mail" data-store="email" style="font-weight:700;color:#15803d">contato@alna.sale</a>. Veja também as páginas <a href="https://store.alna.sale/sobre" style="font-weight:700;color:#15803d">Sobre</a>, <a href="https://store.alna.sale/politica-de-privacidade" style="font-weight:700;color:#15803d">Privacidade</a>, <a href="https://store.alna.sale/termos-de-uso" style="font-weight:700;color:#15803d">Termos de uso</a> e <a href="https://store.alna.sale/politica-de-troca-e-devolucao" style="font-weight:700;color:#15803d">Trocas e devoluções</a>.</p>
    </div>
   </div>
  </section>
@@ -195,7 +195,7 @@ ul{padding-left:1.25rem}li{margin:.35rem 0}
   <div class="wrap">
    <h2>Perguntas frequentes</h2>
    <h3>Tem pedido mínimo?</h3>
-   <p>Não. O desconto de 5% vale para compras acima de R$ 250,00 em produtos.</p>
+   <p>Não. O desconto de 5% vale para compras a partir de R$ 250,00 em produtos.</p>
    <h3>A ALNA emite nota fiscal?</h3>
    <p>Sim, para CPF e para CNPJ. Informe o documento no checkout.</p>
    <h3>Vocês entregam em todo o Brasil?</h3>
@@ -209,7 +209,7 @@ ul{padding-left:1.25rem}li{margin:.35rem 0}
 
 <footer class="foot">
  <div class="wrap">
-  <p>© <span id="y">2026</span> ALNA COMMERCE LTDA · CNPJ 57.135.009/0001-27 · R. Luiz Rafael Flor, 450, Nova Brasília, Brusque/SC, CEP 88.352-553</p>
+  <p>© <span id="y">2026</span> <span data-store="razao_social">ALNA COMMERCE LTDA</span> · CNPJ <span data-store="cnpj">57.135.009/0001-27</span> · <span data-store="fullAddress">R. Luiz Rafael Flor, 450, Nova Brasília, Brusque/SC, CEP 88.352-553</span></p>
   <nav aria-label="Rodapé">
    <a href="https://store.alna.sale/sobre">Sobre</a>
    <a href="https://store.alna.sale/politica-de-privacidade">Privacidade</a>
@@ -228,20 +228,38 @@ for(var i=0;i<b.length;i++){b[i].addEventListener('click',function(){var d=this.
 sync();addEventListener('resize',sync);})();
 </script>
 <script src="/consent.js" defer></script>
+<script>(function(){var b=document.querySelector('.menu-btn'),n=document.getElementById('nav-main');if(!b||!n)return;b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});})();</script>
 <script>
 (function(){
 var U='https://ogxsdptftgxrujkfscvi.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9neHNkcHRmdGd4cnVqa2ZzY3ZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODE2NTgsImV4cCI6MjEwNDU1NzY1OH0.eC3EFZat4294qTfiggxwbxCyKzGLSTaJjoT284EwRM4';
-function brl(c){var r=c/100;return 'R$ '+(Number.isInteger(r)?String(r):r.toFixed(2).replace('.',','));}
+/* Dados da loja: o HTML já traz os valores oficiais escritos; depois da primeira tela esta função
+   atualiza os textos com a configuração (Admin > Dados da loja). Se a leitura falhar, fica o texto escrito. */
+function brl(c){return 'R$ '+(c/100).toFixed(2).replace('.',',');}
+function each(sel,fn){var e=document.querySelectorAll(sel);for(var i=0;i<e.length;i++)fn(e[i]);}
+function digits(x){return String(x||'').replace(/\D/g,'');}
 function run(){
-fetch(U+'/rest/v1/site_settings?select=free_shipping_threshold_cents&id=eq.default',{headers:{apikey:K,Accept:'application/json'}})
+fetch(U+'/rest/v1/site_settings?id=eq.default&select=free_shipping_threshold_cents,razao_social,cnpj,phone,whatsapp,email,instagram_handle,business_hours,address_street,address_neighborhood,address_zip,address_city,address_state',{headers:{apikey:K,Accept:'application/json'}})
 .then(function(r){return r.ok?r.json():[];})
-.then(function(d){var c=d&&d[0]&&d[0].free_shipping_threshold_cents;if(!(c>0))return;var t=brl(c);var els=document.querySelectorAll('[data-frete-min]');for(var i=0;i<els.length;i++)els[i].textContent=els[i].getAttribute('data-frete-min').replace('{valor}',t);})
+.then(function(d){
+ var s=d&&d[0];if(!s)return;
+ var city=s.address_city||'',st=s.address_state||'';
+ var cityState=city?(st?city+'/'+st:city):'';
+ var addr=[s.address_street,s.address_neighborhood,cityState,s.address_zip?'CEP '+s.address_zip:''].filter(Boolean).join(', ');
+ var vals={razao_social:s.razao_social,cnpj:s.cnpj,phone:s.phone,email:s.email,hours:s.business_hours,fullAddress:addr};
+ Object.keys(vals).forEach(function(k){if(vals[k]){var v=vals[k];each('[data-store="'+k+'"]',function(el){el.textContent=v;});}});
+ var wa=digits(s.whatsapp),ig=String(s.instagram_handle||'').replace(/^@/,'');
+ if(wa)each('[data-store-href="wa"]',function(el){el.setAttribute('href','https://wa.me/'+wa);});
+ if(s.email)each('[data-store-href="mail"]',function(el){el.setAttribute('href','mailto:'+s.email);});
+ if(ig)each('[data-store-href="ig"]',function(el){el.setAttribute('href','https://www.instagram.com/'+ig);});
+ if(ig)each('[data-store="ig_handle"]',function(el){el.textContent='@'+ig;});
+ var c=s.free_shipping_threshold_cents;
+ if(c>0){var t=brl(c);each('[data-frete-min]',function(el){el.textContent=el.getAttribute('data-frete-min').replace('{valor}',t);});}
+})
 .catch(function(){});
 }
 function later(){if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:3000});else setTimeout(run,1500);}
 if(document.readyState==='complete')later();else addEventListener('load',later);
 })();
 </script>
-<script>(function(){var b=document.querySelector('.menu-btn'),n=document.getElementById('nav-main');if(!b||!n)return;b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});})();</script>
 </body>
 </html>

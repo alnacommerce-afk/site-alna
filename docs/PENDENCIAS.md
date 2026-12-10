@@ -232,3 +232,14 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
   - **Collore/Banhão** (medida 80x150 ou 75x150): aguarda confirmação do dono. "Cores sortidas" e foto do Short Branco não conferidos nesta rodada.
   - **Toalha Paris:** conferência de título, descrição e fotos não feita nesta rodada.
   - **Google Ads:** nenhuma contestação enviada; o pedido toca o assunto, então o texto de contestação segue com o Jurídico.
+
+## Atualização 12/12/2026 (noite) — decisões do dono sobre o pedido 9638
+- **Feito:** endereço completo em Dados da loja e nos textos; Home e atacado com dados oficiais no HTML e atualização após a primeira tela; "Desconto do mês" removido; frete "a partir de" na Home.
+- **Pendente, com motivo:**
+  - **Teste de reflexo** (horário e frete grátis): aguarda horário de pouco movimento indicado pelo dono (agora é horário de pico). O frete grátis fica de fora do teste se houver compra em andamento.
+  - **Foto do Short Branco:** a foto atual é uma colagem com quatro cores. Precisa de foto só do short branco, no admin.
+  - **Toalha Paris:** título e descrição dizem 68x130 cm e 270 g (coerente), mas o slug diz 68x140 e a descrição promete "diferentes cores" com uma única variação. Aguarda decisão do dono (ajustar texto ou cadastrar cores).
+  - **Collore/Banhão:** medida aguarda confirmação do dono.
+  - **Home:** publicação pelo Cloudflare Pages a partir do repositório; não confirmei se o deploy é automático no push.
+  - **E-mail de marketing** (`src/routes/admin/marketing/fluxo-email`): CNPJ e cidade escritos à mão no modelo.
+  - **Publicar no Lovable:** as mudanças da loja só chegam ao store.alna.sale depois da publicação.

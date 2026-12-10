@@ -42,7 +42,7 @@ function SobrePage() {
 
       <LegalSection heading="Quem somos">
         <p>
-          A <strong>{store.legalName}</strong> (CNPJ {store.cnpj}){store.cityState ? `, com sede em ${store.cityState}` : ""}, é
+          A <strong>{store.legalName}</strong> (CNPJ {store.cnpj}){store.fullAddress ? `, com sede em ${store.fullAddress}` : ""}, é
           uma loja virtual própria que vende utensílios de madeira para cozinha, toalhas, itens de
           cama, mesa e banho e roupas, com nota fiscal e entrega para todo o Brasil. Também
           atendemos compras em quantidade para revenda: veja a página de{" "}

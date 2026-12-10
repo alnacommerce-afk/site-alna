@@ -493,3 +493,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 
 - 10/12/2026 (pedido 9638): recálculo pela fórmula em 4 variações (toa 3386→3476; UV_M_1 2396→2480; FITA_ADESIVA_300M_1 2020→2102; placeholder "0" 2947→3036), com linhas em price_history (origem recalculo_manual). SKU do placeholder da Toalha Flower (id 9a104b98-5b96-46db-bee2-cd1dd96899f4) trocado de "0" para nulo. Para desfazer: restaurar sku "0" e preços anteriores listados acima.
 - 10/12/2026 12:02: Edge Function checkout-create publicada (versão 115, com barreira de preço zero/sem custo). Ponto de retorno: versão 113, código do commit ad765f2 (sem barreira). Para reverter: publicar de novo os arquivos de ad765f2.
+
+## 10/12/2026 — Endereço completo da loja (migração 20261210040000_site_settings_endereco_completo)
+- Colunas novas em `site_settings`: `address_street` (rua e número), `address_neighborhood` (bairro), `address_zip` (CEP). Cidade e UF já existiam.
+- Valores gravados: R. Luiz Rafael Flor, 450 · Nova Brasília · 88352-553 · Brusque · SC (endereço oficial do dono).
+- Leitura pública: grant de SELECT nas três colunas para `anon` e `authenticated` (a leitura do site é por coluna).
+- Aplicada no banco de produção pelo MCP do Supabase; o arquivo acima guarda o mesmo SQL.

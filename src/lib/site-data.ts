@@ -16,6 +16,9 @@ export type SiteSettings = {
   phone: string | null;
   email: string | null;
   instagram_handle: string | null;
+  address_street: string | null;
+  address_neighborhood: string | null;
+  address_zip: string | null;
   address_city: string | null;
   address_state: string | null;
   business_hours: string | null;
@@ -29,7 +32,7 @@ export type SiteSettings = {
 };
 
 export const SETTINGS_SELECT =
-  "free_shipping_threshold_cents, cnpj, razao_social, store_name, phone, whatsapp, email, instagram_handle, facebook_url, address_city, address_state, business_hours, referral_reward_percent, welcome_coupon_percent";
+  "free_shipping_threshold_cents, cnpj, razao_social, store_name, phone, whatsapp, email, instagram_handle, facebook_url, address_street, address_neighborhood, address_zip, address_city, address_state, business_hours, referral_reward_percent, welcome_coupon_percent";
 
 /** Header/footer data read on the server by the root route, so the first HTML already contains it. */
 export type SiteSeed = { categories: NavCategory[]; settings: SiteSettings | null };

@@ -22,6 +22,11 @@ export type StoreInfo = {
   state: string;
   /** "Brusque/SC", ou "" quando não há cidade. */
   cityState: string;
+  street: string;
+  neighborhood: string;
+  zip: string;
+  /** Endereço completo: "R. Luiz Rafael Flor, 450, Nova Brasília, Brusque/SC, CEP 88352-553". */
+  fullAddress: string;
   hours: string;
 };
 
@@ -44,6 +49,17 @@ export function storeInfoFrom(s: SiteSettings | null | undefined): StoreInfo {
     city,
     state,
     cityState: city ? (state ? `${city}/${state}` : city) : "",
+    street: s?.address_street?.trim() ?? "",
+    neighborhood: s?.address_neighborhood?.trim() ?? "",
+    zip: s?.address_zip?.trim() ?? "",
+    fullAddress: [
+      s?.address_street?.trim(),
+      s?.address_neighborhood?.trim(),
+      city ? (state ? `${city}/${state}` : city) : "",
+      s?.address_zip?.trim() ? `CEP ${s.address_zip.trim()}` : "",
+    ]
+      .filter(Boolean)
+      .join(", "),
     hours: s?.business_hours?.trim() ?? "",
   };
 }

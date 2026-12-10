@@ -19,6 +19,9 @@ type SettingsForm = {
   whatsapp: string;
   email: string;
   adminNotificationEmail: string;
+  addressStreet: string;
+  addressNeighborhood: string;
+  addressZip: string;
   addressCity: string;
   addressState: string;
   businessHours: string;
@@ -42,6 +45,9 @@ const emptyForm: SettingsForm = {
   whatsapp: "",
   email: "",
   adminNotificationEmail: "",
+  addressStreet: "",
+  addressNeighborhood: "",
+  addressZip: "",
   addressCity: "",
   addressState: "",
   businessHours: "",
@@ -82,6 +88,9 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
         whatsapp: data.whatsapp ?? "",
         email: data.email ?? "",
         adminNotificationEmail: data.admin_notification_email ?? "",
+        addressStreet: data.address_street ?? "",
+        addressNeighborhood: data.address_neighborhood ?? "",
+        addressZip: data.address_zip ?? "",
         addressCity: data.address_city ?? "",
         addressState: data.address_state ?? "",
         businessHours: data.business_hours ?? "",
@@ -122,6 +131,9 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
         whatsapp: form.whatsapp || null,
         email: form.email || null,
         admin_notification_email: form.adminNotificationEmail || null,
+        address_street: form.addressStreet || null,
+        address_neighborhood: form.addressNeighborhood || null,
+        address_zip: form.addressZip || null,
         address_city: form.addressCity || null,
         address_state: form.addressState || null,
         business_hours: form.businessHours || null,
@@ -228,6 +240,32 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
                 value={form.whatsapp}
                 onChange={(e) => setField("whatsapp", e.target.value)}
                 placeholder="5551994911125"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="address-street">Rua e número</Label>
+              <Input
+                id="address-street"
+                value={form.addressStreet}
+                onChange={(e) => setField("addressStreet", e.target.value)}
+                placeholder="R. Luiz Rafael Flor, 450"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="address-neighborhood">Bairro</Label>
+              <Input
+                id="address-neighborhood"
+                value={form.addressNeighborhood}
+                onChange={(e) => setField("addressNeighborhood", e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="address-zip">CEP</Label>
+              <Input
+                id="address-zip"
+                value={form.addressZip}
+                onChange={(e) => setField("addressZip", e.target.value)}
+                placeholder="88352-553"
               />
             </div>
             <div className="space-y-1">

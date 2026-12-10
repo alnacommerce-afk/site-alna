@@ -1491,6 +1491,9 @@ export type Database = {
       site_settings: {
         Row: {
           address_city: string | null
+          address_street: string | null
+          address_neighborhood: string | null
+          address_zip: string | null
           address_state: string | null
           admin_notification_email: string | null
           business_hours: string | null
@@ -1522,6 +1525,9 @@ export type Database = {
         }
         Insert: {
           address_city?: string | null
+          address_street?: string | null
+          address_neighborhood?: string | null
+          address_zip?: string | null
           address_state?: string | null
           admin_notification_email?: string | null
           business_hours?: string | null
@@ -1553,6 +1559,9 @@ export type Database = {
         }
         Update: {
           address_city?: string | null
+          address_street?: string | null
+          address_neighborhood?: string | null
+          address_zip?: string | null
           address_state?: string | null
           admin_notification_email?: string | null
           business_hours?: string | null
@@ -1634,6 +1643,9 @@ export type Database = {
         Args: never
         Returns: {
           address_city: string | null
+          address_street: string | null
+          address_neighborhood: string | null
+          address_zip: string | null
           address_state: string | null
           admin_notification_email: string | null
           business_hours: string | null

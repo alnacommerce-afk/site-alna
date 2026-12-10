@@ -246,7 +246,7 @@ function AtacadoPage() {
       <LegalSection heading="Quem somos">
         <p>
           A loja é operada pela <strong>{store.legalName}</strong>, CNPJ {store.cnpj}
-          {store.cityState ? `, com sede em ${store.cityState}` : ""}. Vendemos com nota fiscal e entregamos em todo o Brasil.
+          {store.fullAddress ? `, com sede em ${store.fullAddress}` : ""}. Vendemos com nota fiscal e entregamos em todo o Brasil.
         </p>
         <p>
           Contato: WhatsApp{" "}

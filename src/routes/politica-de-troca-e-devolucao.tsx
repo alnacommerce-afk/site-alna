@@ -175,8 +175,8 @@ function PoliticaDeTrocaEDevolucaoPage() {
 
         <LegalSection heading="8. Quem vende">
           <p>
-            Loja operada por <strong>ALNA COMMERCE LTDA</strong>, CNPJ 57.135.009/0001-27, com sede
-            em Brusque, Santa Catarina, Brasil.
+            Loja operada por <strong>{store.legalName}</strong>, CNPJ {store.cnpj}, com sede
+            em {store.fullAddress}.
           </p>
         </LegalSection>
 

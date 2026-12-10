@@ -62,7 +62,7 @@ function ContatoPage() {
           <li>
             {store.legalName} · CNPJ {store.cnpj}
           </li>
-          {store.cityState ? <li>{store.cityState}</li> : null}
+          {store.fullAddress ? <li>{store.fullAddress}</li> : null}
           {store.hours ? <li>Atendimento: {store.hours}</li> : null}
         </ul>
       </LegalSection>

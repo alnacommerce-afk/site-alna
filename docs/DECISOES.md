@@ -505,3 +505,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Removido:** `src/lib/company.ts` (sem uso; guardava rua, CEP e bairro). Ver pendência "endereço completo".
 - **Checkout:** botão final mostra o total (`Finalizar pedido · R$ x`), o mesmo valor do resumo. Campos de endereço já começam vazios para cliente novo.
 - **Produto:** calculadora mostra valor do frete e prazo após o CEP. Foto da variação escolhida vai para o carrinho (novos itens; itens já no carrinho mantêm a foto antiga).
+
+## 12/12/2026 — Home lê a configuração depois da primeira tela; endereço completo (pedido 9638, decisões do dono)
+- **Decisão do dono:** Home lê a configuração no navegador depois da primeira tela, com HTML inicial já trazendo os dados oficiais escritos (CNPJ, razão social, endereço, telefone, e-mail, Instagram, horário e frete grátis). Se a leitura falhar, fica o texto escrito. Nunca página sem identificação esperando script.
+- **Feito:** `home-cloudflare/index.html` e `atacado.html` com `data-store` nos textos e um único script pós-carregamento (ler `site_settings` pela chave anon, colunas públicas). Frete em `data-frete-min` ("a partir de R$ 150,00"). Formato de moeda com duas casas, igual ao do site.
+- **"Desconto do mês" removido** (selo e chamada): não há percentual, condição e prazo definidos. "Oferta especial" e "Ofertas do mês" trocados por textos sem promessa.
+- **Produtos na home:** não foram adicionados cartões com preço e busca (aumentam o peso da primeira tela). A home leva a loja por dois botões claros ("Escolha seu produto", "Veja todos os produtos").
+- **Endereço completo:** campos Rua e número, Bairro e CEP em Admin > Dados da loja; exibido no rodapé, contato, sobre, termos, privacidade, política de troca e atacado. Restaurado o endereço oficial.
+- **Teste de reflexo:** o dono autorizou o teste em horário de pouco movimento. Não foi feito agora (18h26 de quinta, horário de pico). Fica para a janela que o dono indicar.

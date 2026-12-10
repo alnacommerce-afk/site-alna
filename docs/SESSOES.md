@@ -290,3 +290,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 12/12/2026 — Correções finais da loja (pedido 9638)
 - **Feito:** fonte única dos dados da loja, "a partir de" no lugar de "acima de", selo do cupom igual ao checkout (>=), calculadora de frete com valor, botão final com total, foto da variação no carrinho. Build ok; testes de quantidade 14/14; lint sem erro novo nos arquivos de texto. Ao vivo (servidor local, banco de produção em leitura): cabeçalho "a partir de R$ 150,00", contato e rodapé com os dados oficiais.
 - **Pendente:** Home, endereço completo, teste de reflexo, Collore, Paris, Short Branco. Ver docs/PENDENCIAS.md.
+
+## 12/12/2026 — Endereço completo, Home com dados da configuração (pedido 9638, decisões do dono)
+- **Feito:** endereço completo em Dados da loja (migração aplicada e registrada); textos legais com razão social, CNPJ e sede lidos da configuração; Home e atacado com dados oficiais no HTML e atualização após a primeira tela; "Desconto do mês" removido; "a partir de" no frete da Home.
+- **Ao vivo (servidor local, banco em leitura):** calculadora do produto "Frete: R$ 34,73 · chega em até 5 dias úteis"; botão do checkout "Finalizar pedido · R$ 69,70" igual ao total; sobre, rodapé e contato com endereço completo e @alna.sale. Home e atacado servidas localmente: frete "a partir de R$ 150,00", sem "acima de".
+- **Pendente:** teste de reflexo (horário de pouco movimento), foto do Short Branco (a atual é colagem de quatro cores), Toalha Paris (descrição promete cores, mas há uma só variação), Collore (medida), e-mail de marketing com CNPJ e cidade escritos à mão.
