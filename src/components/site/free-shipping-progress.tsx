@@ -69,11 +69,12 @@ export function FreeShippingBanner() {
   return (
     <div className="space-y-3">
       <FreeShippingProgress subtotalCents={subtotalCents} thresholdCents={thresholdCents} />
-      <div className="text-right">
-        <Link to="/carrinho" className="text-xs font-semibold text-[#15803d] hover:underline">
-          Ver meu carrinho
-        </Link>
-      </div>
+      <Link
+        to="/carrinho"
+        className="flex w-full items-center justify-center rounded-md border-2 border-[#15803d] bg-white px-4 py-2.5 text-sm font-bold text-[#15803d] hover:bg-[#15803d]/5"
+      >
+        Ver meu carrinho
+      </Link>
       <PromotedCouponBox />
     </div>
   );

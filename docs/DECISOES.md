@@ -362,3 +362,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Cuidado tratado:** o formulário de Dados da loja deixou de enviar esse campo, então não sobrescreve mais o valor ao salvar.
 - **Código:** `src/routes/admin/configuracoes/conexoes.tsx` (novo cartão "Meta Pixel"), `src/components/admin/configuracoes-form.tsx` (campo removido).
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — Botão "Ver meu carrinho" mais destacado
+- **Pedido do dono:** após adicionar ao carrinho, o link "Ver meu carrinho" estava pequeno e escondido. Virou botão de largura total, com borda verde e texto em negrito, logo abaixo da barra de frete grátis (loja e produto).
+- **Impacto avaliado:** só estilo; nenhum arquivo ou consulta novos. Não afeta a Home.
+- **Código:** `src/components/site/free-shipping-progress.tsx`.
+- **Reversão:** `git revert` do commit desta data.
