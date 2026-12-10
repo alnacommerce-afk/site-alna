@@ -518,3 +518,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Pedido:** o link LOJA do menu abre direto a categoria que mais vende (Cozinha), e a faixa de categorias ganha "Todas as categorias", que leva para /loja.
 - **Feito:** `src/components/site/site-header.tsx` (constante `LOJA_CATEGORIA_DESTAQUE = "cozinha"`). No celular a faixa usa texto menor e espaço distribuído, e os cinco itens cabem numa linha em 375 px, sem rolagem. No desktop não mudou.
 - **Não alterado:** o link "Loja" do menu do site alna.sale (Home, `home-cloudflare`) continua indo para /loja. Confirmar se também deve ir para a Cozinha.
+
+## 12/12/2026 — Mesmo ajuste de cabeçalho no alna.sale (pedido do dono: "sim")
+- **Feito:** em `home-cloudflare/index.html` e `atacado.html`, o link Loja aponta para /loja/cozinha; o link "Categorias" (que ia para /loja) saiu do menu; faixa de categorias (Cozinha, Toalhas, Roupas, Ferramentas, Todas as categorias) abaixo do cabeçalho, igual à loja.
+- **Peso:** só texto e CSS estático, sem imagem, script ou requisição nova. Custa cerca de 40 px de altura na primeira tela do celular (a faixa empurra o banner para baixo). Mantém a meta de 0,5 s; a altura extra é visual, não de carregamento.
+- **Conferido no servidor local:** celular 375 px com os cinco itens numa linha e sem rolagem; desktop com a faixa abaixo do menu.
