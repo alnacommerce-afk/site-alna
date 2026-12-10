@@ -183,3 +183,10 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Retorno da Hostnet (26/11, atendente João Duarte):** a zona DNS de alna.cc só tem os apontamentos do e-mail. Verificado ao vivo: `http://alna.cc` e `https://alna.cc` sem resposta; registro MX presente (smtpzin1.f1.k8.com.br). O e-mail contato@alna.cc funcionou no teste de 25/11.
 - **Pendente do dono:** fechar o chamado #2383706 e fazer a Avaliação Final no painel. Conferir se a linha "@ → www.alna.cc" ainda aparece em Site > Redirecionamentos (a Hostnet não citou essa linha).
 - **Zona de DNS do alna.cc conferida pelo dono (26/11, print do painel, com IPv6 visível):** A `mbox` e `smtp`, CNAME `webmail`, MX `@`, TXT `@` (SPF), `default._domainkey` (DKIM), TXT `_dmarc` e AAAA `mbox`. Todos são de e-mail. Nenhum registro de endereço para `@` ou `www`. Pendente só o dono fechar o chamado #2383706 e fazer a Avaliação Final.
+
+## Atualização 10/12/2026 (noite) — opções de quantidade, kit e variações
+- **Publicado no Lovable pelo dono:** ordem das variações do menor para o maior preço e selo "Frete grátis" nas variações a partir do limite (conferido ao vivo, `docs/agentes/auditoria.md`).
+- **No `main`, aguardando publicação do dono:** kit (variação com kit) e pedido mostrando unidades vendidas (`6714279`, `6152e28`). Opções de quantidade (`377ab95`) também aguardam publicação quando o dono cadastrar opções.
+- **Dono deve decidir:** (1) se o kit fica com o peso e as medidas da base × N (frete); (2) quando o preço da base mudar, ajustar o kit (o preço é gravado); (3) usar opções de quantidade ou kits para compra em quantidade.
+- **Pendente de confirmar com o dono:** o exemplo "1 unidade disponível" com 14 em estoque (o kit de 15 fica indisponível, conforme pedido).
+- **Para conferir depois da publicação:** criar um kit de teste em produto em rascunho; checar o diálogo "+ Variação com kit", o débito de N por venda e o pedido mostrando "N unidades".

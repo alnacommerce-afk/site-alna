@@ -241,3 +241,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Testado:** 14 testes de regra; build; lint sem erros; rota temporária de teste (apagada) para as faixas abaixo de R$ 150, entre R$ 150 e R$ 250, acima de R$ 250, 50+ unidades e estoque insuficiente, em desktop e celular; carrinho com 20 un. (acima de R$ 250) e 2 un. em desktop e celular, com dados reais de produtos publicados (carrinho só no navegador local).
 - **Não testado:** opção real em produto publicado (não há nenhuma cadastrada; criar agora deixaria visível na loja ao vivo).
 - **Pendente:** dono decidir o padrão de quantidade por produto; publicar; ligar produtos pelo admin.
+
+## 10/12/2026 — Variações, kit e pedidos (noite)
+- **Feito (main):** `377ab95` opções de quantidade (produto, listagem, carrinho); `1a0dfba` ordem das variações por preço e selo "Frete grátis" nas variações; `9fdc1d6` auditoria (publicado e conferido); `6714279` kit com estoque derivado da base e débito de N por venda; `6152e28` kit com preço por unidade, sem SKU, pedido mostra unidades vendidas.
+- **Banco:** migrações `product_quantity_options` (aplicada) e `variacao_com_kit` (aplicada); teste da lógica do kit em transação revertida.
+- **Pendente:** dono publicar no Lovable; conferir o kit ao vivo; decisões em `docs/PENDENCIAS.md`.
