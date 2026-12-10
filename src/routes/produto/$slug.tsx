@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Await, createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { Await, createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { Maximize2, Minus, Play, Plus, ShieldCheck, Star, Truck, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import { useSiteSettings } from "@/lib/site-data";
 import { buildQuantityOptionViews, buildQuoteWhatsappUrl } from "@/lib/quantity-options";
 import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
 import { SiteHeader } from "@/components/site/site-header";
+import { HeaderSearch } from "@/components/site/header-search";
 import { FreeShippingBanner, VerCarrinhoButton } from "@/components/site/free-shipping-progress";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Reveal } from "@/components/site/reveal";
@@ -154,9 +155,37 @@ function toEmbedUrl(url: string): VideoEmbed | null {
   }
 }
 
+// Friendly 404 for a removed or mistyped product: the header search and a link back to the store.
+function ProductNotFound() {
+  return (
+    <div className="min-h-screen bg-white">
+      <SiteHeader />
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center">
+        <p className="text-sm font-semibold text-[#12294f]/70">Erro 404</p>
+        <h1 className="mt-2 text-2xl font-bold text-[#12294f]">Produto não encontrado</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Esse produto pode ter sido removido ou o link está incorreto.
+        </p>
+        <div className="mx-auto mt-6 flex max-w-md justify-center">
+          <HeaderSearch />
+        </div>
+        <Link
+          to="/loja"
+          search={{ categoria: undefined }}
+          className="mt-6 inline-flex items-center justify-center rounded-md bg-[#12294f] px-5 py-3 text-sm font-bold text-white hover:bg-[#12294f]/90"
+        >
+          Ver todos os produtos
+        </Link>
+      </div>
+      <SiteFooter />
+    </div>
+  );
+}
+
 export const Route = createFileRoute("/produto/$slug")({
+  notFoundComponent: ProductNotFound,
   loader: async ({ params }) => {
-    const { data: product } = await supabase
+    const { data: product, error: productError } = await supabase
       .from("products")
       .select(
         `id, title, slug, description, video_url, video_poster_url, seo_title, seo_description, focus_keyword,
@@ -171,6 +200,9 @@ export const Route = createFileRoute("/produto/$slug")({
       .eq("status", "published")
       .maybeSingle();
 
+    // A database failure is not "product missing": let the error page handle it (never a false 404).
+    if (productError) throw productError;
+
     if (!product) {
       // An old address (the product's slug was changed): send visitors, Google and old links to the current one.
       const { data: moved } = await supabase
@@ -182,10 +214,8 @@ export const Route = createFileRoute("/produto/$slug")({
       if (target?.slug && target.status === "published" && target.slug !== params.slug) {
         throw redirect({ to: "/produto/$slug", params: { slug: target.slug }, statusCode: 301 });
       }
-      return {
-        product: null,
-        extras: Promise.resolve<ProductExtras>({ related: [], reviews: [] }),
-      };
+      // Product removed or never existed: a real 404 (not a 200 page), so Google drops the address.
+      throw notFound();
     }
 
     // Started now, but not awaited: the response does not wait for reviews or related products.
