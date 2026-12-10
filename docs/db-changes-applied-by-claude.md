@@ -454,3 +454,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Por ok do dono. `revoke insert, update, delete, truncate on public.site_settings from anon` (também em `supabase/migrations/20261209230000_revoke_anon_meta_pixel_write.sql`). A leitura pública (SELECT) continua; admin e funções não usam a chave anon para escrever.
 - Conferido: a leitura pública do Meta Pixel ID ainda retorna o valor. Não houve escrita de teste.
 - Desfazer (não recomendado): `grant insert, update, delete, truncate on public.site_settings to anon;`
+
+## 09/12/2026 — Opções de quantidade por produto (migração `product_quantity_options`)
+- **Aplicada no projeto Site-Alna (ogxsdptftgxrujkfscvi)** via apply_migration. Arquivo: `supabase/migrations/20261209240000_product_quantity_options.sql`.
+- **Mudanças:** coluna `products.quantity_options_enabled` (boolean, padrão `false`); tabela nova `product_quantity_options` (product_id, units > 0, active, única por produto+unidades) com RLS: leitura pública só das ativas, escrita só para admin (`has_role`).
+- **Efeito imediato:** nenhum. Nenhuma opção existe e a função vem desligada em todos os produtos. O preço não é guardado: é N × preço unitário da variação.
+- **Reversão:** `drop table public.product_quantity_options; alter table public.products drop column quantity_options_enabled;`
