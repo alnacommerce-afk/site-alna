@@ -1,5 +1,6 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**10/12/2026 — checkout-create v115 publicada** (barreira de preço zero/sem custo ativa). Pendentes: confirmar CEP em janela anônima; decidir se Collore muda de título para aparecer na busca; conferir celular.
 **11/12/2026 (pedido 9638):** (a) Toalha Collore: está na grade como "Toalha de Banho Banhão 500g" a R\$ 34,97 (cores vendáveis); o R\$ 34,76 era do registro-pai "toa" (não vendável). Não há bloqueio de vitrine. (b) CEP 01001000: não está no código, no banco nem nos 68 bundles ao vivo; no campo de CEP desta sessão ele vem vazio. Hipótese: preenchimento automático do navegador do dono. Para confirmar: o dono testa em janela anônima do Chrome. (c) Barreira de preço zero: pronta e testada em leitura; publicar a função exige o OK do dono na CLI do Supabase (modo agente bloqueou o --yes).
 **10/12/2026 — Divergências admin × loja (pedido 9638). Pendente de publicação no Lovable:** guarda de preço zero na página do produto, mensagem de cupom no carrinho e mensagem da Precificação. **Pendente de decisão:** a barreira de venda sem custo no servidor (checkout-create) precisa publicar a função completa com os 8 arquivos _shared; não foi feita para não quebrar o checkout. **Pendente do dono:** conferir se o Socador R\$ 5,29 e as 21 variações fora da regra estão certos.
 

@@ -267,3 +267,6 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 11/12/2026 — Pedido 9638 (verificação e correções)
 - **Feito:** banner do cupom alinhado ao resumo; "tempo limitado" removido (sem prazo); barreira de preço zero escrita em checkout-create (ainda não publicada); auditoria ao vivo da Collore e do CEP.
 - **Pendente:** OK do dono para publicar checkout-create; confirmação do CEP em janela anônima; publicação no Lovable do banner.
+
+## 10/12/2026 12:02 — checkout-create v115 publicada
+- **Resultado:** controles antes e depois iguais; nenhuma variação vendável bloqueada; sem pedido real.
