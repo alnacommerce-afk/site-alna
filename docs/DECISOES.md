@@ -395,3 +395,14 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Medido:** build e lint OK (prettier ignorado por fins de linha CRLF do Windows, igual aos demais arquivos); no servidor de desenvolvimento, rodapé com 4 categorias, sem "Em breve", faixa no HTML inicial, sem console de erro, desktop e celular conferidos.
 - **Pendente:** medir o tempo da /atacado em produção depois de publicar (base 0,35–0,45 s); o acréscimo de 2 consultas no servidor é pequeno, mas precisa de confirmação.
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — Desconto de 4% no Pix removido de todo o site (urgente, pedido do dono)
+- **Pedido do dono:** o desconto de 4% no Pix não existe mais; retirar toda promessa dele do site. Pix continua citado só como forma de pagamento. Não substituir por outro desconto e não alterar preços, frete, cupom ALNA5%OFF nem checkout.
+- **Removido (textos):**
+  - `src/routes/atacado.tsx`: item "4% de desconto pagando no Pix" nas condições; FAQ "Pix, com 4% de desconto" passa a "Pix ou cartão de crédito em até 12 parcelas".
+  - `src/routes/produto/$slug.tsx`: faixa "Aproveite o desconto da loja no PIX" passa a "Pague no PIX ou no cartão".
+  - `home-cloudflare/atacado.html` (página estática alna.sale/atacado): item de 4% e FAQ, pelo mesmo critério.
+  - `home-cloudflare/README.md`: a nota "4% no Pix" saiu da lista de números fixos.
+- **Verificado no código:** `pix_discount_pct` é `null` no checkout (`supabase/functions/checkout-create`), então não há desconto de Pix sendo aplicado.
+- **Fora do repositório (dono precisa trocar):** os textos de anúncio Meta (`docs/META-ADS-COMANDOS.md`, `docs/META-ADS-PASSO-A-PASSO.md`) e os modelos de WhatsApp (`docs/WHATSAPP-ATACADO-MODELOS.md`) e os textos de Marketing (`docs/marketing-integrations.md`) ainda citam 4% no Pix. Estão no histórico; precisam ser trocados nas ferramentas onde são usados.
+- **Reversão:** `git revert` do commit desta data.

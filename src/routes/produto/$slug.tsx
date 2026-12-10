@@ -803,7 +803,7 @@ function ProdutoPage() {
             ) : null}
           </div>
           <p className="mt-1 text-sm font-semibold text-[#15803d]">
-            Aproveite o desconto da loja no PIX
+            Pague no PIX ou no cartão
           </p>
           {singleSelected ? (
             <>

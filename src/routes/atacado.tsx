@@ -157,9 +157,6 @@ function AtacadoPage() {
             <strong>Frete grátis</strong> em compras {freeShippingText}, para todo o Brasil.
           </li>
           <li>
-            <strong>4% de desconto</strong> pagando no Pix.
-          </li>
-          <li>
             <strong>Nota fiscal</strong> para pessoa física e para empresas (CNPJ).
           </li>
           <li>Pagamento por Pix ou cartão de crédito.</li>
@@ -285,7 +282,7 @@ function AtacadoPage() {
         </div>
         <div>
           <h3 className="font-semibold text-[#12294f]">Quais as formas de pagamento?</h3>
-          <p>Pix, com 4% de desconto, ou cartão de crédito em até 12 parcelas.</p>
+          <p>Pix ou cartão de crédito em até 12 parcelas.</p>
         </div>
         <div>
           <h3 className="font-semibold text-[#12294f]">
