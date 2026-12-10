@@ -446,3 +446,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Preço:** o dono informa o preço de cada unidade; o kit grava preço da unidade × unidades (ex.: 40 × R$ 4,76 = R$ 190,40). Se o preço da base mudar, o kit precisa ser ajustado (o preço do kit é gravado, não calculado na hora).
 - **SKU:** o kit não tem SKU próprio (campo removido); o estoque e o débito usam a variação base.
 - **Venda:** no pedido do admin, um item de kit mostra as unidades vendidas (ex.: 2 kits de 15 = 30 unidades; a linha mostra "2 kits de 15").
+
+## 10/12/2026 — Kit: preço acompanha a base (sincronização de SKUs)
+- **Regra do dono:** o preço do kit não é digitado. Ele é a base × unidades do kit e muda sozinho quando a sincronização de SKUs (Precificação) muda o preço da base. Ex.: base R$ 1,00 → kit de 15 = R$ 15,00; base R$ 1,01 → kit de 15 = R$ 15,15.
+- **Custo:** o custo do kit (custo, custo extra e frete do fornecedor) também é multiplicado e acompanha a base.
+- **Como:** migração `kit_preco_segue_base` (aplicada). Gatilho `sync_kit_prices` em cada atualização da base, e preço/custo gravados × N ao criar o kit.
+- **Teste:** em transação revertida: base R$ 1,00 → kit R$ 15,00; base R$ 1,01 → kit R$ 15,15.
+- **Observação:** o kit não tem compare-at (preço "de"); o desconto do kit fica com o preço da base.

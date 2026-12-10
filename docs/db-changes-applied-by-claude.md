@@ -467,3 +467,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - **Teste:** em transação revertida (DO com RAISE): base 14 → kit 15 = 0; base 30 → kit 15 = 2; venda de 1 kit → base 15 e kit 1. Nada persistido.
 - **Efeito imediato:** nenhum (nenhum kit cadastrado).
 - **Reversão:** remover os gatilhos, recriar `debit_stock_on_paid` anterior e dropar as colunas `kit_*`.
+
+## 10/12/2026 — Kit acompanha o preço da base (migração `kit_preco_segue_base`)
+- **Aplicada no projeto Site-Alna (ogxsdptftgxrujkfscvi)**. Arquivo: `supabase/migrations/20261210010000_kit_preco_segue_base.sql`.
+- **Mudanças:** `kit_initial_stock` grava preço e custo × N ao criar; novo gatilho `product_variants_sync_kit_prices` propaga preço e custo da base aos kits.
+- **Teste:** em transação revertida (base 100 → kit 1500; base 101 → kit 1515). Nada persistido.
+- **Efeito imediato:** nenhum (nenhum kit cadastrado).

@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { formatCentsToBRL, parseCentsFromInput } from "@/lib/money";
+import { formatCentsToBRL } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -55,7 +55,6 @@ export function KitVariantDialog({
   const [baseId, setBaseId] = useState("");
   const [units, setUnits] = useState("");
   const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function load() {
@@ -84,10 +83,9 @@ export function KitVariantDialog({
     const n = Number(units);
     if (!base) return toast.error("Escolha a variação base.");
     if (!Number.isInteger(n) || n < 2) return toast.error("Informe quantas unidades o kit tem (2 ou mais).");
-    const unitCents = parseCentsFromInput(price);
-    if (unitCents <= 0) return toast.error("Informe o preço de uma unidade.");
-    // Preço do kit = preço da unidade × unidades do kit (o dono informa só o valor da unidade).
-    const priceCents = unitCents * n;
+    // Preço do kit = preço da base × unidades. Acompanha a sincronização de SKUs (Precificação).
+    const priceCents = base.price_cents * n;
+    if (priceCents <= 0) return toast.error("A variação base ainda não tem preço. Sincronize o SKU em Precificação.");
     if (!name.trim()) return toast.error("Dê um nome ao kit (ex.: 15 unid).");
 
     setBusy(true);
@@ -113,7 +111,6 @@ export function KitVariantDialog({
     toast.success(`Kit de ${n} unidades criado.`);
     setUnits("");
     setName("");
-    setPrice("");
     load();
   }
 
@@ -172,7 +169,7 @@ export function KitVariantDialog({
                 <option value="">Escolha...</option>
                 {bases.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {b.name} (estoque {b.stock_quantity})
+                    {b.name} · {formatCentsToBRL(b.price_cents)} · estoque {b.stock_quantity}
                   </option>
                 ))}
               </select>
@@ -182,20 +179,19 @@ export function KitVariantDialog({
                 <Label htmlFor="kit-units">Unidades no kit</Label>
                 <Input id="kit-units" inputMode="numeric" placeholder="15" value={units} onChange={(e) => setUnits(e.target.value.replace(/\D/g, ""))} />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="kit-price">Preço de cada unidade (R$)</Label>
-                <Input id="kit-price" inputMode="decimal" placeholder="0,00" value={price} onChange={(e) => setPrice(e.target.value)} />
-                {units && price && Number(units) >= 2 && parseCentsFromInput(price) > 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Preço do kit: {formatCentsToBRL(parseCentsFromInput(price) * Number(units))}
-                  </p>
-                ) : null}
-              </div>
             </div>
             <div className="space-y-1">
               <Label htmlFor="kit-name">Nome da variação</Label>
               <Input id="kit-name" placeholder="15 unid" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
+            {baseId && Number(units) >= 2 ? (
+              <p className="rounded-md bg-muted/50 p-2 text-sm">
+                Preço do kit: {formatCentsToBRL((bases.find((b) => b.id === baseId)?.price_cents ?? 0) * Number(units))}
+                <span className="block text-xs text-muted-foreground">
+                  Preço da base × {units}. Acompanha a sincronização do SKU em Precificação.
+                </span>
+              </p>
+            ) : null}
           </div>
         )}
 
