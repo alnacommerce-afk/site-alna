@@ -355,3 +355,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Impacto avaliado:** essa escolha não mudava preço na página do produto; só era gravada para o checkout. O checkout continua escolhendo PIX ou Cartão na própria tela, com o valor certo. A frase "Aproveite o desconto da loja no PIX" fica.
 - **Código:** `src/routes/produto/$slug.tsx` (caixa e estado removidos).
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — Meta Pixel ID movido para Conexões de API
+- **Pedido do dono:** o campo Meta Pixel ID sai de Configurações > Dados da loja e vai para Configurações > Conexões de API.
+- **Mesmo dado, mesmo lugar no banco:** `site_settings.meta_pixel_id`. Nada muda para a loja; o pixel continua com o mesmo valor.
+- **Cuidado tratado:** o formulário de Dados da loja deixou de enviar esse campo, então não sobrescreve mais o valor ao salvar.
+- **Código:** `src/routes/admin/configuracoes/conexoes.tsx` (novo cartão "Meta Pixel"), `src/components/admin/configuracoes-form.tsx` (campo removido).
+- **Reversão:** `git revert` do commit desta data.

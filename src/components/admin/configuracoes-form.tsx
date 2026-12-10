@@ -32,7 +32,6 @@ type SettingsForm = {
   shippingOriginState: string;
   shippingCarrierPreference: string;
   freeShippingThreshold: string;
-  metaPixelId: string;
 };
 
 const emptyForm: SettingsForm = {
@@ -56,7 +55,6 @@ const emptyForm: SettingsForm = {
   shippingOriginState: "",
   shippingCarrierPreference: "",
   freeShippingThreshold: "",
-  metaPixelId: "",
 };
 
 export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-frete" }) {
@@ -97,7 +95,6 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
         shippingOriginState: data.shipping_origin_state ?? "",
         shippingCarrierPreference: data.shipping_carrier_preference ?? "",
         freeShippingThreshold: formatCentsToInput(data.free_shipping_threshold_cents) || "0,00",
-        metaPixelId: data.meta_pixel_id ?? "",
       });
       setLoading(false);
     }
@@ -138,7 +135,6 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
         shipping_origin_state: form.shippingOriginState || null,
         shipping_carrier_preference: form.shippingCarrierPreference || null,
         free_shipping_threshold_cents: parseCentsFromInput(form.freeShippingThreshold),
-        meta_pixel_id: form.metaPixelId.trim() || null,
       })
       .eq("id", "default");
 
@@ -376,30 +372,6 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
             </div>
           </div>
 
-          ) : null}
-
-          {section === "dado-loja" ? (
-          <div className="space-y-4 border-t pt-4">
-            <div>
-              <h2 className="text-sm font-semibold text-[#12294f]">Meta Pixel</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="meta-pixel-id">Meta Pixel ID</Label>
-                <Input
-                  id="meta-pixel-id"
-                  value={form.metaPixelId}
-                  onChange={(e) => setField("metaPixelId", e.target.value)}
-                  placeholder="1234567890123456"
-                  inputMode="numeric"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Número do pixel criado no Gerenciador de Eventos da Meta (business.facebook.com &gt;
-                  Gerenciador de Eventos). Vazio = pixel desligado.
-                </p>
-              </div>
-            </div>
-          </div>
           ) : null}
 
           <div className="flex justify-end border-t pt-4">

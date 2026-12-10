@@ -100,6 +100,8 @@ function ConexoesPage() {
   const [generatedKey, setGeneratedKey] = useState<{ id: string; value: string } | null>(null);
   const [gaIds, setGaIds] = useState({ measurementId: "", propertyId: "" });
   const [savingGaIds, setSavingGaIds] = useState(false);
+  const [metaPixelId, setMetaPixelId] = useState("");
+  const [savingMetaPixel, setSavingMetaPixel] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -163,8 +165,24 @@ function ConexoesPage() {
           measurementId: data.ga4_measurement_id ?? "",
           propertyId: data.ga4_property_id ?? "",
         });
+        setMetaPixelId(data.meta_pixel_id ?? "");
       });
   }, []);
+
+  async function saveMetaPixel() {
+    setSavingMetaPixel(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .update({ meta_pixel_id: metaPixelId.trim() || null })
+      .eq("id", "default");
+    setSavingMetaPixel(false);
+
+    if (error) {
+      toast.error("Não foi possível salvar o Meta Pixel ID.");
+      return;
+    }
+    toast.success("Meta Pixel ID salvo.");
+  }
 
   async function saveGaIds() {
     setSavingGaIds(true);
@@ -299,6 +317,30 @@ function ConexoesPage() {
         <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : (
         <div className="grid max-w-3xl gap-4">
+          <Card>
+            <CardContent className="space-y-3 p-5">
+              <p className="font-medium text-[#12294f]">Meta Pixel</p>
+              <p className="text-xs text-muted-foreground">
+                Número do pixel criado no Gerenciador de Eventos da Meta (business.facebook.com &gt;
+                Gerenciador de Eventos). Vazio = pixel desligado.
+              </p>
+              <div className="space-y-1">
+                <Label htmlFor="meta-pixel-id">Meta Pixel ID</Label>
+                <Input
+                  id="meta-pixel-id"
+                  value={metaPixelId}
+                  onChange={(e) => setMetaPixelId(e.target.value)}
+                  placeholder="1234567890123456"
+                  inputMode="numeric"
+                />
+              </div>
+              <div className="flex justify-end">
+                <Button size="sm" onClick={saveMetaPixel} disabled={savingMetaPixel}>
+                  {savingMetaPixel ? "Salvando..." : "Salvar Meta Pixel"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
           <Card>
             <CardContent className="space-y-3 p-5">
               <p className="font-medium text-[#12294f]">Google Analytics: IDs</p>
