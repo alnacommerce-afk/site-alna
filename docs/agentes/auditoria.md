@@ -116,3 +116,10 @@ Acrescenta sempre; nunca apaga. Cada entrada: data, computador, o que foi verifi
 - **Ao vivo (desktop):** variações "1 unid R$ 4,58" e "40 unid R$ 183,20" com selo "Frete grátis" na de 40 ✓; ordem do menor para o maior ✓; console sem erro ✓.
 - **Não verificado:** carrinho com o kit; pedido mostrando "N unidades" (tela do admin, exige login); atualização de preço pela sincronização de SKU (exige sincronização real).
 - **Veredito:** FEITO para a exibição e o cálculo do kit ao vivo. PARCIAL para o restante (carrinho, pedido, sincronização).
+
+## 10/12/2026 (madrugada) — Desconto por kit: conferência ao vivo
+- **Computador:** HOME. **Tipo:** só leitura.
+- **Publicação:** NÃO FEITA pela Auditoria (publicação é feita pelo dono no Lovable). Não há como confirmar pelo site se o diálogo com o campo de desconto já subiu: o admin exige login e não aparece no bundle público.
+- **Ao vivo (Socador, desktop):** kits 35 unid R$ 160,30 e 70 unid R$ 320,60, ambos com "Frete grátis", base 1 unid R$ 4,58. Batem com base × unidades, desconto 0%.
+- **Banco:** 4 kits (Bate Bife e Socador, 35 e 70), todos com preço = base × unidades − desconto (0%). Conferido por consulta.
+- **Veredito:** PARCIAL. Preços dos kits existentes FEITO ao vivo; campo de desconto no admin NÃO CONFERIDO (depende da publicação e de login).
