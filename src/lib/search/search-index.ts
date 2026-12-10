@@ -15,7 +15,7 @@ export async function fetchSearchIndex(): Promise<SearchEntry[]> {
     .select(
       `id, title, slug, seo_keywords, focus_keyword,
          product_images(storage_path, position),
-         product_variants(id, name, sku, parent_variant_id, price_cents, cost_cents, stock_quantity)`,
+         product_variants(id, name, sku, parent_variant_id, price_cents, cost_cents, stock_quantity, cover_image_path)`,
     )
     .eq("status", "published");
   if (error) throw error;

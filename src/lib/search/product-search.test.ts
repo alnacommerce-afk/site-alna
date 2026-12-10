@@ -219,3 +219,68 @@ test("termo curto só casa a palavra inteira", () => {
 test("consulta vazia não devolve nada", () => {
   assert.deepEqual(ids("   "), []);
 });
+
+const photoIndex = buildSearchIndex([
+  {
+    id: "floral",
+    title: "Toalha de Banho Floral Jacquard 100% Algodão 450g",
+    slug: "toalha-floral",
+    product_images: [{ storage_path: "principal.jpg", position: 0 }],
+    product_variants: [
+      {
+        id: "f-pai",
+        name: "Toalha Flower",
+        sku: null,
+        parent_variant_id: null,
+        price_cents: 3036,
+        cost_cents: 1,
+        stock_quantity: 1,
+      },
+      {
+        id: "f-branca",
+        name: "Branca",
+        sku: "TOA_FLOWER_1_BRANCA",
+        parent_variant_id: "f-pai",
+        price_cents: 3100,
+        cost_cents: 1,
+        stock_quantity: 5,
+        cover_image_path: "branca.jpg",
+      },
+      {
+        id: "f-azul",
+        name: "Azul",
+        sku: "TOA_FLOWER_1_AZUL",
+        parent_variant_id: "f-pai",
+        price_cents: 3036,
+        cost_cents: 1,
+        stock_quantity: 5,
+        cover_image_path: null,
+      },
+    ],
+  },
+]);
+
+test("variação com foto: a busca devolve a foto e o preço dela e a variação para abrir", () => {
+  const hit = searchProducts(photoIndex, "branc")[0]!;
+  assert.equal(hit.matchedVariantId, "f-branca");
+  assert.equal(hit.matchedImagePath, "branca.jpg");
+  assert.equal(hit.matchedPriceCents, 3100);
+});
+
+test("branco e branca encontram a mesma variação (gênero e número)", () => {
+  assert.equal(wordMatches("branco", "branca"), true);
+  assert.equal(searchProducts(photoIndex, "branco")[0]!.matchedVariantId, "f-branca");
+  assert.equal(searchProducts(photoIndex, "brancas")[0]!.matchedVariantId, "f-branca");
+});
+
+test("variação sem foto própria: sem imagem, para a foto principal do produto", () => {
+  const hit = searchProducts(photoIndex, "azul")[0]!;
+  assert.equal(hit.matchedVariantId, "f-azul");
+  assert.equal(hit.matchedImagePath, null);
+});
+
+test("busca só pelo título não traz variação nem foto de variação", () => {
+  const hit = searchProducts(photoIndex, "floral")[0]!;
+  assert.equal(hit.matchedVariantId, null);
+  assert.equal(hit.matchedImagePath, null);
+});

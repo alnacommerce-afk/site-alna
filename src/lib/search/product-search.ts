@@ -25,6 +25,8 @@ export type SearchVariantRow = {
   price_cents: number | null;
   cost_cents: number | null;
   stock_quantity: number | null;
+  /** Foto própria da variação (caminho no bucket product-media). Vazio = usa a foto do produto. */
+  cover_image_path?: string | null;
 };
 
 export type SearchProductRow = {
@@ -47,7 +49,14 @@ export type SearchEntry = {
   priceCents: number;
   fields: { kind: FieldKind; text: string; words: string[] }[];
   /** Nomes que podem ser indicados como motivo do resultado: linha (primária) e variações compráveis. */
-  candidates: { name: string; kind: MatchKind; words: string[] }[];
+  candidates: {
+    id: string | null;
+    name: string;
+    kind: MatchKind;
+    words: string[];
+    coverPath: string | null;
+    priceCents: number | null;
+  }[];
   titleNorm: string;
 };
 
@@ -56,6 +65,12 @@ export type SearchHit = {
   score: number;
   matchedVariant: string | null;
   matchedKind: MatchKind | null;
+  /** Variação comprável que casou (para abrir o produto já com ela selecionada). */
+  matchedVariantId: string | null;
+  /** Foto da variação que casou; null = usar a foto principal do produto. */
+  matchedImagePath: string | null;
+  /** Preço da variação que casou (o card mostra o preço dela). */
+  matchedPriceCents: number | null;
 };
 
 type FieldKind = "title" | "variant" | "keyword" | "code";
@@ -65,10 +80,19 @@ export function normalizeText(value: string | null | undefined): string {
   return (value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
+/** Forma básica da palavra: tira plural (s) e a vogal final de gênero (o/a). "branco" e "branca" viram "branc". */
+function stemWord(word: string): string {
+  let s = word;
+  if (s.length > 4 && s.endsWith("s")) s = s.slice(0, -1);
+  if (s.length > 3 && (s.endsWith("o") || s.endsWith("a"))) s = s.slice(0, -1);
+  return s;
+}
+
 export function splitWords(value: string | null | undefined): string[] {
   return normalizeText(value)
     .split(/[^a-z0-9]+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(stemWord);
 }
 
 function levenshtein(a: string, b: string): number {
@@ -152,6 +176,21 @@ export function matchedLabel(hit: {
     : `Variação: ${hit.matchedVariant}`;
 }
 
+/** Dados de exibição do resultado: motivo, variação para abrir já selecionada, foto e preço dela. */
+export function matchInfo(hit: SearchHit): {
+  label: string | null;
+  variantId: string | null;
+  imagePath: string | null;
+  priceCents: number | null;
+} {
+  return {
+    label: matchedLabel(hit),
+    variantId: hit.matchedVariantId,
+    imagePath: hit.matchedImagePath,
+    priceCents: hit.matchedPriceCents,
+  };
+}
+
 /** Monta o índice a partir das linhas do banco. Produto sem variação comprável fica de fora. */
 export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
   const entries: SearchEntry[] = [];
@@ -188,9 +227,23 @@ export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
       const name = (v.name ?? "").trim();
       if (!name) continue;
       if (parentIds.has(v.id)) {
-        lines.push({ name, kind: "line", words: splitWords(name) });
+        lines.push({
+          id: null,
+          name,
+          kind: "line",
+          words: splitWords(name),
+          coverPath: null,
+          priceCents: null,
+        });
       } else if (isBuyableVariant(v, parentIds)) {
-        leaves.push({ name, kind: "variant", words: splitWords(`${name} ${v.sku ?? ""}`) });
+        leaves.push({
+          id: v.id,
+          name,
+          kind: "variant",
+          words: splitWords(`${name} ${v.sku ?? ""}`),
+          coverPath: v.cover_image_path ?? null,
+          priceCents: Number(v.price_cents),
+        });
       }
     }
 
@@ -237,6 +290,9 @@ export function searchProducts(index: SearchEntry[], query: string): SearchHit[]
     // Indica o motivo só quando ele existe: termos que o título não cobre (linha, cor, tamanho ou SKU).
     let matchedVariant: string | null = null;
     let matchedKind: MatchKind | null = null;
+    let matchedVariantId: string | null = null;
+    let matchedImagePath: string | null = null;
+    let matchedPriceCents: number | null = null;
     if (titleMissing.length > 0) {
       const found = entry.candidates.find((c) =>
         titleMissing.every((t) => c.words.some((w) => wordMatches(t, w))),
@@ -244,10 +300,25 @@ export function searchProducts(index: SearchEntry[], query: string): SearchHit[]
       if (found) {
         matchedVariant = found.name;
         matchedKind = found.kind;
+        matchedVariantId = found.id;
+        matchedImagePath = found.coverPath;
+        matchedPriceCents = found.priceCents;
       }
     }
 
-    rows.push({ hit: { id: entry.id, score, matchedVariant, matchedKind }, order, exact });
+    rows.push({
+      hit: {
+        id: entry.id,
+        score,
+        matchedVariant,
+        matchedKind,
+        matchedVariantId,
+        matchedImagePath,
+        matchedPriceCents,
+      },
+      order,
+      exact,
+    });
   });
 
   // Se algum produto casa com todos os termos exatamente, os que só casam de forma parecida saem.

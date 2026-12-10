@@ -199,6 +199,11 @@ function ProductNotFound() {
 
 export const Route = createFileRoute("/produto/$slug")({
   notFoundComponent: ProductNotFound,
+  // ?variante=<id>: vem da busca. Abre o produto já com essa variação selecionada.
+  validateSearch: (search: Record<string, unknown>): { variante?: string } =>
+    typeof search["variante"] === "string" && search["variante"]
+      ? { variante: search["variante"] }
+      : {},
   loader: async ({ params }) => {
     const { data: product, error: productError } = await supabase
       .from("products")
@@ -491,6 +496,7 @@ function FreeShippingChip() {
 
 function ProdutoPage() {
   const { product, extras } = Route.useLoaderData();
+  const requestedVariantId = Route.useSearch().variante;
   const cart = useCart();
 
   const images = useMemo(
@@ -536,12 +542,17 @@ function ProdutoPage() {
   // de outros grupos, e todas vão para o carrinho.
   const firstChoices = primaryGroups.length > 0 ? (primaryGroups[0]?.children ?? []) : flatOptions;
   const preselected = firstChoices.find((v) => v.stock_quantity > 0) ?? firstChoices[0];
+  // Variação vinda da busca (?variante=): só vale se for comprável agora.
+  const requestedVariant = requestedVariantId
+    ? sellable.find((v) => v.id === requestedVariantId && v.stock_quantity > 0)
+    : undefined;
   const [selectedVariantIds, setSelectedVariantIds] = useState<string[]>(() => {
+    if (requestedVariant) return [requestedVariant.id];
     if (sellable.length === 1 && sellable[0]) return [sellable[0].id];
     return preselected ? [preselected.id] : [];
   });
   const [activePrimaryId, setActivePrimaryId] = useState<string | null>(
-    () => primaryGroups[0]?.primary.id ?? null,
+    () => requestedVariant?.parent_variant_id ?? primaryGroups[0]?.primary.id ?? null,
   );
   const [quantity, setQuantity] = useState(1);
   const [cep, setCep] = useState(() => getSavedCheckoutInfo().zip ?? "");

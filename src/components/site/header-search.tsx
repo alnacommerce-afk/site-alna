@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 
 import { formatCentsToBRL } from "@/lib/money";
-import { matchedLabel, searchProducts } from "@/lib/search/product-search";
+import { matchInfo, searchProducts } from "@/lib/search/product-search";
 import { thumbnailUrlFor, useSearchIndex } from "@/lib/search/search-index";
 
 const MIN_CHARS = 2;
@@ -24,7 +24,7 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void } = {}) {
     const hits = searchProducts(index, term).slice(0, MAX_SUGGESTIONS);
     return hits.map((hit) => {
       const entry = index.find((e) => e.id === hit.id)!;
-      return { ...entry, matchedLabel: matchedLabel(hit) };
+      return { ...entry, match: matchInfo(hit) };
     });
   }, [index, term]);
 
@@ -83,12 +83,15 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void } = {}) {
           ) : null}
           <ul>
             {suggestions.map((item) => {
-              const thumb = thumbnailUrlFor(item.thumbnailPath);
+              // Foto e preço da variação que casou; sem foto própria, a foto principal do produto.
+              const thumb = thumbnailUrlFor(item.match.imagePath ?? item.thumbnailPath);
+              const price = item.match.priceCents ?? item.priceCents;
               return (
                 <li key={item.id} className="border-t border-[#12294f]/10 first:border-t-0">
                   <Link
                     to="/produto/$slug"
                     params={{ slug: item.slug }}
+                    search={item.match.variantId ? { variante: item.match.variantId } : {}}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 px-3 py-2 hover:bg-[#fcfbf8]"
                   >
@@ -109,8 +112,7 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void } = {}) {
                         {item.title}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {item.matchedLabel ? `${item.matchedLabel} · ` : ""}a partir de{" "}
-                        {formatCentsToBRL(item.priceCents)}
+                        {item.match.label ? `${item.match.label} · ${formatCentsToBRL(price)}` : `a partir de ${formatCentsToBRL(price)}`}
                       </span>
                     </span>
                   </Link>

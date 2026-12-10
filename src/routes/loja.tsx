@@ -4,8 +4,8 @@ import { ChevronDown } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { sellableVariants } from "@/lib/variants";
-import { cheapestBuyable, matchedLabel, searchProducts } from "@/lib/search/product-search";
-import { useSearchIndex } from "@/lib/search/search-index";
+import { cheapestBuyable, matchInfo, searchProducts } from "@/lib/search/product-search";
+import { thumbnailUrlFor, useSearchIndex } from "@/lib/search/search-index";
 import { formatCentsToBRL } from "@/lib/money";
 import heroAmbassador from "@/assets/brand/hero-ambassador-cutout.png";
 import { SiteHeader } from "@/components/site/site-header";
@@ -89,7 +89,7 @@ export async function fetchCatalog(): Promise<{
           `id, title, slug, category_id, created_at,
              product_images(storage_path, alt_text, position),
              quantity_options_enabled, product_quantity_options(units, active),
-             product_variants(id, name, sku, parent_variant_id, price_cents, compare_at_price_cents, cost_cents, stock_quantity)`,
+             product_variants(id, name, sku, parent_variant_id, price_cents, compare_at_price_cents, cost_cents, stock_quantity, cover_image_path)`,
         )
         .eq("status", "published")
         .order("created_at", { ascending: false }),
@@ -184,14 +184,21 @@ function discountPercent(price: number, compareAt: number | null): number | null
 }
 
 function ProductGridCard({
-  product,
+  product: base,
   priority,
-  matchedLabel: reason,
+  match,
 }: {
   product: ProductCard;
   priority: boolean;
-  matchedLabel?: string | null | undefined;
+  match?: ReturnType<typeof matchInfo> | undefined;
 }) {
+  const reason = match?.label ?? null;
+  // Busca que casou com uma variação: foto e preço dela (com reserva na foto principal), e abre já com ela.
+  const product: ProductCard = {
+    ...base,
+    thumbnailUrl: (match?.imagePath ? thumbnailUrlFor(match.imagePath) : null) ?? base.thumbnailUrl,
+    priceCents: match?.priceCents ?? base.priceCents,
+  };
   const off = discountPercent(product.priceCents, product.compareAtPriceCents);
   const { data: qtySettings } = useSiteSettings();
   // Selo "Frete grátis" no card: menor quantidade ativa que chega ao frete grátis (preço mais baixo do produto).
@@ -206,6 +213,7 @@ function ProductGridCard({
     <Link
       to="/produto/$slug"
       params={{ slug: product.slug }}
+      search={match?.variantId ? { variante: match.variantId } : {}}
       className="block overflow-hidden rounded-xl border border-[#12294f]/10 bg-white shadow-sm transition-shadow hover:shadow-md"
     >
       <div className="relative aspect-square bg-[#fcfbf8]">
@@ -557,9 +565,9 @@ function Catalog({
                 <ProductGridCard
                   product={product}
                   priority={index < 2}
-                  matchedLabel={
+                  match={
                     searchHits?.get(product.id)
-                      ? matchedLabel(searchHits.get(product.id)!)
+                      ? matchInfo(searchHits.get(product.id)!)
                       : undefined
                   }
                 />

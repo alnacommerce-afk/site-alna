@@ -282,3 +282,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 11/12/2026 — Divergência de preço e precisão da busca (9638)
 - **Feito:** preço único (cheapestBuyable) na grade, sugestões e relacionados; busca exata antes de parecida; linha e SKU indicados; 16/16 testes; varredura sem divergência no catálogo publicado; evidência ao vivo (sugestão, grade e página iguais: Banhão R$ 34,97; mobile com "Linha: Toalha Collore").
 - **Não confirmado:** título "Toalha Banhão 500g/m² – 86x150cm Algodão Egípcio" a R$ 89,90 não existe no banco, no repositório, no histórico do git nem no site publicado. A origem precisa ser informada pelo dono.
+
+## 11/12/2026 — Foto da variação na busca
+- **Feito:** foto e preço da variação que casou nas sugestões e na grade; reserva na foto principal; página abre com a variação marcada (?variante=); branco/branca equivalentes. 20/20 testes; build ok; lint sem erro novo. Ao vivo (desktop e celular): branc/branco com fotos brancas e preço da variação; Floral Branca abre marcada a R$ 30,56; Banhão Branca marcada a R$ 34,97; salmao e Collore conferidos no celular.
+- **Limite:** termos que casam por palavra-chave (ex.: "Mesa Bandeja" com "branc") não têm variação para indicar; ficam com a foto principal.
