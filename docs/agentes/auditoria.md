@@ -90,3 +90,14 @@ Acrescenta sempre; nunca apaga. Cada entrada: data, computador, o que foi verifi
   - Produto "Socador de Feijão": PIX sem "(-4%)" e "Ainda sem avaliações" quando não há avaliação.
 - **Não verificado:** caso de 1 item na tela; /conta/avaliacoes e Marketing > Avaliações (exigem login do dono); prazo de entrega com CEP real.
 - **Veredito:** FEITO (plural e bundle com singular), PARCIAL no teste visual do singular.
+
+## 10/12/2026 — Publicação do commit 377ab95 (opções de quantidade)
+- **Computador:** HOME. **Tipo:** só leitura, ao vivo (store.alna.sale).
+- **Código publicado:** bundle `assets/index-DALdIU2P.js` e `assets/_slug-C8t4Zddt.js` contêm os textos novos ("Compre em quantidade", "Cotar no WhatsApp", "Frete grátis a partir de", "5% OFF com cupom").
+- **Banco:** a consulta de produtos com as colunas novas responde 200. Nenhuma opção cadastrada e nenhum produto com a função ligada (ou seja, nada aparece para o cliente, como previsto).
+- **/loja (desktop e celular):** abre, sem erro de console, sem selo indevido.
+- **Página de produto real (desktop):** sem bloco "Compre em quantidade" (esperado), sem erro de console.
+- **Carrinho:** não testado com linhas acima de R$ 150 ao vivo (não adicionei itens na loja, por regra de não alterar dados). Testado localmente antes da publicação.
+- **Veredito:** FEITO para a publicação do código e para a ausência de efeitos indevidos. PARCIAL para o carrinho ao vivo com linhas que passam de R$ 150 e R$ 250 (ainda sem prova ao vivo).
+- **Observação:** o navegador de conferência tem 1 item no carrinho de store.alna.sale (R$ 137,85, de sessão anterior). Não foi criado nesta conferência.
+- **Falta:** cadastrar opções pelo admin e ligá-las por produto; depois, conferir a página, o card e o carrinho com um produto real.
