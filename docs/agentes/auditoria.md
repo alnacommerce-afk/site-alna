@@ -171,3 +171,25 @@ Computador: HOME. Só leitura (curl, consultas SELECT no banco, logs). Nada alte
 1. Tirar da venda ou colocar preço nas 7 variantes com R$ 0,00.
 2. Alerta quando o preço de uma variante mudar mais de X% numa sincronização, ou confirmação antes de aplicar.
 3. Ocultar as 3 avaliações de 08/12 até confirmação de que são de clientes reais.
+
+## 10/12/2026 — Causa da variação de preço do Socador (não idempotente) — CAUSA PROVADA, correção aguarda decisão do dono
+
+**Causa:** dois escritores gravam `price_cents` com fórmulas diferentes, sobre o mesmo custo (212):
+- `supabase/functions/sync-skus/index.ts` (cron diário 09:00 UTC e botão "Sincronizar custos"): preço = custo ÷ (1 − (imposto% + cartão% + margem%)). Com 1 + 5 + 30: 212 ÷ 0,64 = **331 (R$ 3,31)**.
+- `src/routes/admin/marketing/precificacao/index.tsx` (linhas ~120-160 e ~305-340): preço = custo ÷ (1 − (margem% + margem p/ promo% + cupom% + frete%)) + cobertura de cartão em R$ (fixa), com desconto e imposto por cima. Com 30 + 10 + 0 + 0; cobertura R$ 1,00; imposto 1%: 212 ÷ 0,60 = 353 + 100 = 453 + 5 = **458 (R$ 4,58)**. Ignora `card_fee_pct`.
+- A tela de Precificação **grava sozinha** o preço (`useEffect`) sempre que o valor calculado difere do gravado. Qualquer admin que abre a tela sobrescreve o preço que a sincronização acabou de gravar, e vice-versa. Por isso o mesmo custo alterna entre R$ 4,58 e R$ 3,31.
+
+**Reprodução (cálculo puro, 5 execuções de cada):** fórmula da sincronização = 331 em todas; fórmula da tela = 458 em todas. Cada fórmula é determinística; o que não é idempotente é o conjunto dos dois escritores.
+
+**Não provado:**
+- Payload bruto da FinMarket HUB (a chave fica no Vault; não li nem imprimi). O endpoint ordena por `sku` e pagina com `range`, então a ordem é estável; não houve evidência de duplicidade.
+- Linha do tempo exata das 8 sincronizações e das aberturas da tela (o banco guarda só o último valor; não há tabela de histórico de preço nem log de escritas do navegador).
+- R$ 75,20 para 35 unidades: não é múltiplo de nenhuma das duas bases.
+
+**Kits:** seguem a base (o trigger recalcula); conferidos, sem divergência.
+
+**Correção não aplicada:** exige decidir qual fórmula vale. Alterar a fórmula muda o preço de todas as variações. Pela regra do dono, não altero sem aprovação. Opções:
+1. Usar a fórmula da Precificação (mais completa, com cupom, margem promo e cobertura de cartão) nos dois escritores. Socador passaria a R$ 4,58.
+2. Usar a fórmula da sincronização. Socador fica R$ 3,31; a Precificação deixa de gravar sozinha.
+
+Depois: histórico de preço por variação, fila de aprovação para variação acima de 5%, alerta ao dono e trava contra preço zero com estoque.
