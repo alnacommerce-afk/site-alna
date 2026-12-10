@@ -1,5 +1,12 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**10/12/2026 — Precificação por margem (no ar pela sincronização; tela publicada pelo dono):**
+- Fórmula única em `supabase/functions/_shared/price-formula.ts`, usada pela sincronização (`sync-skus`, versão 90) e pela tela Precificação. Sem fila de aprovação: o preço calculado é gravado direto, com histórico em `price_history` e alertas em `price_alerts`.
+- Aplicado: 73 preços subiram (ex.: Socador R$ 4,58 → R$ 5,29); ESTILETE_1 desbloqueado (R$ 3,08 → R$ 3,78). Segunda sincronização: nenhuma alteração.
+- Cobertura: 74 variações ligadas ao FinMarket seguem a regra; 21 não (10 sem SKU, 11 com SKU que não existe no FinMarket) mantêm o preço atual.
+- **Aguarda o dono:** (1) escolher entre R$ 3,78 (fórmula atual) e R$ 3,79 (planilha) para o ESTILETE_1, com a regra do maior preço que mudaria 31 produtos em 1 a 2 centavos; (2) decidir o que fazer com as 21 variações fora da regra; (3) confirmar o valor de venda do Socador (R$ 5,29).
+- **Pendente do Claude:** conferir a tela Precificação ao vivo depois da publicação (exige login do dono).
+
 **09/12/2026 — Resumo do dia (ajustes da loja, todos publicados e conferidos ao vivo, salvo onde indicado):**
 - **Checkout:** "1 item"/"2 itens" no resumo (`2c0c3b9`); totais dentro de "Resumo do pedido" e "Finalizar pedido" dentro de "Forma de pagamento" (`bc70242`). Conferido ao vivo.
 - **Produto:** sem "(-4%)" no PIX; "Ainda sem avaliações" quando não há avaliação; caixa "Forma de pagamento" removida (`456937e`); só uma variação marcada por vez, a primeira pré-marcada (`521d97b`); botão "Ver meu carrinho" de largura total logo abaixo de "Adicionar ao carrinho" (`6f75d4a`, `b85c22d`). Conferido ao vivo (navegador de teste, computador, não celular real).
