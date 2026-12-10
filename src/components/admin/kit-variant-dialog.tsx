@@ -55,7 +55,6 @@ export function KitVariantDialog({
   const [baseId, setBaseId] = useState("");
   const [units, setUnits] = useState("");
   const [name, setName] = useState("");
-  const [sku, setSku] = useState("");
   const [price, setPrice] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -85,8 +84,10 @@ export function KitVariantDialog({
     const n = Number(units);
     if (!base) return toast.error("Escolha a variação base.");
     if (!Number.isInteger(n) || n < 2) return toast.error("Informe quantas unidades o kit tem (2 ou mais).");
-    const priceCents = parseCentsFromInput(price);
-    if (priceCents <= 0) return toast.error("Informe o preço do kit.");
+    const unitCents = parseCentsFromInput(price);
+    if (unitCents <= 0) return toast.error("Informe o preço de uma unidade.");
+    // Preço do kit = preço da unidade × unidades do kit (o dono informa só o valor da unidade).
+    const priceCents = unitCents * n;
     if (!name.trim()) return toast.error("Dê um nome ao kit (ex.: 15 unid).");
 
     setBusy(true);
@@ -94,7 +95,7 @@ export function KitVariantDialog({
     const { error } = await supabase.from("product_variants").insert({
       product_id: productId,
       name: name.trim(),
-      sku: sku.trim() || null,
+      sku: null,
       parent_variant_id: base.parent_variant_id,
       kit_of_variant_id: base.id,
       kit_units: n,
@@ -112,7 +113,6 @@ export function KitVariantDialog({
     toast.success(`Kit de ${n} unidades criado.`);
     setUnits("");
     setName("");
-    setSku("");
     setPrice("");
     load();
   }
@@ -183,17 +183,18 @@ export function KitVariantDialog({
                 <Input id="kit-units" inputMode="numeric" placeholder="15" value={units} onChange={(e) => setUnits(e.target.value.replace(/\D/g, ""))} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="kit-price">Preço do kit (R$)</Label>
+                <Label htmlFor="kit-price">Preço de cada unidade (R$)</Label>
                 <Input id="kit-price" inputMode="decimal" placeholder="0,00" value={price} onChange={(e) => setPrice(e.target.value)} />
+                {units && price && Number(units) >= 2 && parseCentsFromInput(price) > 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Preço do kit: {formatCentsToBRL(parseCentsFromInput(price) * Number(units))}
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="space-y-1">
               <Label htmlFor="kit-name">Nome da variação</Label>
               <Input id="kit-name" placeholder="15 unid" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="kit-sku">SKU do kit (opcional)</Label>
-              <Input id="kit-sku" value={sku} onChange={(e) => setSku(e.target.value)} />
             </div>
           </div>
         )}

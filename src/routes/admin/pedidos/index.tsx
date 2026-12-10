@@ -86,6 +86,7 @@ type OrderItemRow = {
   product_title: string;
   variant_name: string | null;
   quantity: number;
+  product_variants?: { kit_units: number | null } | { kit_units: number | null }[] | null;
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -231,7 +232,7 @@ function PedidosPage() {
     setInfoLoading(true);
     const { data } = await supabase
       .from("order_items")
-      .select("sku, product_title, variant_name, quantity")
+      .select("sku, product_title, variant_name, quantity, product_variants(kit_units)")
       .eq("order_id", order.id);
     setInfoItems(data ?? []);
     setInfoLoading(false);
@@ -444,7 +445,22 @@ function PedidosPage() {
                       {item.product_title}
                       {item.variant_name ? ` — ${item.variant_name}` : ""}
                     </TableCell>
-                    <TableCell className="text-right">{item.quantity}</TableCell>
+                    <TableCell className="text-right">
+                      {(() => {
+                        // Kit: a venda mostra as unidades vendidas (kits × unidades do kit).
+                        const pv = Array.isArray(item.product_variants) ? item.product_variants[0] : item.product_variants;
+                        const kitUnits = pv?.kit_units ?? null;
+                        if (!kitUnits) return item.quantity;
+                        return (
+                          <span className="text-sm">
+                            <strong>{item.quantity * kitUnits} unidades</strong>
+                            <span className="block text-xs text-muted-foreground">
+                              {item.quantity} kit{item.quantity > 1 ? "s" : ""} de {kitUnits}
+                            </span>
+                          </span>
+                        );
+                      })()}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

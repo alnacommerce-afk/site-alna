@@ -441,3 +441,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Salvar o produto:** o formulário não apaga kits (eles ficam fora da lista de variações do formulário).
 - **Apagar a base:** apaga também os kits dela (regra do banco).
 - **Quantidade por opção (feature de 09/12):** continua existindo separada; a decisão de qual usar fica com o dono.
+
+## 10/12/2026 — Kit: preço por unidade, sem SKU, venda mostra as unidades
+- **Preço:** o dono informa o preço de cada unidade; o kit grava preço da unidade × unidades (ex.: 40 × R$ 4,76 = R$ 190,40). Se o preço da base mudar, o kit precisa ser ajustado (o preço do kit é gravado, não calculado na hora).
+- **SKU:** o kit não tem SKU próprio (campo removido); o estoque e o débito usam a variação base.
+- **Venda:** no pedido do admin, um item de kit mostra as unidades vendidas (ex.: 2 kits de 15 = 30 unidades; a linha mostra "2 kits de 15").
