@@ -186,6 +186,19 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Escolha a variação (tamanho ou cor) antes de comprar." }, 400);
     }
 
+    // 1a0. Variação sem preço válido (zero) ou sem custo sincronizado não se vende: a loja não pode cobrar
+    // um valor que não foi calculado pela fórmula da Precificação. Checado antes de qualquer gravação.
+    const withoutValidPrice = variants.filter(
+      (v) => !(Number(v.price_cents) > 0) || v.cost_cents == null,
+    );
+    if (withoutValidPrice.length > 0) {
+      const skus = withoutValidPrice.map((v) => v.sku ?? v.name).join(", ");
+      return jsonResponse(
+        { error: `Produto sem preço válido para venda: ${skus}. Retire do carrinho e tente novamente.` },
+        409,
+      );
+    }
+
     // 1a. Block the purchase outright if any item now exceeds what's in stock — this is the only
     // server-side check in the whole flow (the product page's "sem estoque" gating is client-side
     // only), and it runs before anything is charged or an order row is even created.

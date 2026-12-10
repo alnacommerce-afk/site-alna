@@ -56,12 +56,15 @@ export function PromotedCouponBox({ canApply = false }: { canApply?: boolean }) 
         </p>
       </div>
 
-      <p className="mt-3 text-xs text-muted-foreground">Cupom por tempo limitado</p>
-
       {canApply ? (
         <div className="mt-3">
-          {applied ? (
+          {applied && reached ? (
             <p className="text-sm font-semibold text-[#15803d]">Cupom aplicado neste pedido.</p>
+          ) : applied ? (
+            <p className="text-sm text-[#12294f]">
+              Cupom adicionado, ainda não aplicado. Faltam{" "}
+              <strong>{formatCentsToBRL(minOrder - subtotalCents)}</strong> para liberar o desconto.
+            </p>
           ) : limitReached ? (
             <p className="text-sm text-[#12294f]">
               Você já tem {MAX_COUPONS} cupons neste pedido. Remova um para usar este.

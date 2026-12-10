@@ -263,3 +263,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 ## 10/12/2026 — Categorias abaixo do menu
 - **Feito:** "CATEGORIAS" saiu do menu do cabeçalho; faixa de categorias abaixo do menu (desktop e celular conferidos no servidor local); lint e build ok.
 - **Pendente:** publicação no Lovable pelo dono e conferência ao vivo.
+
+## 11/12/2026 — Pedido 9638 (verificação e correções)
+- **Feito:** banner do cupom alinhado ao resumo; "tempo limitado" removido (sem prazo); barreira de preço zero escrita em checkout-create (ainda não publicada); auditoria ao vivo da Collore e do CEP.
+- **Pendente:** OK do dono para publicar checkout-create; confirmação do CEP em janela anônima; publicação no Lovable do banner.
