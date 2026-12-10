@@ -449,3 +449,8 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 
 ## 07/12/2026 — marcação manual de 2 pedidos (e-mail de avaliação)
 - Por ok do dono: `orders.review_request_sent_at = now()` nos pedidos `c3c0c336-001a-451b-a160-f8b692f16d07` e `b75dbe6a-99ae-438f-9c7b-8f59b966e099` (mesmo cliente do pedido `79a722c7`, que receberá o único e-mail). Reversível: `update orders set review_request_sent_at = null where id in (...)`.
+
+## 09/12/2026 — Fecha gravação pública de site_settings (chave anon)
+- Por ok do dono. `revoke insert, update, delete, truncate on public.site_settings from anon` (também em `supabase/migrations/20261209230000_revoke_anon_meta_pixel_write.sql`). A leitura pública (SELECT) continua; admin e funções não usam a chave anon para escrever.
+- Conferido: a leitura pública do Meta Pixel ID ainda retorna o valor. Não houve escrita de teste.
+- Desfazer (não recomendado): `grant insert, update, delete, truncate on public.site_settings to anon;`
