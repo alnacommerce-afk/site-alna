@@ -101,3 +101,11 @@ Acrescenta sempre; nunca apaga. Cada entrada: data, computador, o que foi verifi
 - **Veredito:** FEITO para a publicação do código e para a ausência de efeitos indevidos. PARCIAL para o carrinho ao vivo com linhas que passam de R$ 150 e R$ 250 (ainda sem prova ao vivo).
 - **Observação:** o navegador de conferência tem 1 item no carrinho de store.alna.sale (R$ 137,85, de sessão anterior). Não foi criado nesta conferência.
 - **Falta:** cadastrar opções pelo admin e ligá-las por produto; depois, conferir a página, o card e o carrinho com um produto real.
+
+## 10/12/2026 — Publicação do commit 1a0dfba (ordem das variações e selo nas variações)
+- **Computador:** HOME. **Tipo:** só leitura, ao vivo (store.alna.sale, produto "Socador de Feijão de Madeira para Engrossar Caldo").
+- **Código publicado:** o bundle da página do produto contém a ordenação (localeCompare) do commit novo.
+- **Desktop:** ordem 1 unid (R$ 4,58), 80 unid (R$ 190,76), 150 unid (R$ 355,72). Selo "Frete grátis" em 80 e 150 unidades; ausente em 1 unid. Console sem erro.
+- **Celular:** mesma ordem e selo na 80 unidades (print conferido). Console sem erro.
+- **Pré-seleção:** não conferida ao vivo (o botão já mostra 1 unid marcado, que é a opção mais barata).
+- **Veredito:** FEITO para ordem e selo, em desktop e celular. Pré-seleção confirmada no print do celular.
