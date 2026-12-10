@@ -513,3 +513,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Produtos na home:** não foram adicionados cartões com preço e busca (aumentam o peso da primeira tela). A home leva a loja por dois botões claros ("Escolha seu produto", "Veja todos os produtos").
 - **Endereço completo:** campos Rua e número, Bairro e CEP em Admin > Dados da loja; exibido no rodapé, contato, sobre, termos, privacidade, política de troca e atacado. Restaurado o endereço oficial.
 - **Teste de reflexo:** o dono autorizou o teste em horário de pouco movimento. Não foi feito agora (18h26 de quinta, horário de pico). Fica para a janela que o dono indicar.
+
+## 12/12/2026 — Menu LOJA abre Cozinha; "Todas as categorias" na faixa (pedido do dono)
+- **Pedido:** o link LOJA do menu abre direto a categoria que mais vende (Cozinha), e a faixa de categorias ganha "Todas as categorias", que leva para /loja.
+- **Feito:** `src/components/site/site-header.tsx` (constante `LOJA_CATEGORIA_DESTAQUE = "cozinha"`). No celular a faixa usa texto menor e espaço distribuído, e os cinco itens cabem numa linha em 375 px, sem rolagem. No desktop não mudou.
+- **Não alterado:** o link "Loja" do menu do site alna.sale (Home, `home-cloudflare`) continua indo para /loja. Confirmar se também deve ir para a Cozinha.
