@@ -430,6 +430,15 @@ function RelatedSection({ extras }: { extras: Promise<ProductExtras> }) {
   );
 }
 
+// Selo "Frete grátis" dentro do botão da variação (preço igual ou acima do limite do site).
+function FreeShippingChip() {
+  return (
+    <span className="rounded-full border border-[#15803d] px-2 py-0.5 text-[10px] font-bold text-[#15803d]">
+      Frete grátis
+    </span>
+  );
+}
+
 function ProdutoPage() {
   const { product, extras } = Route.useLoaderData();
   const cart = useCart();
@@ -442,10 +451,21 @@ function ProdutoPage() {
   const variants = (product?.product_variants ?? []) as VariantRow[];
   const sellable = sellableVariants(variants);
   // Primária que tem secundárias: o cliente escolhe a secundária (tamanho), a primária só agrupa (cor).
+  // Ordem sempre do menor para o maior preço: a primeira opção é a mais barata, a última a mais cara.
+  const byPrice = (a: VariantRow, b: VariantRow) =>
+    a.price_cents - b.price_cents || a.name.localeCompare(b.name, "pt-BR");
   const primaryGroups = variants
     .filter((p) => variants.some((c) => c.parent_variant_id === p.id))
-    .map((p) => ({ primary: p, children: sellable.filter((c) => c.parent_variant_id === p.id) }));
-  const flatOptions = sellable.filter((v) => !v.parent_variant_id);
+    .map((p) => ({
+      primary: p,
+      children: sellable.filter((c) => c.parent_variant_id === p.id).sort(byPrice),
+    }))
+    .sort(
+      (a, b) =>
+        Math.min(...a.children.map((c) => c.price_cents)) -
+        Math.min(...b.children.map((c) => c.price_cents)),
+    );
+  const flatOptions = sellable.filter((v) => !v.parent_variant_id).sort(byPrice);
 
   const parsedVideo = product?.video_url ? toEmbedUrl(product.video_url) : null;
   // Our own cover image (set in the admin) wins over any automatic thumbnail.
@@ -496,6 +516,9 @@ function ProdutoPage() {
 
   // Hooks das opções de quantidade ficam antes do retorno antecipado (produto não encontrado).
   const { data: qtySettings } = useSiteSettings();
+  const freeShippingOnVariant = (priceCents: number) =>
+    qtySettings?.free_shipping_threshold_cents != null &&
+    priceCents >= qtySettings.free_shipping_threshold_cents;
   const stockForQty = selectedVariants.length
     ? Math.min(...selectedVariants.map((v) => v.stock_quantity))
     : 1;
@@ -918,6 +941,7 @@ function ProdutoPage() {
                         <span className="text-xs text-muted-foreground">
                           {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
                         </span>
+                        {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
                       </label>
                     );
                   })}
@@ -943,8 +967,9 @@ function ProdutoPage() {
                     >
                       <Checkbox checked={checked} onCheckedChange={() => toggleVariant(v.id)} />
                       <span className="flex-1">{v.name}</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
                         {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
+                        {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
                       </span>
                     </label>
                   );

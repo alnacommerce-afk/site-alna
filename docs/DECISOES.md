@@ -426,3 +426,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Padrão inicial:** 1 unidade. **Não implementado:** campo no admin para outro padrão de quantidade (o dono pediu essa opção; fica para decidir).
 - **Peso na listagem:** a consulta de produtos ganha ~2 KB (+3%); tempo de resposta sem diferença mensurável no teste (0,12–0,21 s, ruído de rede).
 - **Ativação:** a função nasce desligada em todos os produtos e nenhuma opção existe. Quem liga é o dono, produto a produto, pelo admin.
+
+## 10/12/2026 — Variações na página do produto: ordem por preço e selo "Frete grátis"
+- **Pedido do dono:** a primeira variação é a de menor valor e a última a de maior valor, em todos os anúncios. Variação com preço igual ou acima do limite de frete grátis (admin > Configurações > Envio e frete) mostra o selo "Frete grátis" já no botão da variação.
+- **Como ficou:** as variações (e os grupos de cor) são ordenados pelo menor preço. O selo aparece em cada variação com preço ≥ limite. Nada foi alterado em preço, frete, cupom ou checkout.
+- **Padrão de seleção:** a variação pré-selecionada é a primeira disponível, ou seja, a mais barata com estoque.
+- **Não alterado:** o card da listagem continua mostrando o menor preço do produto.
