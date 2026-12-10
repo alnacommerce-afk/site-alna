@@ -479,3 +479,12 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - **Mudanças:** coluna `kit_discount_pct` (0 a 99); `kit_initial_stock` e `sync_kit_prices` passam a aplicar o desconto; novo gatilho `product_variants_kit_recalc_price` (recalcula o kit quando muda o desconto ou as unidades).
 - **Reversão:** dropar os gatilhos `product_variants_kit_recalc_price`; recriar as funções sem o desconto; dropar a coluna `kit_discount_pct`; recalcular os kits com desconto zero.
 - **Teste:** transação revertida (900 / 909 / 1010).
+
+
+## 10/12/2026 — Precificação por margem (migração 20261210030000_precificacao_margem)
+- Criadas: `price_history`, `price_proposals`, `price_alerts`, `price_sync_lock`, `price_settings` (interruptor `auto_apply_prices` = false).
+- Funções: `try_acquire_price_sync_lock()` e `release_price_sync_lock()` (somente service_role).
+- RLS: somente admin em price_settings, price_proposals, price_alerts e leitura de price_history.
+- Edge function `sync-skus` publicada (versão 85), verify_jwt false como antes (chamada pelo cron sem autenticação).
+- Dados alterados por teste: 5 sincronizações reais (mesmo resultado) geraram 73 propostas pendentes e 292 superseded; nenhum preço de variação foi gravado pela sincronização. Alertas duplicados removidos (1 restante).
+- Preço gravado pela tela antiga às 13:24 UTC: Socador (SOCA_FEIJAO_1) = R$ 4,58. Não revertido (sem aprovação do dono).

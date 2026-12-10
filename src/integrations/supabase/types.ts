@@ -14,6 +14,144 @@ export type Database = {
   }
   public: {
     Tables: {
+      price_alerts: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          resolved: boolean
+          variant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          resolved?: boolean
+          variant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          resolved?: boolean
+          variant_id?: string | null
+        }
+        Relationships: []
+      }
+      price_history: {
+        Row: {
+          applied: boolean
+          compare_after_cents: number | null
+          compare_before_cents: number | null
+          cost_cents: number | null
+          created_at: string
+          extra_cost_cents: number | null
+          freight_cost_cents: number | null
+          id: string
+          origin: string
+          params: Json
+          price_after_cents: number | null
+          price_before_cents: number | null
+          sku: string | null
+          variant_id: string
+        }
+        Insert: {
+          applied?: boolean
+          compare_after_cents?: number | null
+          compare_before_cents?: number | null
+          cost_cents?: number | null
+          created_at?: string
+          extra_cost_cents?: number | null
+          freight_cost_cents?: number | null
+          id?: string
+          origin?: string
+          params?: Json
+          price_after_cents?: number | null
+          price_before_cents?: number | null
+          sku?: string | null
+          variant_id?: string
+        }
+        Update: {
+          applied?: boolean
+          compare_after_cents?: number | null
+          compare_before_cents?: number | null
+          cost_cents?: number | null
+          created_at?: string
+          extra_cost_cents?: number | null
+          freight_cost_cents?: number | null
+          id?: string
+          origin?: string
+          params?: Json
+          price_after_cents?: number | null
+          price_before_cents?: number | null
+          sku?: string | null
+          variant_id?: string
+        }
+        Relationships: []
+      }
+      price_proposals: {
+        Row: {
+          created_at: string
+          current_price_cents: number | null
+          decided_at: string | null
+          delta_pct: number | null
+          id: string
+          params: Json
+          proposed_compare_cents: number | null
+          proposed_price_cents: number
+          reason: string | null
+          status: string
+          variant_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_price_cents?: number | null
+          decided_at?: string | null
+          delta_pct?: number | null
+          id?: string
+          params?: Json
+          proposed_compare_cents?: number | null
+          proposed_price_cents?: number
+          reason?: string | null
+          status?: string
+          variant_id?: string
+        }
+        Update: {
+          created_at?: string
+          current_price_cents?: number | null
+          decided_at?: string | null
+          delta_pct?: number | null
+          id?: string
+          params?: Json
+          proposed_compare_cents?: number | null
+          proposed_price_cents?: number
+          reason?: string | null
+          status?: string
+          variant_id?: string
+        }
+        Relationships: []
+      }
+      price_settings: {
+        Row: {
+          auto_apply_prices: boolean
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          auto_apply_prices?: boolean
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          auto_apply_prices?: boolean
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       abandoned_carts: {
         Row: {
           consented_at: string

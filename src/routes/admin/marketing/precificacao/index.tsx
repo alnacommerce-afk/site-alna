@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL, formatDecimalToInput, parseDecimalInput } from "@/lib/money";
 import { loadSalesAverages, type SalesAverages } from "@/lib/admin/sales-averages";
+import { calculatePriceByMargin } from "../../../../../supabase/functions/_shared/price-formula";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,57 +112,54 @@ const EMPTY_ROW_DRAFT: RowDraft = {
   discount: "0",
 };
 
-// Preço de venda = Custo ÷ [1 − (Imposto% + Cartão% + Margem% + Cupom% + Frete%)]. Custo é a soma dos 3
-// valores que o FinMarket HUB reporta por SKU (compra + extra + frete de compra) — descontados do preço
-// final (não do custo), por isso somam juntos no divisor. Cupom e frete grátis (etiqueta) funcionam do
-// mesmo jeito: são uma fatia do preço de venda que não chega ao bolso. Ex.: custo R$7, imposto 6% +
-// cartão 2% + margem 20% + cupom 5% + frete 10% → R$7 ÷ (1 − 0,43) = R$12,28, com 20% de margem líquida
-// de verdade. Todos os % são por variação — um produto específico pode precisar de um % diferente.
+// Fórmula ÚNICA da loja (supabase/functions/_shared/price-formula.ts), também usada pela sincronização.
+// Preço final = (Custo API + Cartão R$ fixo) ÷ (1 − soma dos % de imposto, margem, cupom, frete, margem promo
+// e desconto). Cada % em reais = % × preço final. Esta tela só mostra o cálculo; não grava preço.
 function computeVariantPricing(row: VariantRow) {
   const hasCost = row.cost_cents != null;
   const custoTotalCents =
     (row.cost_cents ?? 0) + (row.extra_cost_cents ?? 0) + (row.freight_cost_cents ?? 0);
-  // Valor de venda (o que sobra para custo e lucro) = custo ÷ (1 − margem − margem p/ promo − cupom − frete).
-  // O imposto NÃO entra aqui: ele é somado por cima do valor de venda.
-  const denom =
-    1 -
-    (row.margin_pct + row.margem_promo_pct + row.coupon_avg_pct + row.shipping_cost_pct) / 100;
-  const baseCents = hasCost && denom > 0 ? Math.round(custoTotalCents / denom) : null;
-  // Cobertura da taxa do cartão: valor fixo em R$ por unidade, somado ao preço (não sofre % nem margem).
-  const coberturaCents = row.card_fee_fixed_cents;
-  const vendaNormalCents = baseCents != null ? baseCents + coberturaCents : null;
-  // Com desconto no anúncio, só o valor de venda cai; a cobertura continua inteira no preço.
-  const descontoValido = row.discount_pct > 0 && row.discount_pct < 100;
-  const vendaCents =
-    baseCents != null
-      ? (descontoValido ? Math.round(baseCents * (1 - row.discount_pct / 100)) : baseCents) +
-        coberturaCents
-      : null;
-  // Imposto = % do valor de venda, arredondado para centavos (0,3843 → 0,38; 0,3859 → 0,39).
-  const pctDe = (base: number | null, pct: number) =>
-    base != null ? Math.round((base * pct) / 100) : null;
-  const impostoCents = pctDe(vendaCents, row.tax_rate_pct);
-  // Preço que o cliente paga = valor de venda + imposto somado por cima.
-  const precoVendaCents =
-    vendaCents != null && impostoCents != null ? vendaCents + impostoCents : null;
-  // Preço "de" (riscado): o preço normal (sem desconto), só quando há desconto.
-  const anuncioCents =
-    vendaNormalCents != null && descontoValido
-      ? vendaNormalCents + (pctDe(vendaNormalCents, row.tax_rate_pct) ?? 0)
-      : null;
+  const result = calculatePriceByMargin({
+    costCents: hasCost ? custoTotalCents : -1,
+    cardFixedCents: row.card_fee_fixed_cents ?? 0,
+    taxPct: row.tax_rate_pct,
+    marginPct: row.margin_pct,
+    couponPct: row.coupon_avg_pct,
+    shippingPct: row.shipping_cost_pct,
+    promoPct: row.margem_promo_pct,
+    discountPct: row.discount_pct,
+  });
+  if (!result.ok) {
+    return {
+      hasCost,
+      custoTotalCents,
+      impostoCents: null,
+      cartaoCents: null,
+      margemCents: null,
+      cupomCents: null,
+      freteCents: null,
+      margemPromoCents: null,
+      anuncioCents: null,
+      vendaCents: null,
+      precoVendaCents: null,
+      denomValid: false,
+      motivo: result.reason,
+    };
+  }
   return {
     hasCost,
     custoTotalCents,
-    impostoCents,
-    cartaoCents: baseCents != null ? coberturaCents : null,
-    margemCents: pctDe(vendaCents, row.margin_pct),
-    cupomCents: pctDe(vendaCents, row.coupon_avg_pct),
-    freteCents: pctDe(vendaCents, row.shipping_cost_pct),
-    margemPromoCents: pctDe(vendaCents, row.margem_promo_pct),
-    anuncioCents,
-    vendaCents,
-    precoVendaCents,
-    denomValid: denom > 0,
+    impostoCents: result.components.tax,
+    cartaoCents: result.components.card,
+    margemCents: result.components.margin,
+    cupomCents: result.components.coupon,
+    freteCents: result.components.shipping,
+    margemPromoCents: result.components.promo,
+    anuncioCents: result.compareAtCents,
+    vendaCents: result.priceCents,
+    precoVendaCents: result.priceCents,
+    denomValid: true,
+    motivo: null as string | null,
   };
 }
 
@@ -225,6 +223,8 @@ function PrecificacaoPage() {
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [proposals, setProposals] = useState<PriceProposal[]>([]);
+  const [simReport, setSimReport] = useState<SimReport | null>(null);
   const [bulkDrafts, setBulkDrafts] = useState<RowDraft>({
     tax: "",
     card: "",
@@ -237,7 +237,6 @@ function PrecificacaoPage() {
   const [rowDrafts, setRowDrafts] = useState<Record<string, RowDraft>>({});
   const [averages, setAverages] = useState<SalesAverages | null>(null);
   const [pendingBulk, setPendingBulk] = useState<{ field: PctField; value: number } | null>(null);
-  const applyingRef = useRef(false);
 
   async function load() {
     const { data, error } = await supabase
@@ -297,61 +296,11 @@ function PrecificacaoPage() {
   useEffect(() => {
     load();
     loadSalesAverages(AVERAGE_WINDOW_DAYS).then(setAverages);
+    loadProposals();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Preço normal = Custo ÷ [1 − (imposto% + cartão% + margem% + cupom% + frete% + margem p/ promo%)].
-  // Preço cobrado = normal × (1 − desconto no anúncio%). Preço "de" = normal, só quando há desconto.
-  // Gravado automaticamente em product_variants (price_cents = cobrado; compare_at = "de") sempre
-  // que o custo (API) ou qualquer % daquela variação mudam.
-  useEffect(() => {
-    if (loading || applyingRef.current) return;
-    const updates = rows
-      .map((row) => ({ row, calc: computeVariantPricing(row) }))
-      .filter(
-        ({ row, calc }) =>
-          calc.precoVendaCents != null &&
-          (calc.precoVendaCents !== row.price_cents ||
-            calc.anuncioCents !== row.compare_at_price_cents),
-      );
-    if (updates.length === 0) return;
-
-    applyingRef.current = true;
-    (async () => {
-      let applied = 0;
-      for (const { row, calc } of updates) {
-        const { error } = await supabase
-          .from("product_variants")
-          .update({
-            price_cents: calc.precoVendaCents!,
-            compare_at_price_cents: calc.anuncioCents,
-          })
-          .eq("id", row.id);
-        if (!error) {
-          applied++;
-          setRows((prev) =>
-            prev.map((r) =>
-              r.id === row.id
-                ? {
-                    ...r,
-                    price_cents: calc.precoVendaCents!,
-                    compare_at_price_cents: calc.anuncioCents,
-                  }
-                : r,
-            ),
-          );
-        }
-      }
-      if (applied > 0) {
-        toast.success(
-          applied === 1
-            ? "1 preço atualizado automaticamente."
-            : `${applied} preços atualizados automaticamente.`,
-        );
-      }
-      applyingRef.current = false;
-    })();
-  }, [rows, loading]);
+  // Sem gravação automática: abrir esta tela não altera preço. Preços só mudam pela sincronização (propostas) e pela aprovação.
 
   // Cobertura da taxa do cartão em R$ (por unidade). Guardada em centavos.
   async function saveRowReais(rowId: string, rawValue: string) {
@@ -367,7 +316,9 @@ function PrecificacaoPage() {
       toast.error("Não foi possível salvar o valor em R$.");
       return;
     }
-    setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, card_fee_fixed_cents: cents } : r)));
+    setRows((prev) =>
+      prev.map((r) => (r.id === rowId ? { ...r, card_fee_fixed_cents: cents } : r)),
+    );
   }
 
   async function applyBulkReais(rawValue: string) {
@@ -387,10 +338,13 @@ function PrecificacaoPage() {
     setRows((prev) => prev.map((r) => ({ ...r, card_fee_fixed_cents: cents })));
     setRowDrafts((prev) => {
       const next = { ...prev };
-      for (const id of ids) next[id] = { ...(next[id] ?? EMPTY_ROW_DRAFT), card: formatDecimalToInput(cents / 100) };
+      for (const id of ids)
+        next[id] = { ...(next[id] ?? EMPTY_ROW_DRAFT), card: formatDecimalToInput(cents / 100) };
       return next;
     });
-    toast.success(`Cobertura do cartão de R$ ${formatDecimalToInput(cents / 100)} aplicada a ${ids.length} anúncio(s).`);
+    toast.success(
+      `Cobertura do cartão de R$ ${formatDecimalToInput(cents / 100)} aplicada a ${ids.length} anúncio(s).`,
+    );
   }
 
   async function saveRowPct(rowId: string, field: PctField, rawValue: string) {
@@ -475,24 +429,118 @@ function PrecificacaoPage() {
     };
   }
 
-  async function syncCosts() {
+  type PriceProposal = {
+    id: string;
+    variant_id: string;
+    current_price_cents: number | null;
+    proposed_price_cents: number;
+    proposed_compare_cents: number | null;
+    delta_pct: number | null;
+    reason: string | null;
+    params: Record<string, unknown>;
+  };
+  type SimReport = {
+    simulate: boolean;
+    unchanged: number;
+    applied: number;
+    proposed: number;
+    blocked: number;
+    changes: Array<{
+      sku: string | null;
+      name: string | null;
+      price_before: number;
+      price_after: number;
+      delta_pct: number;
+    }>;
+  };
+
+  async function loadProposals() {
+    const { data } = await supabase
+      .from("price_proposals")
+      .select(
+        "id, variant_id, current_price_cents, proposed_price_cents, proposed_compare_cents, delta_pct, reason, params",
+      )
+      .eq("status", "pending")
+      .order("delta_pct", { ascending: false });
+    setProposals((data ?? []) as unknown as PriceProposal[]);
+  }
+
+  async function runSync(simulate: boolean) {
     setSyncing(true);
     try {
-      const resp = await fetch(`${FUNCTIONS_URL}/sync-skus`, { method: "POST" });
-      const json = await resp.json();
+      const resp = await fetch(`${FUNCTIONS_URL}/sync-skus`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ simulate, origin: "manual" }),
+      });
+      const json = (await resp.json()) as SimReport & { error?: string };
       if (!resp.ok || json.error) throw new Error(json.error ?? "Erro ao sincronizar custos.");
-      toast.success(
-        `Custos sincronizados: ${json.updated_variants} variação(ões) atualizada(s).` +
-          (json.skus_not_found_here > 0
-            ? ` ${json.skus_not_found_here} SKU(s) do FinMarket não encontrados aqui.`
-            : ""),
-      );
-      await load();
+      if (simulate) {
+        setSimReport(json);
+        toast.success(
+          `Simulação: ${json.changes.length} variação(ões) mudariam. Nada foi gravado.`,
+        );
+      } else {
+        setSimReport(null);
+        toast.success(
+          `Custos sincronizados: ${json.applied} aplicada(s), ${json.proposed} proposta(s) para aprovar, ${json.blocked} bloqueada(s).`,
+        );
+        await load();
+      }
+      await loadProposals();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao sincronizar custos.");
     } finally {
       setSyncing(false);
     }
+  }
+
+  function syncCosts() {
+    return runSync(false);
+  }
+
+  function simulateImpact() {
+    return runSync(true);
+  }
+
+  async function approveProposal(p: PriceProposal) {
+    const row = rows.find((r) => r.id === p.variant_id);
+    const { error } = await supabase
+      .from("product_variants")
+      .update({
+        price_cents: p.proposed_price_cents,
+        compare_at_price_cents: p.proposed_compare_cents,
+      })
+      .eq("id", p.variant_id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await supabase.from("price_history").insert({
+      variant_id: p.variant_id,
+      sku: row?.sku ?? null,
+      origin: "aprovacao",
+      params: p.params as never,
+      price_before_cents: p.current_price_cents,
+      price_after_cents: p.proposed_price_cents,
+      compare_after_cents: p.proposed_compare_cents,
+      applied: true,
+    });
+    await supabase
+      .from("price_proposals")
+      .update({ status: "applied", decided_at: new Date().toISOString() })
+      .eq("id", p.id);
+    toast.success("Preço aprovado e aplicado.");
+    await load();
+    await loadProposals();
+  }
+
+  async function rejectProposal(p: PriceProposal) {
+    await supabase
+      .from("price_proposals")
+      .update({ status: "rejected", decided_at: new Date().toISOString() })
+      .eq("id", p.id);
+    await loadProposals();
   }
 
   function setDraft(rowId: string, base: RowDraft, key: PctDraftKey, value: string) {
@@ -559,17 +607,112 @@ function PrecificacaoPage() {
         <div>
           <h1 className="text-xl font-semibold">Precificação</h1>
           <p className="text-sm text-muted-foreground">
-            Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, média em cupom, custo do frete,
-            margem p/ promo e desconto no anúncio por SKU. O preço normal sobe com a margem p/ promo;
-            o desconto no anúncio desce o preço cobrado e mostra o normal riscado. Tudo é aplicado
-            sozinho quando qualquer % muda. Cupom, frete, margem p/ promo e desconto começam em 0%:
-            preencha à mão ou use a média real das vendas (últimos {AVERAGE_WINDOW_DAYS} dias).
+            Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, média em cupom,
+            custo do frete, margem p/ promo e desconto no anúncio por SKU. O preço normal sobe com a
+            margem p/ promo; o desconto no anúncio desce o preço cobrado e mostra o normal riscado.
+            Nada é gravado sozinho: cada mudança de preço vira uma proposta que você aprova abaixo.
+            Cupom, frete, margem p/ promo e desconto começam em 0%: preencha à mão ou use a média
+            real das vendas (últimos {AVERAGE_WINDOW_DAYS} dias).
           </p>
         </div>
         <Button type="button" variant="outline" size="sm" disabled={syncing} onClick={syncCosts}>
           <RefreshCw className={`mr-2 h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
           {syncing ? "Sincronizando..." : "Sincronizar custos"}
         </Button>
+      </div>
+
+      <div className="mb-6 space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={syncing}
+            onClick={simulateImpact}
+          >
+            Simular impacto (não grava)
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            Propostas pendentes: {proposals.length}
+          </span>
+        </div>
+
+        {simReport && (
+          <div className="rounded-lg border p-4 text-sm">
+            <p className="font-semibold">
+              Simulação: {simReport.changes.length} variação(ões) mudariam · {simReport.blocked}{" "}
+              bloqueada(s) · {simReport.unchanged} sem mudança
+            </p>
+            <div className="mt-2 max-h-72 overflow-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr>
+                    <th className="py-1">SKU</th>
+                    <th className="py-1">Produto</th>
+                    <th className="py-1 text-right">Antes</th>
+                    <th className="py-1 text-right">Depois</th>
+                    <th className="py-1 text-right">Variação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...simReport.changes]
+                    .sort((a, b) => Math.abs(b.delta_pct) - Math.abs(a.delta_pct))
+                    .map((c) => (
+                      <tr key={`${c.sku}-${c.name}`} className="border-t">
+                        <td className="py-1">{c.sku}</td>
+                        <td className="py-1">{c.name}</td>
+                        <td className="py-1 text-right">{formatCentsToBRL(c.price_before)}</td>
+                        <td className="py-1 text-right">{formatCentsToBRL(c.price_after)}</td>
+                        <td
+                          className={`py-1 text-right ${Math.abs(c.delta_pct) > 5 ? "font-bold text-destructive" : ""}`}
+                        >
+                          {c.delta_pct > 0 ? "+" : ""}
+                          {c.delta_pct.toFixed(2)}%
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {proposals.length > 0 && (
+          <div className="rounded-lg border p-4 text-sm">
+            <p className="mb-2 font-semibold">Propostas de preço para aprovar</p>
+            <ul className="space-y-2">
+              {proposals.map((p) => {
+                const row = rows.find((r) => r.id === p.variant_id);
+                return (
+                  <li
+                    key={p.id}
+                    className="flex flex-wrap items-center justify-between gap-2 border-t pt-2"
+                  >
+                    <span>
+                      {row?.name ?? "Variação"} ({row?.sku ?? "sem SKU"}):{" "}
+                      {formatCentsToBRL(p.current_price_cents ?? 0)} →{" "}
+                      <strong>{formatCentsToBRL(p.proposed_price_cents)}</strong>{" "}
+                      <span className="text-muted-foreground">({p.reason})</span>
+                    </span>
+                    <span className="flex gap-2">
+                      <Button type="button" size="sm" onClick={() => approveProposal(p)}>
+                        Aprovar
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => rejectProposal(p)}
+                      >
+                        Recusar
+                      </Button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </div>
 
       {loading ? (
