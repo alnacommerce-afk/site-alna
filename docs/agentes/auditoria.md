@@ -109,3 +109,10 @@ Acrescenta sempre; nunca apaga. Cada entrada: data, computador, o que foi verifi
 - **Celular:** mesma ordem e selo na 80 unidades (print conferido). Console sem erro.
 - **Pré-seleção:** não conferida ao vivo (o botão já mostra 1 unid marcado, que é a opção mais barata).
 - **Veredito:** FEITO para ordem e selo, em desktop e celular. Pré-seleção confirmada no print do celular.
+
+## 10/12/2026 — Kit "40 unid" no Socador (ao vivo)
+- **Computador:** HOME. **Tipo:** só leitura (página real store.alna.sale; consulta de leitura no banco).
+- **Dados (banco):** kit "40 unid" (base "1 unid", R$ 4,58, estoque 100). Preço do kit R$ 183,20 = 40 × R$ 4,58 ✓. Estoque do kit 2 = floor(100 ÷ 40) ✓. Custo do kit R$ 52,00 = 40 × base ✓.
+- **Ao vivo (desktop):** variações "1 unid R$ 4,58" e "40 unid R$ 183,20" com selo "Frete grátis" na de 40 ✓; ordem do menor para o maior ✓; console sem erro ✓.
+- **Não verificado:** carrinho com o kit; pedido mostrando "N unidades" (tela do admin, exige login); atualização de preço pela sincronização de SKU (exige sincronização real).
+- **Veredito:** FEITO para a exibição e o cálculo do kit ao vivo. PARCIAL para o restante (carrinho, pedido, sincronização).
