@@ -380,3 +380,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Risco avaliado (Jurídico):** a 4ª contestação (26/11) diz que retiramos "12x sem juros" por ser impreciso. Com "sem juros" de volta, a 5ª contestação **não pode** afirmar essa retirada. Se for citado o checkout, o texto precisa dizer que o total parcelado inclui a taxa do cartão. Risco de o Google achar a frase enganosa continua.
 - **Código:** `src/routes/checkout.tsx` (linhas ~665 e ~676), `src/lib/payment-fees.ts` (`grossUpForCardFee`). Nenhum arquivo alterado nesta decisão.
 - **Reversão:** trocar o texto nessas duas linhas (ou `git revert` do commit que mudou o resumo do checkout, bc70242/b8a21bb).
+
+## 09/12/2026 — 5ª contestação enviada; aguardar resultado antes de nova ação
+- **Decisão do dono:** aguardar o resultado da 5ª e avaliar a próxima contestação depois.
+- **Fatos registrados:** 5ª enviada em 09/12/2026 (número ainda não informado). Nenhum documento enviado: o formulário não tem anexo e a verificação de identidade é pelo link do e-mail de 27/11 (prazo ~27/12).
+- **Pendência em aberto:** confirmar se o item 3 do Campo 1 ("enviamos a documentação de identidade") foi colado. Se foi, a afirmação está errada e precisa de correção decidida pelo Jurídico (dono).
+- **Ver:** `docs/google-ads-contestacao/ENVIADA-5a-contestacao-2026-12-09.md`.
