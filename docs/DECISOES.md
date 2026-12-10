@@ -368,3 +368,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Impacto avaliado:** só estilo; nenhum arquivo ou consulta novos. Não afeta a Home.
 - **Código:** `src/components/site/free-shipping-progress.tsx`.
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — "Ver meu carrinho" logo abaixo de "Adicionar ao carrinho"
+- **Pedido do dono:** o botão deve ficar abaixo de "Adicionar ao carrinho", seguindo a ordem natural de rolar a página.
+- **Impacto avaliado:** só reposiciona o botão já criado; aparece apenas com item no carrinho. Na loja, o botão continua no bloco de frete grátis.
+- **Código:** `src/components/site/free-shipping-progress.tsx` (novo `VerCarrinhoButton`), `src/routes/produto/$slug.tsx`.
+- **Reversão:** `git revert` do commit desta data.

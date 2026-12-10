@@ -45,7 +45,20 @@ export function FreeShippingProgress({
 
 // Shown on the shop and product pages (the cart has its own copy of the progress bar): tells the
 // customer, before they ever open the cart, that stacking items is how to get free shipping.
-export function FreeShippingBanner() {
+export function VerCarrinhoButton() {
+  const { items } = useCart();
+  if (items.length === 0) return null;
+  return (
+    <Link
+      to="/carrinho"
+      className="flex w-full items-center justify-center rounded-md border-2 border-[#15803d] bg-white px-4 py-2.5 text-sm font-bold text-[#15803d] hover:bg-[#15803d]/5"
+    >
+      Ver meu carrinho
+    </Link>
+  );
+}
+
+export function FreeShippingBanner({ cartLink = true }: { cartLink?: boolean }) {
   const { data: siteSettings } = useSiteSettings();
   const { items, subtotalCents } = useCart();
   const thresholdCents = siteSettings?.free_shipping_threshold_cents ?? null;
@@ -69,12 +82,7 @@ export function FreeShippingBanner() {
   return (
     <div className="space-y-3">
       <FreeShippingProgress subtotalCents={subtotalCents} thresholdCents={thresholdCents} />
-      <Link
-        to="/carrinho"
-        className="flex w-full items-center justify-center rounded-md border-2 border-[#15803d] bg-white px-4 py-2.5 text-sm font-bold text-[#15803d] hover:bg-[#15803d]/5"
-      >
-        Ver meu carrinho
-      </Link>
+      {cartLink ? <VerCarrinhoButton /> : null}
       <PromotedCouponBox />
     </div>
   );

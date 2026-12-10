@@ -12,7 +12,7 @@ import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-inf
 import { fetchShippingQuote, onlyDigits } from "@/lib/shipping/quote";
 import { RestockNotifyBox } from "@/components/site/restock-notify-box";
 import { SiteHeader } from "@/components/site/site-header";
-import { FreeShippingBanner } from "@/components/site/free-shipping-progress";
+import { FreeShippingBanner, VerCarrinhoButton } from "@/components/site/free-shipping-progress";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Reveal } from "@/components/site/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -976,7 +976,7 @@ function ProdutoPage() {
           </div>
 
           <div className="mt-5">
-            <FreeShippingBanner />
+            <FreeShippingBanner cartLink={false} />
           </div>
 
           <Button
@@ -992,6 +992,9 @@ function ProdutoPage() {
                 ? "Adicionar ao carrinho"
                 : "Produto indisponível"}
           </Button>
+          <div className="mt-3">
+            <VerCarrinhoButton />
+          </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">
             Devolução em até 7 dias, com frete de devolução por nossa conta.{" "}
             <Link
