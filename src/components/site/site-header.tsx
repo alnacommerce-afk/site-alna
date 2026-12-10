@@ -101,6 +101,10 @@ export function SiteHeader() {
         className={`border-t border-[#12294f]/10 ${menuOpen ? "block" : "hidden"} md:block`}
       >
         <div className="mx-auto flex max-w-6xl flex-col px-4 text-sm font-semibold tracking-wide text-[#12294f] md:flex-row md:items-center md:justify-start md:gap-6 md:py-2.5">
+          {/* No celular a busca fica dentro do menu (no desktop ela já está na barra do topo). */}
+          <div className="pt-3 md:hidden">
+            <HeaderSearch onSearch={() => setMenuOpen(false)} />
+          </div>
           <a
             href={SITE_URL}
             className="whitespace-nowrap border-b border-[#12294f]/10 py-3 hover:text-[#15803d] md:border-0 md:py-0"

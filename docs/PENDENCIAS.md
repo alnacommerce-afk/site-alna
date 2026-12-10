@@ -215,3 +215,5 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **10/12 (madrugada):** desconto por kit no diálogo "+ Variação com kit" (commit `55acbb1`). Publicar no Lovable e conferir: kit com desconto, pré-visualização do preço e lista de kits.
 
 - **10/12 (categorias):** faixa de categorias abaixo do menu, no lugar do dropdown CATEGORIAS. Aguarda publicação no Lovable para conferir ao vivo.
+
+- **Busca (11/12):** cadastrar sinônimos e nomes de linha em seo_keywords/focus_keyword (hoje vazios em todos os 34 produtos). Decidir se o título da Collore ganha o nome "Collore" (a busca já encontra sem isso).

@@ -1,0 +1,193 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  buildSearchIndex,
+  searchProducts,
+  wordMatches,
+  type SearchProductRow,
+} from "./product-search.ts";
+
+const buyable = { price_cents: 3497, cost_cents: 1890, stock_quantity: 100 };
+const rows: SearchProductRow[] = [
+  {
+    id: "collore",
+    title: "Toalha de Banho Banhão 500g 100% Algodão 80x150",
+    slug: "toalha-colore-500g-80x150",
+    seo_keywords: ["toalha collore"],
+    product_images: [{ storage_path: "a.png", position: 0 }],
+    product_variants: [
+      {
+        id: "pai",
+        name: "Toalha Collore ",
+        sku: "toa",
+        parent_variant_id: null,
+        price_cents: 3476,
+        cost_cents: 1890,
+        stock_quantity: 100,
+      },
+      { id: "azul", name: "Azul", sku: "TOA_COLLORE_1_AZUL", parent_variant_id: "pai", ...buyable },
+      {
+        id: "salmao",
+        name: "Salmão",
+        sku: "TOA_COLLORE_1_SALMAO",
+        parent_variant_id: "pai",
+        ...buyable,
+      },
+      {
+        id: "rosa-zero",
+        name: "Rosa",
+        sku: "TOA_COLLORE_1_ROSA",
+        parent_variant_id: "pai",
+        price_cents: 3497,
+        cost_cents: 1890,
+        stock_quantity: 0,
+      },
+    ],
+  },
+  {
+    id: "camiseta",
+    title: "Camiseta Proteção UV 50+ Manga Longa Unissex",
+    slug: "camiseta-uv",
+    product_variants: [
+      {
+        id: "uv-pai",
+        name: "Camisa UV",
+        sku: null,
+        parent_variant_id: null,
+        price_cents: 2480,
+        cost_cents: 1200,
+        stock_quantity: 100,
+      },
+      { id: "uv-m", name: "Camisa UV M", sku: "UV_M_1", parent_variant_id: "uv-pai", ...buyable },
+      { id: "uv-g", name: "Camisa UV G", sku: "UV_G_1", parent_variant_id: "uv-pai", ...buyable },
+    ],
+  },
+  {
+    id: "toalha-floral",
+    title: "Toalha de Banho Floral Jacquard 100% Algodão 450g",
+    slug: "toalha-floral",
+    product_variants: [
+      {
+        id: "flor-pai",
+        name: "Toalha Flower",
+        sku: "0",
+        parent_variant_id: null,
+        price_cents: 3056,
+        cost_cents: 1890,
+        stock_quantity: 100,
+      },
+      {
+        id: "flor-azul",
+        name: "Azul",
+        sku: "TOA_FLOWER_1_AZUL",
+        parent_variant_id: "flor-pai",
+        ...buyable,
+      },
+    ],
+  },
+  {
+    id: "esgotado",
+    title: "Produto Esgotado de Teste",
+    slug: "produto-esgotado",
+    product_variants: [
+      {
+        id: "e1",
+        name: "Verde",
+        sku: "ESG_1",
+        parent_variant_id: null,
+        price_cents: 1000,
+        cost_cents: 500,
+        stock_quantity: 0,
+      },
+    ],
+  },
+  {
+    id: "sem-custo",
+    title: "Produto Sem Custo de Teste",
+    slug: "produto-sem-custo",
+    product_variants: [
+      {
+        id: "s1",
+        name: "Preto",
+        sku: "SC_1",
+        parent_variant_id: null,
+        price_cents: 1000,
+        cost_cents: null,
+        stock_quantity: 5,
+      },
+    ],
+  },
+];
+
+const index = buildSearchIndex(rows);
+const ids = (q: string) => searchProducts(index, q).map((h) => h.id);
+
+test("Collore, Colore e parcial 'collor' acham a Toalha Banhão", () => {
+  assert.deepEqual(ids("Collore"), ["collore"]);
+  assert.deepEqual(ids("Colore"), ["collore"]);
+  assert.deepEqual(ids("collor"), ["collore"]);
+});
+
+test("busca sem acento encontra termo com acento e vice-versa", () => {
+  assert.deepEqual(ids("salmao"), ["collore"]);
+  assert.deepEqual(ids("Salmão"), ["collore"]);
+  assert.equal(ids("banhao")[0], "collore");
+});
+
+test("cor combinada com produto acha o produto certo e indica a variação", () => {
+  const hits = searchProducts(index, "toalha azul");
+  assert.ok(hits.length >= 2);
+  assert.equal(hits[0]!.id === "collore" || hits[0]!.id === "toalha-floral", true);
+  const collore = searchProducts(index, "toalha salmao").find((h) => h.id === "collore");
+  assert.equal(collore?.matchedVariant, "Salmão");
+});
+
+test("tamanho com produto acha a variação comprável (camiseta G)", () => {
+  const hit = searchProducts(index, "camiseta G")[0]!;
+  assert.equal(hit.id, "camiseta");
+  assert.equal(hit.matchedVariant, "Camisa UV G");
+});
+
+test("SKU real acha o produto", () => {
+  assert.equal(ids("UV_M_1")[0], "camiseta");
+  assert.equal(ids("TOA_FLOWER_1_AZUL")[0], "toalha-floral");
+});
+
+test("termo inexistente não acha nada", () => {
+  assert.deepEqual(ids("xyzqwe"), []);
+});
+
+test("produto sem variação comprável nunca aparece", () => {
+  assert.deepEqual(ids("Esgotado"), []);
+  assert.deepEqual(ids("Verde"), []);
+  assert.deepEqual(ids("Sem Custo"), []);
+  assert.deepEqual(ids("Preto"), []);
+});
+
+test("variação esgotada não conta para encontrar o produto", () => {
+  // "Rosa" só existe como variação esgotada da Collore.
+  assert.deepEqual(ids("Rosa"), []);
+});
+
+test("cada produto aparece uma única vez, mesmo com várias variações casando", () => {
+  const hits = ids("toalha azul salmao");
+  assert.equal(new Set(hits).size, hits.length);
+});
+
+test("título tem prioridade na ordenação", () => {
+  const hits = searchProducts(index, "banhao");
+  assert.equal(hits[0]!.id, "collore");
+  assert.ok(hits[0]!.score > hits[1]!.score);
+});
+
+test("termo curto só casa a palavra inteira", () => {
+  assert.equal(wordMatches("g", "gg"), false);
+  assert.equal(wordMatches("g", "g"), true);
+  assert.equal(wordMatches("colore", "collore"), true);
+  assert.equal(wordMatches("colore", "colar"), false);
+});
+
+test("consulta vazia não devolve nada", () => {
+  assert.deepEqual(ids("   "), []);
+});

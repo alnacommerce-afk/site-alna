@@ -4,6 +4,8 @@ import { ChevronDown } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { sellableVariants } from "@/lib/variants";
+import { searchProducts } from "@/lib/search/product-search";
+import { useSearchIndex } from "@/lib/search/search-index";
 import { formatCentsToBRL } from "@/lib/money";
 import heroAmbassador from "@/assets/brand/hero-ambassador-cutout.png";
 import { SiteHeader } from "@/components/site/site-header";
@@ -42,7 +44,9 @@ export const CATEGORIAS_LOJA: Record<string, string> = {
 };
 
 export function nomeDaCategoriaLoja(slug: string): string | undefined {
-  return Object.prototype.hasOwnProperty.call(CATEGORIAS_LOJA, slug) ? CATEGORIAS_LOJA[slug] : undefined;
+  return Object.prototype.hasOwnProperty.call(CATEGORIAS_LOJA, slug)
+    ? CATEGORIAS_LOJA[slug]
+    : undefined;
 }
 
 type CategoryRow = { id: string; name: string; slug: string };
@@ -95,10 +99,13 @@ export async function fetchCatalog(): Promise<{
       const images = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position);
       const thumbnail = images[0];
       const variants = p.product_variants ?? [];
-      const cheapest = sellableVariants(variants).reduce<(typeof variants)[number] | null>((min, v) => {
-        if (!min || v.price_cents < min.price_cents) return v;
-        return min;
-      }, null);
+      const cheapest = sellableVariants(variants).reduce<(typeof variants)[number] | null>(
+        (min, v) => {
+          if (!min || v.price_cents < min.price_cents) return v;
+          return min;
+        },
+        null,
+      );
 
       return {
         id: p.id,
@@ -130,9 +137,15 @@ export async function fetchCatalog(): Promise<{
 }
 
 export const Route = createFileRoute("/loja")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { categoria: string | undefined; q?: string | undefined } => ({
     categoria:
       typeof search["categoria"] === "string" ? (search["categoria"] as string) : undefined,
+    q:
+      typeof search["q"] === "string" && search["q"].trim()
+        ? (search["q"] as string).trim().slice(0, 100)
+        : undefined,
   }),
   // Links antigos (/loja?categoria=cozinha) vão para o endereço próprio da categoria.
   beforeLoad: ({ search }) => {
@@ -161,8 +174,8 @@ export const Route = createFileRoute("/loja")({
 
 function LojaRoute() {
   const { catalog } = Route.useLoaderData();
-  const { categoria } = Route.useSearch();
-  return <LojaPage catalog={catalog} categoria={categoria} />;
+  const { categoria, q } = Route.useSearch();
+  return <LojaPage catalog={catalog} categoria={categoria} q={q} />;
 }
 
 function discountPercent(price: number, compareAt: number | null): number | null {
@@ -170,7 +183,15 @@ function discountPercent(price: number, compareAt: number | null): number | null
   return Math.round(((compareAt - price) / compareAt) * 100);
 }
 
-function ProductGridCard({ product, priority }: { product: ProductCard; priority: boolean }) {
+function ProductGridCard({
+  product,
+  priority,
+  matchedVariant,
+}: {
+  product: ProductCard;
+  priority: boolean;
+  matchedVariant?: string | null | undefined;
+}) {
   const off = discountPercent(product.priceCents, product.compareAtPriceCents);
   const { data: qtySettings } = useSiteSettings();
   // Selo "Frete grátis" no card: menor quantidade ativa que chega ao frete grátis (preço mais baixo do produto).
@@ -211,6 +232,9 @@ function ProductGridCard({ product, priority }: { product: ProductCard; priority
         <p className="line-clamp-2 min-h-[2.5rem] text-xs font-medium text-[#12294f]">
           {product.title}
         </p>
+        {matchedVariant ? (
+          <p className="mt-0.5 truncate text-[11px] text-[#15803d]">Variação: {matchedVariant}</p>
+        ) : null}
         <div className="mt-2 flex items-baseline gap-2">
           {off ? (
             <span className="text-xs text-muted-foreground line-through">
@@ -274,12 +298,25 @@ function Catalog({
   products,
   failed,
   categoria,
+  q,
 }: {
   categories: CategoryRow[];
   products: ProductCard[];
   failed: boolean;
   categoria: string | undefined;
+  q: string | undefined;
 }) {
+  const searchActive = Boolean(q);
+  const {
+    data: searchIndex,
+    isLoading: searchLoading,
+    isError: searchError,
+  } = useSearchIndex(searchActive);
+  // Resultado da busca: produto único, em ordem de relevância, com a variação que casou (se houver).
+  const searchHits = useMemo(() => {
+    if (!searchActive || !searchIndex) return null;
+    return new Map(searchProducts(searchIndex, q!).map((h) => [h.id, h] as const));
+  }, [searchActive, searchIndex, q]);
   const priceBounds = useMemo(() => {
     if (products.length === 0) return { min: 0, max: 100 };
     const prices = products.map((p) => p.priceCents);
@@ -308,6 +345,12 @@ function Catalog({
   const filteredProducts = useMemo(() => {
     let list = products;
 
+    if (searchHits) {
+      list = list
+        .filter((p) => searchHits.has(p.id))
+        .sort((a, b) => searchHits.get(b.id)!.score - searchHits.get(a.id)!.score);
+    }
+
     if (selectedCategoryId) {
       list = list.filter((p) => p.categoryId === selectedCategoryId);
     }
@@ -333,7 +376,7 @@ function Catalog({
         break;
     }
     return sorted;
-  }, [products, selectedCategoryId, priceRange, sort]);
+  }, [products, searchHits, selectedCategoryId, priceRange, sort]);
 
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-[220px_1fr]">
@@ -352,7 +395,9 @@ function Catalog({
             <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto rounded-t-2xl">
               <SheetHeader>
                 <SheetTitle className="text-left text-[#12294f]">Categorias</SheetTitle>
-                <SheetDescription className="sr-only">Escolha uma categoria para filtrar os produtos.</SheetDescription>
+                <SheetDescription className="sr-only">
+                  Escolha uma categoria para filtrar os produtos.
+                </SheetDescription>
               </SheetHeader>
               <ul className="mt-2 space-y-1 pb-6 text-sm">
                 <li>
@@ -470,23 +515,52 @@ function Catalog({
           </div>
         </div>
 
+        {searchActive ? (
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-[#12294f]">
+            <span>
+              Resultados para <strong>"{q}"</strong>
+            </span>
+            <Link
+              to="/loja"
+              search={{ categoria: undefined, q: undefined }}
+              className="text-[#15803d] hover:underline"
+            >
+              Limpar busca
+            </Link>
+          </div>
+        ) : null}
+
         {failed ? (
           <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             Não foi possível carregar os produtos agora. Atualize a página em instantes.
           </div>
         ) : null}
 
-        {filteredProducts.length === 0 ? (
+        {searchActive && searchLoading ? (
+          <p className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
+            Buscando...
+          </p>
+        ) : searchActive && searchError ? (
           <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-            {products.length === 0
-              ? "Estamos preparando nosso catálogo — os primeiros produtos chegam em breve."
-              : "Nenhum produto encontrado com esses filtros."}
+            A busca está indisponível agora. Atualize a página em instantes.
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
+            {searchActive
+              ? `Nenhum produto encontrado para "${q}". Tente outro termo ou veja todos os produtos.`
+              : products.length === 0
+                ? "Estamos preparando nosso catálogo — os primeiros produtos chegam em breve."
+                : "Nenhum produto encontrado com esses filtros."}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {filteredProducts.map((product, index) => (
               <Reveal key={product.id} index={index}>
-                <ProductGridCard product={product} priority={index < 2} />
+                <ProductGridCard
+                  product={product}
+                  priority={index < 2}
+                  matchedVariant={searchHits?.get(product.id)?.matchedVariant}
+                />
               </Reveal>
             ))}
           </div>
@@ -499,9 +573,11 @@ function Catalog({
 export function LojaPage({
   catalog,
   categoria,
+  q,
 }: {
   catalog: ReturnType<typeof fetchCatalog>;
   categoria: string | undefined;
+  q?: string | undefined;
 }) {
   return (
     <div className="min-h-screen bg-white">
@@ -557,6 +633,7 @@ export function LojaPage({
             products={data.products}
             failed={data.failed}
             categoria={categoria}
+            q={q}
           />
         )}
       </Await>

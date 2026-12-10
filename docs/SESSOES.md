@@ -270,3 +270,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 
 ## 10/12/2026 12:02 — checkout-create v115 publicada
 - **Resultado:** controles antes e depois iguais; nenhuma variação vendável bloqueada; sem pedido real.
+
+## 11/12/2026 — Busca por variação
+- **Feito:** busca indexa variações, SKU, slug e palavras-chave; Enter e lupa filtram a grade; busca no celular dentro do menu; testes (12/12); varredura 79→0; build e lint (sem erros novos).
+- **Pendente:** publicação no Lovable pelo dono; cadastrar sinônimos (campo seo_keywords está vazio em todos os produtos).
