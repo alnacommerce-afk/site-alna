@@ -123,3 +123,51 @@ Acrescenta sempre; nunca apaga. Cada entrada: data, computador, o que foi verifi
 - **Ao vivo (Socador, desktop):** kits 35 unid R$ 160,30 e 70 unid R$ 320,60, ambos com "Frete grátis", base 1 unid R$ 4,58. Batem com base × unidades, desconto 0%.
 - **Banco:** 4 kits (Bate Bife e Socador, 35 e 70), todos com preço = base × unidades − desconto (0%). Conferido por consulta.
 - **Veredito:** PARCIAL. Preços dos kits existentes FEITO ao vivo; campo de desconto no admin NÃO CONFERIDO (depende da publicação e de login).
+
+## 10/12/2026 — Auditoria ao vivo pós-publicação (404 de produto e precificação) — PARCIAL
+
+Computador: HOME. Só leitura (curl, consultas SELECT no banco, logs). Nada alterado.
+
+**Verificado (FEITO):**
+- Produto válido `socador-de-feijao-de-madeira-para-engrossar-caldo`: 200. Produto inexistente: **404** (era 200 antes da correção, commit c41d85f). Rota inexistente: 404.
+- `store.alna.sale/atacado`, `/loja`, `/produto/...`: 200 para AdsBot-Google, AdsBot-Google-Mobile e Googlebot (~61 KB no produto, 33 KB no atacado). `alna.sale/` 200 para AdsBot e Googlebot, com "CNPJ" e "frete grátis" no HTML inicial.
+- `alna.sale` 200; `www.alna.sale` → `alna.sale` 200; `alnacommerce.com` → `alna.sale` 200.
+- Cron ativo: `sync-skus-daily` (09:00 UTC), `keep-warm-atacado` (a cada 5 min).
+- Cupom ALNA5%OFF: 5%, mínimo R$ 250 (25000 centavos), limite de 10 usos. Aplicação é manual (não automática).
+- Sem desconto Pix ao cliente no servidor (`checkout-create` grava `pix_discount_pct: null`); "4%" não aparece no código de checkout/carrinho.
+- Estoque: `checkout-create` bloqueia compra acima do estoque e recalcula preços a partir do banco.
+- Kits: 0 divergências entre preço do kit e base × unidades × (1 − desconto).
+
+**Varição de preço do Socador (item 1):** a dinâmica foi identificada.
+- Preço = custo total ÷ (1 − (imposto + taxa de cartão + margem)). Ex.: custo 130 + extra 72 + frete 10 = 212; ÷ 0,64 = 331 (R$ 3,31).
+- O custo vem da FinMarket HUB pela função `sync-skus`. Ela roda pelo cron diário (06:00 BRT) e também pelo botão de sincronização em Precificação (`src/routes/admin/marketing/precificacao/index.tsx:481`).
+- Em 10/12 a função rodou 8 vezes (03:11, 03:15, 03:16, 04:00, 04:26, 04:36, 04:37 e 09:00 UTC). Cada rodada recalcula o preço com o custo que estiver no momento.
+- Os valores observados batem com as duas bases: R$ 4,58 (458) e R$ 3,31 (331). Ex.: 35 × 4,58 × 0,98 = 157,09; 70 × 4,58 × 0,96 = 307,78; 35 × 3,31 × 0,98 = 113,53; 70 × 3,31 × 0,96 = 222,43.
+- **Não explicado:** R$ 75,20 para 35 unidades não é múltiplo de nenhuma das duas bases. Pode ser valor antigo (manual) de outra época. Sem histórico de preço no banco, não consigo provar de onde veio.
+- **Não é cache:** a página lê o banco na hora (SSR, `cache-control: no-cache`).
+- **Não é bug de leitura:** a mudança de custo vem da FinMarket HUB, que é externa.
+- **Risco real:** qualquer mudança de custo na FinMarket HUB altera o preço de venda na próxima sincronização, sem alerta e sem aprovação do dono.
+
+**Dono ou Hostnet / não verificado:**
+- Histórico de custo e preço de cada rodada (o banco guarda só o último valor).
+- Logs detalhados de cada chamada do `sync-skus` (só status 200 aparece).
+- Se a FinMarket HUB mudou o custo ou se foi apenas o botão de sincronização.
+
+**Divergências encontradas:**
+- **Gravidade alta:** 7 variantes de produtos publicados com preço R$ 0,00 e estoque > 0, sellable (podem entrar no carrinho):
+  - `short-masculino`: P, M, G, GG (estoque 100 cada).
+  - `envelope-de-seguranca-para-e-commerce-envios-varios-tamanhos` (100).
+  - `cabide-sanfonado-de-madeira-flexivel-7-e-10-pinos` (10).
+  - `cabideiro-de-parede-de-madeira-natural-3-e-4-pinos` (10).
+  - Exibição ao vivo não confirmada (o HTML divide "R$" do valor).
+- **Avaliações:** 3 avaliações aprovadas (rating 5) de 08/12 com o mesmo comprador, "ALEXANDER DOS SANTOS MACHADO" (pedidos 79a722c7, b75dbe6a e c3c0c336, todos concluídos). O mesmo nome é o pagador pessoa física da conta de Google Ads 962-967-1605 (ver docs/google-ads-contestacao/STATUS.md). **Possível compra do próprio dono ou de pessoa ligada: confirmar com o dono antes de remover.** Não removi.
+
+**Não verificado (sem acesso):**
+- Logs e regras do Cloudflare de 08/10 03:27.
+- Revisão automática de carrinho e checkout visível ao cliente (checkout é montado no navegador).
+- Varredura completa de links internos e imagens 404 (feita só nas páginas principais e no sitemap).
+
+**Proposta (não aplicada, aguarda "ok" do dono):**
+1. Tirar da venda ou colocar preço nas 7 variantes com R$ 0,00.
+2. Alerta quando o preço de uma variante mudar mais de X% numa sincronização, ou confirmação antes de aplicar.
+3. Ocultar as 3 avaliações de 08/12 até confirmação de que são de clientes reais.
