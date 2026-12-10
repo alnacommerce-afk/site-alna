@@ -1,6 +1,6 @@
 # Painel de situação — contestações do Google Ads
 
-**Última atualização:** 28/11/2026 — **4ª CONTESTAÇÃO (6453360872) RECUSADA: e-mail do Google, "phishing: Não concluído"; "Saldo não pago: Concluído"** (ver "Atualização 28/11/2026" abaixo). Antes: enviada em 26/11 e em análise (print do dono, 27/11). Histórico anterior: 3ª (6452570506) RECUSADA em 13/10 (~13:53, Brasília); confirmado pelo dono em 14/10.
+**Última atualização:** 09/12/2026 — **5ª CONTESTAÇÃO ENVIADA em 09/12/2026, em análise** (número ainda não informado; ver `ENVIADA-5a-contestacao-2026-12-09.md`). Antes: 4ª (6453360872) RECUSADA em 28/11: "phishing: Não concluído"; "Saldo não pago: Concluído". Antes: enviada em 26/11 e em análise (print do dono, 27/11). Histórico anterior: 3ª (6452570506) RECUSADA em 13/10 (~13:53, Brasília); confirmado pelo dono em 14/10.
 
 ## Situação atual
 - Conta **suspensa** (phishing / "página de destino não está funcionando"), desde 08/10/2026 03:27.
