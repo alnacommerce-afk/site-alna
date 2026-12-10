@@ -238,22 +238,16 @@ p,h1,h2{margin:0}
 </header>
 
 <main>
- <section class="hero blk" aria-label="Campanha do mês">
+ <section class="hero blk" aria-label="Campanha da loja">
   <div class="hero-img">
-   <img src="/assets/hero-setembro-face.webp" width="1344" height="752" fetchpriority="high" decoding="async" alt="Modelo da ALNA sorrindo com os braços abertos, indicando as ofertas do mês e o frete grátis">
+   <img src="/assets/hero-setembro-face.webp" width="1344" height="752" fetchpriority="high" decoding="async" alt="Modelo da ALNA sorrindo com os braços abertos, indicando a loja e o frete grátis">
    <div class="badges">    <div class="badge b-white"><svg class="ic"><use href="#i-truck"/></svg><div><small>Aqui tem</small><strong>Frete grátis</strong><small data-frete-min="a partir de {valor}">a partir de R$ 150,00</small></div></div>
    </div>
   </div>
   <div class="hero-txt">
    <span class="pill">Loja ALNA</span>
-   <h1 id="mes">Novidades do mês</h1>
-   <script>
-   /* Current month in São Paulo time, before first paint. No Intl on purpose (its first call costs
-      ~17 ms); Brazil has no DST since 2019, so São Paulo is a fixed UTC-3. Without JS the generic
-      text stays. */
-   (function(){var M=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];document.getElementById('mes').textContent='Mês de '+M[new Date(Date.now()-10800000).getUTCMonth()];})();
-   </script>
-   <a class="btn hero-cta" href="https://store.alna.sale/loja"><b>VEJA TODOS OS PRODUTOS</b><span>ESCOLHA SEU PRODUTO →</span></a>
+   <h1>Novidades para a sua casa</h1>
+   <a class="btn hero-cta" href="https://store.alna.sale/loja/cozinha"><b>VEJA TODOS OS PRODUTOS</b><span>ESCOLHA SEU PRODUTO →</span></a>
   </div>
  </section>
 

@@ -36,6 +36,11 @@ const SITE_URL = "https://store.alna.sale";
 // Both the admin's low-stock e-mail and this customer-facing urgency message use the same
 // threshold — see supabase/migrations/20260928000000_stock_alerts_and_restock_notify.sql.
 const LOW_STOCK_CUSTOMER_THRESHOLD = 10;
+// Produtos retirados da loja cujo endereço antigo segue indexado: 301 para a categoria de origem.
+// Toalha Paris retirada em 12/12/2026 (pedido do dono).
+const REMOVED_PRODUCT_CATEGORY: Record<string, string> = {
+  "toalha-paris-270g-68x140": "toalhas",
+};
 
 type MediaItem = { kind: "image"; image: ImageRow } | { kind: "video" };
 type ImageRow = { id: string; storage_path: string; alt_text: string; position: number };
@@ -234,6 +239,11 @@ export const Route = createFileRoute("/produto/$slug")({
       const target = Array.isArray(moved?.products) ? moved?.products[0] : moved?.products;
       if (target?.slug && target.status === "published" && target.slug !== params.slug) {
         throw redirect({ to: "/produto/$slug", params: { slug: target.slug }, statusCode: 301 });
+      }
+      // Produto retirado da loja com endereço ainda indexado: 301 para a categoria (não é 404).
+      const removedCategory = REMOVED_PRODUCT_CATEGORY[params.slug];
+      if (removedCategory) {
+        throw redirect({ to: "/loja/$categoria", params: { categoria: removedCategory }, statusCode: 301 });
       }
       // Product removed or never existed: a real 404 (not a 200 page), so Google drops the address.
       throw notFound();

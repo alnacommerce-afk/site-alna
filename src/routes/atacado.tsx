@@ -49,7 +49,6 @@ const FEATURED_GROUPS = [
     category: "toalhas",
     products: [
       { slug: "toalha-colore-500g-80x150", name: "Toalha de banho Banhão 500g" },
-      { slug: "toalha-paris-270g-68x140", name: "Toalha de banho Paris 100% algodão" },
       { slug: "toalha-rubi-400g-80x150", name: "Toalha Rubi 400g" },
       { slug: "toalha-luxo-banho-e-rosto", name: "Jogo de toalhas banho e rosto" },
       { slug: "toalha-sublimar", name: "Toalha branca para sublimação" },

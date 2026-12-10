@@ -523,3 +523,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Feito:** em `home-cloudflare/index.html` e `atacado.html`, o link Loja aponta para /loja/cozinha; o link "Categorias" (que ia para /loja) saiu do menu; faixa de categorias (Cozinha, Toalhas, Roupas, Ferramentas, Todas as categorias) abaixo do cabeçalho, igual à loja.
 - **Peso:** só texto e CSS estático, sem imagem, script ou requisição nova. Custa cerca de 40 px de altura na primeira tela do celular (a faixa empurra o banner para baixo). Mantém a meta de 0,5 s; a altura extra é visual, não de carregamento.
 - **Conferido no servidor local:** celular 375 px com os cinco itens numa linha e sem rolagem; desktop com a faixa abaixo do menu.
+
+## 12/12/2026 — Correções do pedido 9638 antes da contestação (parte que é do site)
+- **Paris (1):** produto removido pelo dono. A URL antiga /produto/toalha-paris-270g-68x140 agora responde 301 para /loja/toalhas (regra em `src/routes/produto/$slug.tsx`, `REMOVED_PRODUCT_CATEGORY`). Removida do sitemap e da lista do atacado. Pedidos antigos não foram tocados.
+- **Home (3):** removido "Mês de {mês}" (texto gerado pelo script) e o título virou "Novidades para a sua casa". Campanha renomeada para "Campanha da loja". Botão "Veja todos os produtos" leva para /loja/cozinha (pedido do dono). Observação: o texto do botão ainda diz "todos os produtos" e não bate com o destino; decidir se muda o texto.
+- **Checkout (4):** o total só aparece quando a cobertura real da taxa do cartão (`card_fee_fixed_cents`) já carregou para o carrinho atual; antes usava R$ 1 por unidade e depois mudava. Sem alterar regra de preço nem cupom.
+- **Pendente:** Collore (medida: título 80x150 e descrição 75x150; aguarda o dono informar a medida real), infográfico "CORES SORTIDAS" e variante "Toalha Collore" sem cor; foto do Short Branco (a atual é colagem de quatro cores, precisa de foto nova); Floral Branca e variante "Toalha Flower" sem foto.
