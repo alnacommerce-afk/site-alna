@@ -71,7 +71,7 @@ export function FreeShippingBanner({ cartLink = true }: { cartLink?: boolean }) 
         <div className="flex items-center gap-3 rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 p-4 motion-safe:animate-pulse">
           <Truck className="h-5 w-5 shrink-0 text-[#15803d]" />
           <p className="text-sm text-[#12294f]">
-            Se comprar <strong>{formatCentsToBRL(thresholdCents)}</strong>, o frete é grátis.
+            Frete grátis em compras a partir de <strong>{formatCentsToBRL(thresholdCents)}</strong>.
           </p>
         </div>
         <PromotedCouponBox />
