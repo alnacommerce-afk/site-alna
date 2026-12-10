@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   buildSearchIndex,
+  cheapestBuyable,
   searchProducts,
   wordMatches,
   type SearchProductRow,
@@ -178,7 +179,34 @@ test("cada produto aparece uma única vez, mesmo com várias variações casando
 test("título tem prioridade na ordenação", () => {
   const hits = searchProducts(index, "banhao");
   assert.equal(hits[0]!.id, "collore");
-  assert.ok(hits[0]!.score > hits[1]!.score);
+});
+
+test("banhao só traz produtos com banhão (não o banho genérico)", () => {
+  const hits = searchProducts(index, "banhao");
+  for (const hit of hits) {
+    const entry = index.find((e) => e.id === hit.id)!;
+    assert.ok(entry.titleNorm.includes("banhao"), entry.title);
+  }
+});
+
+test("nome de linha indica a primária (Toalha Collore)", () => {
+  const hit = searchProducts(index, "collore")[0]!;
+  assert.equal(hit.id, "collore");
+  assert.equal(hit.matchedVariant, "Toalha Collore");
+  assert.equal(hit.matchedKind, "line");
+});
+
+test("SKU indica a variação que casou", () => {
+  const hit = searchProducts(index, "TOA_COLLORE_1_AZUL")[0]!;
+  assert.equal(hit.id, "collore");
+  assert.equal(hit.matchedVariant, "Azul");
+  assert.equal(hit.matchedKind, "variant");
+});
+
+test("preço da busca é a variação comprável mais barata (mesma regra da grade)", () => {
+  const entry = index.find((e) => e.id === "collore")!;
+  assert.equal(entry.priceCents, cheapestBuyable(rows[0]!.product_variants!)!.price_cents);
+  assert.equal(entry.priceCents, 3497);
 });
 
 test("termo curto só casa a palavra inteira", () => {

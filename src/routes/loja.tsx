@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { sellableVariants } from "@/lib/variants";
-import { searchProducts } from "@/lib/search/product-search";
+import { cheapestBuyable, matchedLabel, searchProducts } from "@/lib/search/product-search";
 import { useSearchIndex } from "@/lib/search/search-index";
 import { formatCentsToBRL } from "@/lib/money";
 import heroAmbassador from "@/assets/brand/hero-ambassador-cutout.png";
@@ -89,7 +89,7 @@ export async function fetchCatalog(): Promise<{
           `id, title, slug, category_id, created_at,
              product_images(storage_path, alt_text, position),
              quantity_options_enabled, product_quantity_options(units, active),
-             product_variants(id, parent_variant_id, price_cents, compare_at_price_cents)`,
+             product_variants(id, name, sku, parent_variant_id, price_cents, compare_at_price_cents, cost_cents, stock_quantity)`,
         )
         .eq("status", "published")
         .order("created_at", { ascending: false }),
@@ -99,13 +99,13 @@ export async function fetchCatalog(): Promise<{
       const images = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position);
       const thumbnail = images[0];
       const variants = p.product_variants ?? [];
-      const cheapest = sellableVariants(variants).reduce<(typeof variants)[number] | null>(
-        (min, v) => {
+      // Mesmo preço da busca e da página do produto: a variação comprável mais barata.
+      const cheapest =
+        cheapestBuyable(variants) ??
+        sellableVariants(variants).reduce<(typeof variants)[number] | null>((min, v) => {
           if (!min || v.price_cents < min.price_cents) return v;
           return min;
-        },
-        null,
-      );
+        }, null);
 
       return {
         id: p.id,
@@ -186,11 +186,11 @@ function discountPercent(price: number, compareAt: number | null): number | null
 function ProductGridCard({
   product,
   priority,
-  matchedVariant,
+  matchedLabel: reason,
 }: {
   product: ProductCard;
   priority: boolean;
-  matchedVariant?: string | null | undefined;
+  matchedLabel?: string | null | undefined;
 }) {
   const off = discountPercent(product.priceCents, product.compareAtPriceCents);
   const { data: qtySettings } = useSiteSettings();
@@ -232,9 +232,7 @@ function ProductGridCard({
         <p className="line-clamp-2 min-h-[2.5rem] text-xs font-medium text-[#12294f]">
           {product.title}
         </p>
-        {matchedVariant ? (
-          <p className="mt-0.5 truncate text-[11px] text-[#15803d]">Variação: {matchedVariant}</p>
-        ) : null}
+        {reason ? <p className="mt-0.5 truncate text-[11px] text-[#15803d]">{reason}</p> : null}
         <div className="mt-2 flex items-baseline gap-2">
           {off ? (
             <span className="text-xs text-muted-foreground line-through">
@@ -559,7 +557,11 @@ function Catalog({
                 <ProductGridCard
                   product={product}
                   priority={index < 2}
-                  matchedVariant={searchHits?.get(product.id)?.matchedVariant}
+                  matchedLabel={
+                    searchHits?.get(product.id)
+                      ? matchedLabel(searchHits.get(product.id)!)
+                      : undefined
+                  }
                 />
               </Reveal>
             ))}

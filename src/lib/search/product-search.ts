@@ -1,14 +1,20 @@
-// Busca interna da loja. Módulo puro (sem React nem banco), usado pelo cabeçalho e pela página /loja.
+// Busca interna da loja. Módulo puro (sem React nem banco), usado pelo cabeçalho, pela página /loja,
+// pela grade e pela página do produto (preço).
 //
 // Para cada produto são indexados: título, nome de cada variação (inclusive a primária que agrupa as
 // secundárias), SKU de produto e de variação, slug, palavras-chave e sinônimos cadastrados.
 // Regras:
 // - Sem acento e sem maiúsculas: "salmao" acha "Salmão", "BANHAO" acha "Banhão".
+// - Termo exato (ou início de palavra) tem prioridade. Se algum produto casa com todos os termos
+//   exatamente, os parecidos (erro de uma letra) saem da lista: "banhao" não traz "banho" genérico.
 // - Parcial: "collor" acha "Collore". Erro de uma letra só em termos com 5+ letras: "colore" acha "Collore".
 // - Cada palavra digitada precisa casar com alguma parte do produto (ex.: "toalha azul").
 // - Variação só conta se for comprável (folha, com preço válido, custo e estoque). Assim, nenhum
 //   produto sem venda possível aparece como comprável nem é achado por uma variação esgotada.
-// - Um produto aparece uma única vez. Se a busca casou com uma variação comprável, ela é indicada.
+// - Preço: sempre a variação comprável mais barata (cheapestBuyable). A grade, as sugestões e os
+//   relacionados usam a mesma função, para não mostrar números diferentes.
+// - Um produto aparece uma única vez. Se a busca casou com uma linha, variação ou SKU que o título não
+//   cobre, isso é indicado (matchedLabel).
 // - O título tem prioridade na ordenação.
 
 export type SearchVariantRow = {
@@ -31,20 +37,26 @@ export type SearchProductRow = {
   product_variants?: SearchVariantRow[] | null;
 };
 
+export type MatchKind = "variant" | "line";
+
 export type SearchEntry = {
   id: string;
   title: string;
   slug: string;
   thumbnailPath: string | null;
   priceCents: number;
-  /** Nome da variação comprável que casou com a busca (quando faz sentido indicar). */
   fields: { kind: FieldKind; text: string; words: string[] }[];
-  /** Variações compráveis, para indicar a que casou. */
-  buyableVariants: { id: string; name: string; words: string[] }[];
+  /** Nomes que podem ser indicados como motivo do resultado: linha (primária) e variações compráveis. */
+  candidates: { name: string; kind: MatchKind; words: string[] }[];
   titleNorm: string;
 };
 
-export type SearchHit = { id: string; score: number; matchedVariant: string | null };
+export type SearchHit = {
+  id: string;
+  score: number;
+  matchedVariant: string | null;
+  matchedKind: MatchKind | null;
+};
 
 type FieldKind = "title" | "variant" | "keyword" | "code";
 const WEIGHT: Record<FieldKind, number> = { title: 3, variant: 2, keyword: 2, code: 1 };
@@ -75,28 +87,38 @@ function levenshtein(a: string, b: string): number {
   return prev[b.length]!;
 }
 
-/** Uma palavra digitada casa com uma palavra do produto? */
-export function wordMatches(token: string, word: string): boolean {
+/** Termo casa a palavra exatamente, ou a palavra começa com o termo (ex.: "collor" → "collore"). */
+function exactMatch(token: string, word: string): boolean {
   // Termos curtos (ex.: "G", "P", "1") só casam a palavra inteira, senão "g" acharia tudo com G.
   if (token.length <= 2) return word === token;
-  if (word.startsWith(token)) return true;
-  if (token.length >= 5) {
-    if (levenshtein(token, word) <= 1) return true;
-    if (levenshtein(token, word.slice(0, token.length)) <= 1) return true;
-  }
-  return false;
+  return word.startsWith(token);
 }
 
-function bestFieldWeight(token: string, fields: SearchEntry["fields"]): number {
+/** Uma palavra digitada casa com uma palavra do produto? (exato, ou erro de uma letra em termo de 5+) */
+export function wordMatches(token: string, word: string): boolean {
+  if (exactMatch(token, word)) return true;
+  if (token.length < 5) return false;
+  return levenshtein(token, word) <= 1 || levenshtein(token, word.slice(0, token.length)) <= 1;
+}
+
+function bestFieldWeight(token: string, fields: SearchEntry["fields"], exact: boolean): number {
   let best = 0;
   for (const field of fields) {
     if (WEIGHT[field.kind] <= best) continue;
-    if (field.words.some((w) => wordMatches(token, w))) best = WEIGHT[field.kind];
+    const ok = exact
+      ? field.words.some((w) => exactMatch(token, w))
+      : field.words.some((w) => wordMatches(token, w));
+    if (ok) best = WEIGHT[field.kind];
   }
   return best;
 }
 
-function isBuyable(v: SearchVariantRow, parentIds: Set<string>): boolean {
+function parentIdsOf(variants: SearchVariantRow[]): Set<string> {
+  return new Set(variants.map((v) => v.parent_variant_id).filter((x): x is string => Boolean(x)));
+}
+
+/** Variação-folha que o cliente pode comprar agora: preço válido, custo preenchido e estoque. */
+export function isBuyableVariant(v: SearchVariantRow, parentIds: Set<string>): boolean {
   return (
     !parentIds.has(v.id) &&
     Number(v.price_cents) > 0 &&
@@ -105,16 +127,39 @@ function isBuyable(v: SearchVariantRow, parentIds: Set<string>): boolean {
   );
 }
 
+/**
+ * Fonte única do preço mostrado (grade, sugestões, relacionados): a variação comprável mais barata.
+ * Devolve null se o produto não tem nenhuma variação comprável.
+ */
+export function cheapestBuyable<T extends SearchVariantRow>(variants: T[]): T | null {
+  const parentIds = parentIdsOf(variants);
+  let best: T | null = null;
+  for (const v of variants) {
+    if (!isBuyableVariant(v, parentIds)) continue;
+    if (!best || Number(v.price_cents) < Number(best.price_cents)) best = v;
+  }
+  return best;
+}
+
+/** Texto curto para indicar o motivo do resultado, ex.: "Linha: Toalha Collore" ou "Variação: Azul". */
+export function matchedLabel(hit: {
+  matchedVariant: string | null;
+  matchedKind: MatchKind | null;
+}): string | null {
+  if (!hit.matchedVariant) return null;
+  return hit.matchedKind === "line"
+    ? `Linha: ${hit.matchedVariant}`
+    : `Variação: ${hit.matchedVariant}`;
+}
+
 /** Monta o índice a partir das linhas do banco. Produto sem variação comprável fica de fora. */
 export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
   const entries: SearchEntry[] = [];
   for (const p of rows) {
     const variants = p.product_variants ?? [];
-    const parentIds = new Set(
-      variants.map((v) => v.parent_variant_id).filter((x): x is string => Boolean(x)),
-    );
-    const buyable = variants.filter((v) => isBuyable(v, parentIds));
-    if (buyable.length === 0) continue;
+    const parentIds = parentIdsOf(variants);
+    const best = cheapestBuyable(variants);
+    if (!best) continue;
 
     const fields: SearchEntry["fields"] = [];
     const add = (kind: FieldKind, text: string | null | undefined) => {
@@ -131,23 +176,33 @@ export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
     for (const k of keywords) add("keyword", k);
     for (const v of variants) {
       const isParent = parentIds.has(v.id);
-      if (isParent || isBuyable(v, parentIds)) add("variant", v.name);
-      if (isParent || isBuyable(v, parentIds)) add("code", v.sku);
+      const buyable = isBuyableVariant(v, parentIds);
+      if (isParent || buyable) add("variant", v.name);
+      if (isParent || buyable) add("code", v.sku);
+    }
+
+    // Linha (primária) vem antes das variações: "collore" indica a linha, não uma cor com SKU TOA_COLLORE_*.
+    const lines: SearchEntry["candidates"] = [];
+    const leaves: SearchEntry["candidates"] = [];
+    for (const v of variants) {
+      const name = (v.name ?? "").trim();
+      if (!name) continue;
+      if (parentIds.has(v.id)) {
+        lines.push({ name, kind: "line", words: splitWords(name) });
+      } else if (isBuyableVariant(v, parentIds)) {
+        leaves.push({ name, kind: "variant", words: splitWords(`${name} ${v.sku ?? ""}`) });
+      }
     }
 
     const images = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position);
-    const cheapest = Math.min(...buyable.map((v) => Number(v.price_cents)));
-
     entries.push({
       id: p.id,
       title: p.title,
       slug: p.slug,
       thumbnailPath: images[0]?.storage_path ?? null,
-      priceCents: cheapest,
+      priceCents: Number(best.price_cents),
       fields,
-      buyableVariants: buyable
-        .filter((v) => splitWords(v.name).length > 0)
-        .map((v) => ({ id: v.id, name: (v.name ?? "").trim(), words: splitWords(v.name) })),
+      candidates: [...lines, ...leaves].filter((c) => c.words.length > 0),
       titleNorm: normalizeText(p.title),
     });
   }
@@ -160,13 +215,16 @@ export function searchProducts(index: SearchEntry[], query: string): SearchHit[]
   if (tokens.length === 0) return [];
   const phrase = normalizeText(query).trim();
 
-  const hits: { hit: SearchHit; order: number }[] = [];
+  const rows: { hit: SearchHit; order: number; exact: boolean }[] = [];
   index.forEach((entry, order) => {
     let score = 0;
+    let exact = true;
     const titleMissing: string[] = [];
     for (const token of tokens) {
-      const weight = bestFieldWeight(token, entry.fields);
+      const weightExact = bestFieldWeight(token, entry.fields, true);
+      const weight = weightExact || bestFieldWeight(token, entry.fields, false);
       if (weight === 0) return;
+      if (weightExact === 0) exact = false;
       score += weight;
       if (
         !entry.fields.some((f) => f.kind === "title" && f.words.some((w) => wordMatches(token, w)))
@@ -176,17 +234,24 @@ export function searchProducts(index: SearchEntry[], query: string): SearchHit[]
     }
     if (phrase && entry.titleNorm.includes(phrase)) score += 4;
 
-    // Indica a variação só quando ela é a razão do resultado: termos que o título não cobre.
+    // Indica o motivo só quando ele existe: termos que o título não cobre (linha, cor, tamanho ou SKU).
     let matchedVariant: string | null = null;
+    let matchedKind: MatchKind | null = null;
     if (titleMissing.length > 0) {
-      const variant = entry.buyableVariants.find((v) =>
-        titleMissing.every((t) => v.words.some((w) => wordMatches(t, w))),
+      const found = entry.candidates.find((c) =>
+        titleMissing.every((t) => c.words.some((w) => wordMatches(t, w))),
       );
-      matchedVariant = variant?.name ?? null;
+      if (found) {
+        matchedVariant = found.name;
+        matchedKind = found.kind;
+      }
     }
 
-    hits.push({ hit: { id: entry.id, score, matchedVariant }, order });
+    rows.push({ hit: { id: entry.id, score, matchedVariant, matchedKind }, order, exact });
   });
 
-  return hits.sort((a, b) => b.hit.score - a.hit.score || a.order - b.order).map((h) => h.hit);
+  // Se algum produto casa com todos os termos exatamente, os que só casam de forma parecida saem.
+  const anyExact = rows.some((r) => r.exact);
+  const kept = anyExact ? rows.filter((r) => r.exact) : rows;
+  return kept.sort((a, b) => b.hit.score - a.hit.score || a.order - b.order).map((r) => r.hit);
 }

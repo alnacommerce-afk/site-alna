@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 
 import { formatCentsToBRL } from "@/lib/money";
-import { searchProducts } from "@/lib/search/product-search";
+import { matchedLabel, searchProducts } from "@/lib/search/product-search";
 import { thumbnailUrlFor, useSearchIndex } from "@/lib/search/search-index";
 
 const MIN_CHARS = 2;
@@ -24,7 +24,7 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void } = {}) {
     const hits = searchProducts(index, term).slice(0, MAX_SUGGESTIONS);
     return hits.map((hit) => {
       const entry = index.find((e) => e.id === hit.id)!;
-      return { ...entry, matchedVariant: hit.matchedVariant };
+      return { ...entry, matchedLabel: matchedLabel(hit) };
     });
   }, [index, term]);
 
@@ -109,7 +109,7 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void } = {}) {
                         {item.title}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {item.matchedVariant ? `${item.matchedVariant} · ` : ""}a partir de{" "}
+                        {item.matchedLabel ? `${item.matchedLabel} · ` : ""}a partir de{" "}
                         {formatCentsToBRL(item.priceCents)}
                       </span>
                     </span>

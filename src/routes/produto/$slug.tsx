@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
 import { sellableVariants } from "@/lib/variants";
+import { cheapestBuyable } from "@/lib/search/product-search";
 import { useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
 import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-info";
@@ -61,9 +62,13 @@ type RelatedRow = {
   product_images: { storage_path: string; alt_text: string; position: number }[];
   product_variants: {
     id: string;
+    name: string;
+    sku: string | null;
     parent_variant_id: string | null;
     price_cents: number;
     compare_at_price_cents: number | null;
+    cost_cents: number | null;
+    stock_quantity: number;
   }[];
 };
 
@@ -79,7 +84,7 @@ async function fetchExtras(productId: string, categoryId: string | null): Promis
         .select(
           `id, title, slug,
            product_images(storage_path, alt_text, position),
-           product_variants(id, parent_variant_id, price_cents, compare_at_price_cents)`,
+           product_variants(id, name, sku, parent_variant_id, price_cents, compare_at_price_cents, cost_cents, stock_quantity)`,
         )
         .eq("category_id", categoryId ?? "")
         .eq("status", "published")
@@ -307,11 +312,14 @@ export const Route = createFileRoute("/produto/$slug")({
 function RelatedProductCard({ product }: { product: RelatedRow }) {
   const images = [...(product.product_images ?? [])].sort((a, b) => a.position - b.position);
   const thumbnail = images[0];
+  // Mesmo preço da grade e da busca: a variação comprável mais barata.
   const variants = sellableVariants(product.product_variants ?? []);
-  const cheapest = variants.reduce<(typeof variants)[number] | null>((min, v) => {
-    if (!min || v.price_cents < min.price_cents) return v;
-    return min;
-  }, null);
+  const cheapest =
+    cheapestBuyable(product.product_variants ?? []) ??
+    variants.reduce<(typeof variants)[number] | null>((min, v) => {
+      if (!min || v.price_cents < min.price_cents) return v;
+      return min;
+    }, null);
   const thumbnailUrl = thumbnail
     ? supabase.storage.from("product-media").getPublicUrl(thumbnail.storage_path).data.publicUrl
     : null;
