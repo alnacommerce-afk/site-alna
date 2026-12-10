@@ -453,3 +453,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Como:** migração `kit_preco_segue_base` (aplicada). Gatilho `sync_kit_prices` em cada atualização da base, e preço/custo gravados × N ao criar o kit.
 - **Teste:** em transação revertida: base R$ 1,00 → kit R$ 15,00; base R$ 1,01 → kit R$ 15,15.
 - **Observação:** o kit não tem compare-at (preço "de"); o desconto do kit fica com o preço da base.
+
+## 10/12/2026 — Correção de preço dos kits do Bate Bife (35 e 70 unidades)
+- **Problema:** os kits de 35 e 70 unidades estavam com preço digitado à mão (R$ 75,20 e R$ 149,40), não base × N. Os kits aparecem na Precificação como variações comuns e foram editados ali.
+- **Correção (pelo dono, valores confirmados):** 35 unid = R$ 160,30 (35 × R$ 4,58); 70 unid = R$ 320,60 (70 × R$ 4,58). Aplicado no banco e conferido ao vivo.
+- **Pendente (sugestão, não aplicada):** impedir a edição de preço de kit na Precificação (o kit segue a base). Precisa de aprovação do dono antes de mudar o admin.

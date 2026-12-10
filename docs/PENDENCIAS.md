@@ -196,3 +196,5 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Regra fechada pelo dono:** o preço do kit vem da sincronização de SKUs (Precificação). Não é digitado.
 - **Dono deve decidir:** frete do kit (peso e medidas da base × N); quando usar kit ou opção de quantidade.
 - **Para conferir depois da publicação:** criar um kit de teste em produto em rascunho; conferir o preço do kit (base × N), a mudança após sincronizar um SKU, o débito de N por venda e o pedido mostrando "N unidades".
+
+- **Kit editado à mão (10/12):** o preço dos kits de 35 e 70 unidades do Bate Bife foi corrigido para base × N. Sugestão para aprovar: bloquear a edição de preço de kit na Precificação.
