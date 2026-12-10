@@ -374,3 +374,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Impacto avaliado:** só reposiciona o botão já criado; aparece apenas com item no carrinho. Na loja, o botão continua no bloco de frete grátis.
 - **Código:** `src/components/site/free-shipping-progress.tsx` (novo `VerCarrinhoButton`), `src/routes/produto/$slug.tsx`.
 - **Reversão:** `git revert` do commit desta data.
+
+## 09/12/2026 — Checkout mantém "sem juros" nas parcelas (decisão do dono)
+- **Pedido do dono:** "deixa sem juros". Manter o texto "de R$ X sem juros" nas parcelas do checkout, mesmo com a taxa do cartão embutida no total parcelado.
+- **Risco avaliado (Jurídico):** a 4ª contestação (26/11) diz que retiramos "12x sem juros" por ser impreciso. Com "sem juros" de volta, a 5ª contestação **não pode** afirmar essa retirada. Se for citado o checkout, o texto precisa dizer que o total parcelado inclui a taxa do cartão. Risco de o Google achar a frase enganosa continua.
+- **Código:** `src/routes/checkout.tsx` (linhas ~665 e ~676), `src/lib/payment-fees.ts` (`grossUpForCardFee`). Nenhum arquivo alterado nesta decisão.
+- **Reversão:** trocar o texto nessas duas linhas (ou `git revert` do commit que mudou o resumo do checkout, bc70242/b8a21bb).
