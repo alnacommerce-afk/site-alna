@@ -1,5 +1,13 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**09/12/2026 — Resumo do dia (ajustes da loja, todos publicados e conferidos ao vivo, salvo onde indicado):**
+- **Checkout:** "1 item"/"2 itens" no resumo (`2c0c3b9`); totais dentro de "Resumo do pedido" e "Finalizar pedido" dentro de "Forma de pagamento" (`bc70242`). Conferido ao vivo.
+- **Produto:** sem "(-4%)" no PIX; "Ainda sem avaliações" quando não há avaliação; caixa "Forma de pagamento" removida (`456937e`); só uma variação marcada por vez, a primeira pré-marcada (`521d97b`); botão "Ver meu carrinho" de largura total logo abaixo de "Adicionar ao carrinho" (`6f75d4a`, `b85c22d`). Conferido ao vivo (navegador de teste, computador, não celular real).
+- **Home:** banner "Até X% OFF" agora vem do maior "Desconto no anúncio" publicado; some quando for zero. Hoje as 86 variações estão em 0%, então está oculto. Conferido ao vivo. **Pendente:** o link "Garanta o desconto do mês" da campanha continua; o dono decide se segue o mesmo cadastro.
+- **Meta Pixel ID:** movido para Configurações > Conexões de API (`6b816a0`). **Não conferido ao vivo:** a tela admin exige login do dono; o pixel só carrega com consentimento de marketing.
+- **Risco de segurança (aguarda ok do dono):** a chave pública (anon) tem permissão de gravar `site_settings.meta_pixel_id` (privilégios INSERT e UPDATE no banco). Proposta: deixar só leitura. Não foi alterado.
+- **Pendências anteriores que seguem abertas:** restringir a leitura pública de `product_reviews` às avaliações aprovadas; publicar as avaliações de teste em Marketing > Avaliações; ativação automática do e-mail de avaliação (precisa da chave service_role/secret no Vault e do ok do dono); "sem juros" no checkout (dono decidiu manter, ver `docs/DECISOES.md`).
+
 **08/12/2026 — Avaliações visíveis:** as 3 avaliações de teste do dono estão com `approved = false` (escondidas). Publicar em Marketing > Avaliações. Pendente: restringir a leitura pública de `product_reviews` (hoje a política "Public can read reviews" deixa ler também as escondidas); e decidir se o checkout mantém "(-4% nos produtos)".
 
 **08/12/2026 — Avaliações em /conta:** aba "Avaliações" criada; e-mail de avaliação aponta para /conta/avaliacoes. Pendente: ok do dono para o envio do e-mail ao cliente do pedido 79a722c7 (precisa da chave de serviço do Supabase ou disparo pelo painel) e para a ativação automática (mesma chave). NPS: sem mudança.

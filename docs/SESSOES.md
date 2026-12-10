@@ -228,3 +228,10 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Aprovado pelo dono:** texto do e-mail `review_request` ("Como foi sua compra, {nome}? Conte para a gente").
 - **Não feito / pendente:** nenhum e-mail enviado; `send-review-requests` não agendada (ok do dono para ativar o envio automático); decidir sobre o e-mail de NPS (+1 dia após a entrega), que pode chegar junto; `/avaliar` não testada no navegador; tela de aprovação de avaliações ainda não existe (hoje por SQL).
 - **Commit:** `51e79a3` no main (publicado no GitHub).
+
+## 08/12 a 09/12/2026 — ajustes da loja (checkout, produto, Home, admin)
+- **Feito e publicado (main):** `2c0c3b9` (singular no resumo do checkout); `bc70242` (totais dentro do Resumo, Finalizar dentro de Pagamento); `521d97b` (banner da Home vem do cadastro e some em zero; uma variação marcada por vez); `456937e` (sai a caixa Forma de pagamento do produto); `6b816a0` (Meta Pixel ID vai para Conexões de API); `6f75d4a` e `b85c22d` ("Ver meu carrinho" destacado e logo abaixo de "Adicionar ao carrinho"); `e4c7dbe` (registro da auditoria).
+- **Conferido ao vivo:** checkout (resumo e pagamento), produto (sem -4%, avaliações, variação única, botão do carrinho), Home (banner oculto em zero).
+- **Não conferido:** tela de Conexões de API (login do admin); pixel carregando (depende de consentimento); celular real.
+- **Pendente:** ok do dono para fechar a permissão de gravação do Meta Pixel ID no banco; link "Garanta o desconto do mês" na Home; restrição de leitura de avaliações escondidas.
+- **Registrado no diário:** `docs/DECISOES.md` (cada decisão com data) e `docs/PENDENCIAS.md` (resumo do dia).
