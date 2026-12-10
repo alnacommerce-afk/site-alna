@@ -30,7 +30,7 @@ function PoliticaDePrivacidadePage() {
       <p className="text-sm leading-relaxed text-muted-foreground">
         A ALNA COMMERCE (CNPJ 57.135.009/0001-27), com sede em Brusque, Santa Catarina, respeita a
         sua privacidade e está comprometida em proteger os dados pessoais dos usuários e clientes
-        do site alna.sale ("Site"), em conformidade com a Lei Geral de Proteção de Dados (Lei nº
+        da loja ALNA, no endereço store.alna.sale ("Site"), em conformidade com a Lei Geral de Proteção de Dados (Lei nº
         13.709/2018 — LGPD). Esta política explica quais dados coletamos, por que os coletamos e
         como você pode exercer seus direitos.
       </p>

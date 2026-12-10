@@ -30,7 +30,7 @@ import {
 export function SiteHeader() {
   const { itemCount } = useCart();
   const { data: categories = [], isLoading: loadingCategories } = useCategories();
-  const { data: settings, isLoading: loadingSettings } = useSiteSettings();
+  const { data: settings } = useSiteSettings();
   const freeShippingThresholdCents = settings?.free_shipping_threshold_cents ?? null;
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -38,9 +38,7 @@ export function SiteHeader() {
     <header className="relative z-30 bg-white shadow-sm">
       <div className="bg-[#15803d] text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-1.5 text-xs font-medium">
-          {loadingSettings ? (
-            <Skeleton className="h-3.5 w-52 bg-white/25" />
-          ) : freeShippingThresholdCents ? (
+          {freeShippingThresholdCents ? (
             <span className="reveal flex items-center gap-1.5 font-bold">
               <Gift className="h-3.5 w-3.5" /> Frete grátis em compras acima de{" "}
               {formatCentsToBRL(freeShippingThresholdCents)}

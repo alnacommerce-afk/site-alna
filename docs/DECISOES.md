@@ -386,3 +386,12 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Fatos registrados:** 5ª enviada em 09/12/2026 (número ainda não informado). Nenhum documento enviado: o formulário não tem anexo e a verificação de identidade é pelo link do e-mail de 27/11 (prazo ~27/12).
 - **Pendência em aberto:** confirmar se o item 3 do Campo 1 ("enviamos a documentação de identidade") foi colado. Se foi, a afirmação está errada e precisa de correção decidida pelo Jurídico (dono).
 - **Ver:** `docs/google-ads-contestacao/ENVIADA-5a-contestacao-2026-12-09.md`.
+
+## 09/12/2026 — Carregamento inicial da /atacado, rodapé e faixa promocional (aprovado pelo dono)
+- **Pedido do dono:** tirar "Em breve" do rodapé, a faixa verde vazia no topo e qualquer placeholder no primeiro carregamento; JSON-LD Organization na /atacado; Termos e Privacidade esclarecendo que a loja opera em store.alna.sale (mantendo alna.sale onde é domínio institucional).
+- **O que mudou:** o servidor lê categorias e configurações (uma vez a cada 60 s por instância) e entrega no HTML inicial (`src/lib/site-seed.ts`, loader da rota raiz em `src/routes/__root.tsx`). Rodapé mostra as categorias reais com links e não mostra mais "Em breve". Faixa superior já sai com o texto de frete grátis; a pílula vazia foi removida. `/atacado` ganha JSON-LD Organization com dados já exibidos publicamente (razão social, CNPJ, endereço, telefone, e-mail).
+- **Termos e Privacidade:** o texto passou a dizer "a loja ALNA, no endereço store.alna.sale"; "alna.sale" continua onde é o domínio institucional.
+- **Não alterado:** URL da /atacado, preços, regras comerciais, checkout e o conteúdo principal da landing.
+- **Medido:** build e lint OK (prettier ignorado por fins de linha CRLF do Windows, igual aos demais arquivos); no servidor de desenvolvimento, rodapé com 4 categorias, sem "Em breve", faixa no HTML inicial, sem console de erro, desktop e celular conferidos.
+- **Pendente:** medir o tempo da /atacado em produção depois de publicar (base 0,35–0,45 s); o acréscimo de 2 consultas no servidor é pequeno, mas precisa de confirmação.
+- **Reversão:** `git revert` do commit desta data.

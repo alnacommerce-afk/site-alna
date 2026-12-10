@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -24,10 +25,25 @@ export type SiteSettings = {
   welcome_coupon_percent: number | null;
 };
 
+export const SETTINGS_SELECT =
+  "free_shipping_threshold_cents, cnpj, razao_social, phone, email, instagram_handle, address_city, address_state, business_hours, referral_reward_percent, welcome_coupon_percent";
+
+/** Header/footer data read on the server by the root route, so the first HTML already contains it. */
+export type SiteSeed = { categories: NavCategory[]; settings: SiteSettings | null };
+
+/** Server-read seed from the root route (undefined in the browser after the first load). */
+const rootRouteApi = getRouteApi("__root__");
+
+function useSiteSeed(): SiteSeed | undefined {
+  return rootRouteApi.useLoaderData() as SiteSeed | undefined;
+}
+
 export function useCategories() {
+  const seed = useSiteSeed();
   return useQuery({
     queryKey: ["site", "categories"],
     staleTime: STALE_MS,
+    initialData: seed?.categories,
     queryFn: async (): Promise<NavCategory[]> => {
       const { data, error } = await supabase
         .from("categories")
@@ -40,15 +56,15 @@ export function useCategories() {
 }
 
 export function useSiteSettings() {
+  const seed = useSiteSeed();
   return useQuery({
     queryKey: ["site", "settings"],
     staleTime: STALE_MS,
+    initialData: seed ? seed.settings : undefined,
     queryFn: async (): Promise<SiteSettings | null> => {
       const { data, error } = await supabase
         .from("site_settings")
-        .select(
-          "free_shipping_threshold_cents, cnpj, razao_social, phone, email, instagram_handle, address_city, address_state, business_hours, referral_reward_percent, welcome_coupon_percent",
-        )
+        .select(SETTINGS_SELECT)
         .eq("id", "default")
         .maybeSingle();
       if (error) throw error;

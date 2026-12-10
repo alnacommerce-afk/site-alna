@@ -6,7 +6,7 @@ import { COMPANY } from "@/lib/company";
 import { WHATSAPP_URL } from "@/components/site/whatsapp-float-button";
 import { Button } from "@/components/ui/button";
 import { fetchFreeShippingThresholdCents, freeShippingAbove, freeShippingFrom } from "@/lib/free-shipping-setting";
-import { STORE_URL } from "@/lib/site-urls";
+import { CONTACT_EMAIL, STORE_URL } from "@/lib/site-urls";
 
 const PAGE_URL = `${STORE_URL}/atacado`;
 const TITLE = "Atacado de Utilidades Domésticas, Toalhas e Cozinha";
@@ -78,6 +78,30 @@ export const Route = createFileRoute("/atacado")({
       { property: "og:url", content: PAGE_URL },
     ],
     links: [{ rel: "canonical", href: PAGE_URL }],
+    // Identificação da empresa para o Google: só dados já exibidos publicamente no site.
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "ALNA",
+          legalName: COMPANY.legalName,
+          taxID: COMPANY.cnpj,
+          url: PAGE_URL,
+          email: CONTACT_EMAIL,
+          telephone: "+55 51 99491-1125",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: COMPANY.street,
+            addressLocality: COMPANY.city,
+            addressRegion: COMPANY.state,
+            postalCode: COMPANY.zip,
+            addressCountry: "BR",
+          },
+        }),
+      },
+    ],
   }),
   component: AtacadoPage,
 });

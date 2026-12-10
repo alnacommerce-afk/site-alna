@@ -18,6 +18,7 @@ import { captureCampaignFromUrl } from "../lib/marketing/campaign-tracking";
 import { capturePendingCouponFromUrl } from "../lib/marketing/pending-coupon";
 import { CookieConsentBanner } from "../components/site/cookie-consent-banner";
 import { onCookieConsentChanged, readCookieConsent } from "../lib/cookies/consent";
+import { fetchSiteSeed } from "../lib/site-seed";
 
 function NotFoundComponent() {
   return (
@@ -81,6 +82,12 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // No servidor, lê categorias e configurações para o HTML inicial já trazer rodapé e faixa promocional.
+  // No navegador não consulta de novo: a própria página já recebeu esses dados.
+  loader: async () => {
+    if (typeof window !== "undefined") return undefined;
+    return fetchSiteSeed();
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },

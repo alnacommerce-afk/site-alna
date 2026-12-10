@@ -83,9 +83,7 @@ export function SiteFooter() {
             Categorias
           </h3>
           <ul className="space-y-2 text-sm text-white/70">
-            {categories.length === 0 ? (
-              <li className="text-white/40">Em breve</li>
-            ) : (
+            {categories.length === 0 ? null : (
               categories.map((category) => (
                 <li key={category.id}>
                   <Link
