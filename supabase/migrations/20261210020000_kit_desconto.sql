@@ -52,3 +52,30 @@ update public.product_variants k
    set price_cents = round(b.price_cents::numeric * k.kit_units * (100 - k.kit_discount_pct) / 100)::int
   from public.product_variants b
  where b.id = k.kit_of_variant_id;
+
+-- Recalcula o preço do kit quando muda o desconto ou as unidades (aplicado no banco como kit_desconto_recalc).
+create or replace function public.kit_recalc_price_on_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare base_price int;
+begin
+  if new.kit_of_variant_id is not null
+     and (new.kit_discount_pct is distinct from old.kit_discount_pct or new.kit_units is distinct from old.kit_units) then
+    select b.price_cents into base_price from public.product_variants b where b.id = new.kit_of_variant_id;
+    if base_price is not null then
+      new.price_cents := round(base_price::numeric * new.kit_units * (100 - new.kit_discount_pct) / 100)::int;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists product_variants_kit_recalc_price on public.product_variants;
+create trigger product_variants_kit_recalc_price
+  before update of kit_discount_pct, kit_units on public.product_variants
+  for each row
+  when (new.kit_of_variant_id is not null)
+  execute function public.kit_recalc_price_on_change();
