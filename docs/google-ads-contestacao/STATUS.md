@@ -9,6 +9,11 @@
 - **2ª contestação: ENVIADA em 13/10/2026 por volta das 10:30 (horário de Brasília, aproximado; tela "Contestação enviada — a análise geralmente leva de 1 a 3 dias úteis, mas pode demorar mais").** Texto em `RASCUNHO-2a-contestacao.md` (v3; o dono confirmou o que colou nos 2 campos — **pendente registrar se o parágrafo opcional das outras contas entrou**).
 - Não criar outra conta de Google Ads (contas ligadas/novas são suspensas na hora). Não cancelar a conta.
 
+## Atualização 09/12/2026 (noite) — "Conferir problemas" ainda aponta "Landing page not working"
+- Print do dono: "1 possível problema com a política": Práticas comerciais inaceitáveis: phishing → **Landing page not working** no **Grupo de recursos 1** da campanha Alna | Utilidades Domésticas ("unreachable or not working properly").
+- A URL final da campanha (`store.alna.sale/atacado`) responde 200. **Falta conferir os outros destinos do Grupo de recursos 1 (sitelinks e URLs de recursos).** Hipótese principal: algum aponta para `alna.cc` (sem site). Não confirmada.
+- Pendência: dono mandar o endereço de "Ver no site" e print de URL final + Sitelinks do Grupo de recursos 1. Ver `ENTRADAS/2026-12-09-conferir-problemas-politica.md`.
+
 ## Atualização 09/12/2026 — o site mudou desde a 4ª (commits 50affcf…6f75d4a) — conferência antes de contestar de novo
 - **Verificado ao vivo (09/12):** `store.alna.sale/atacado` 200 (0,1–0,9 s), AdsBot 200 (0,1–0,4 s), 0 `<form>`, 0 campo de senha, CNPJ presente; `alna.sale/` 200 com CNPJ. `/checkout` e `/conta` respondem 200 (o HTML é montado no navegador; formulários não conferidos ao vivo).
 - **DECISÃO DO DONO (09/12): manter "sem juros" no checkout** (registrada em `docs/DECISOES.md`). Consequência para a 5ª contestação: o texto **não pode** dizer que "12x sem juros" foi retirado do site; se o checkout for citado, dizer que o total parcelado inclui a taxa do cartão.
