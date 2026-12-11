@@ -259,3 +259,4 @@ echo | openssl s_client -connect alna.cc:443 -servername alna.cc 2>/dev/null | o
 
 ## 10/12/2026 — nota do site (Jurídico não alterou nada)
 - O site foi corrigido em 10/12 (cupom automático, validação do checkout, textos e banner de cookies). Nenhuma contestação foi enviada nem preparada nesta rodada. O rascunho da 6ª contestação continua NÃO ENVIADO e depende do que o dono decidir sobre o texto final.
+- 10/12/2026 (home de loja): a home nova não altera a contestação. Nada foi enviado. Não há afirmação nova sobre a loja no rascunho; a regra "35 unidades" não foi usada.

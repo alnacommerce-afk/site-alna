@@ -305,3 +305,9 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito:** checkout reaproveita frete e taxa do carrinho (`src/lib/checkout/quote-cache.ts`); validação de campos e botão desabilitado (`src/lib/checkout/validation.ts`); CEP apagado limpa endereço; textos "use o cupom" e "Oferta especial" removidos dos dois domínios.
 - **Verificado ao vivo (localhost e alna.sale):** total no checkout após recarregar (R$ 57,81 = produto + frete R$ 46,18, sem "—"); cupom automático com 22 unidades (5% de R$ 12,79); banner de cookies e pixel após aceite; CEP vazio em sessão limpa.
 - **Não feito:** Home como porta de entrada (busca, grade real de produtos, blocos de atacado e confiança); teste de rejeitar cookies; teste de remoção de item e volta ao carrinho com captura de tela; teste com todos os campos vazios em mobile.
+
+## 10/12/2026 — Home como porta de entrada (auditoria, 8 itens)
+- **Feito:** topo com busca, faixa de condições, hero curto, vitrine de 8 produtos reais (lidos do banco no navegador), bloco de atacado com as condições verdadeiras, bloco de confiança com dados da configuração; atacado da loja com frete e 5% separados; mobile com busca em linha própria.
+- **Verificado localmente:** vitrine com preços do catálogo, busca por produto, cor (azul, verde) e SKU levando à variação, sem rolagem horizontal em 375 px, desktop com a vitrine. Build ok; tsc sem erro novo; testes de quantidade 14/14.
+- **Não verificado ainda:** no alna.sale (aguarda o deploy do Cloudflare); clique na sugestão levando a variação na página do produto ao vivo; medida de performance no domínio publicado.
+- **Achados para o dono:** regra de 35 unidades não existe como regra geral; "sem juros" sem confirmação; "Desconto da loja" é desconto de Pix por preço de lista (ver DECISOES).

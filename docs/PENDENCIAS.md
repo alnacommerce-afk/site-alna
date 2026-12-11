@@ -256,3 +256,14 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Não feito:** Home como porta de entrada (busca com sugestões, grade de produtos reais, bloco de atacado e bloco de confiança). É a maior parte do pedido e pesa na meta de 0,5 s da Home. Precisa de decisão do dono sobre quanto JavaScript a Home pode carregar.
 - **Depende do dono:** publicar a loja no Lovable para os ajustes de checkout e de cupom aparecerem em store.alna.sale (a Home já está no ar). Decidir se "Desconto da loja" no resumo do checkout deve ter outro nome.
 - **Depende da Alexander:** nada novo nesta rodada além do que já está registrado (verificação do anunciante, saldo, textos e imagens dos anúncios, aprovação final).
+
+## Atualização 10/12/2026 (fim da noite) — home como porta de entrada
+- **Feito:** home nova (topo, busca, faixa, hero, vitrine, atacado, confiança) — ver DECISOES de 10/12/2026.
+- **Precisa de decisão do dono:**
+  1. Regra de "atacado a partir de 35 unidades": não existe como regra geral. Quer definir preço por quantidade e aplicar no produto, ou a home continua dizendo "kits em quantidades maiores, veja na página do produto"?
+  2. "Parcele em até 12x sem juros": confirmar. O total do cartão tem taxa embutida; sem confirmação, o rótulo "sem juros" sai da loja e do checkout.
+  3. "Desconto da loja" no checkout: é desconto de Pix por preço de lista. Decidir a regra antes de renomear.
+  4. Escolha da vitrine por giro e margem: o banco não tem vendas suficientes; quer informar quais linhas vendem bem nos marketplaces?
+  5. Fotos da vitrine (23 KB a 138 KB cada): aceitar assim ou reduzir (miniaturas ou transformação de imagem do Supabase, que é plano pago).
+- **Depende da publicação:** checkout, cupom e textos da loja (store.alna.sale) só aparecem depois de publicar no Lovable.
+- **Testes ao vivo pendentes no alna.sale:** vitrine e busca após o deploy do Cloudflare; medida de performance antes/depois no domínio publicado (antes medido ao vivo: DCL 328 ms, load 331 ms, 14 requisições, com pixel ligado no navegador de teste).

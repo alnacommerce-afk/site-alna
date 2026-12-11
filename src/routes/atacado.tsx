@@ -221,7 +221,7 @@ function AtacadoPage() {
             carrinho.
           </li>
           <li>
-            Acompanhe a barra do frete grátis: ao chegar a R$ 250,00, o 5% OFF entra automaticamente.
+            Frete grátis e 5% OFF são condições separadas: o frete tem o próprio valor mínimo (informado acima) e o 5% OFF entra sozinho a partir de R$ 250,00.
           </li>
           <li>Informe o CEP no carrinho para ver o frete e o prazo de entrega.</li>
           <li>Finalize com Pix ou cartão. Se precisar de nota fiscal, é só avisar.</li>
