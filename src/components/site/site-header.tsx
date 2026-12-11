@@ -26,7 +26,7 @@ import {
 const LOJA_CATEGORIA_DESTAQUE = "cozinha";
 
 export function SiteHeader() {
-  const { itemCount } = useCart();
+  const { itemCount, ready } = useCart();
   const { data: categories = [] } = useCategories();
   const { data: settings } = useSiteSettings();
   const store = useStoreInfo();
@@ -76,7 +76,7 @@ export function SiteHeader() {
             className="flex items-center gap-1.5 hover:text-[#15803d]"
           >
             <ShoppingCart className="h-4 w-4" />
-            <span className="hidden sm:inline">Carrinho</span> {itemCount}
+            <span className="hidden sm:inline">Carrinho</span> {ready ? itemCount : ""}
           </Link>
           <a
             href={store.whatsappUrl || undefined}

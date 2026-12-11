@@ -274,3 +274,10 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Decidir:** variação pai "Toalha Collore " com preço R$ 34,76 no banco (não vendida). Alinhar para R$ 34,97 ou deixar.
 - **Ao vivo ainda não testado:** total Pix/cartão/12x em store.alna.sale (só após publicação do Lovable e da função).
 - **Alt da tábua:** corrigido no banco (6 textos "inox" → madeira), fotos verificadas: todas são de tábua de madeira.
+
+## 10/12/2026 (rodada 3) — pendências desta rodada
+- **Função de pagamento (`checkout-create`):** pronta no repositório, NÃO publicada no Supabase. Publicar junto com a publicação da loja no Lovable (o dono publica no Lovable). Sem isso, a tela e a cobrança divergem. Evidência de publicação: a ser anexada depois do deploy.
+- **Asaas (arredondamento):** confirmar no primeiro pedido real ou no sandbox que a parcela cobrada bate com a exibida (regra de piso + última).
+- **Ao vivo não testado:** checkout em store.alna.sale (depende do Lovable); transições e CEP limpo em alna.sale/store (depende do deploy Cloudflare da home e do Lovable).
+- **Dono decide:** título "Mais vendidos" só com prova de giro; kit por unidade pode ser ajustado (ex.: qual kit mostrar).
+- **Variação pai "Toalha Collore " (R$ 34,76)** continua no banco, sem venda. Decidir se alinha a R$ 34,97.

@@ -38,6 +38,18 @@ export function cardFeePercentFor(installmentCount: number): number {
 }
 
 /**
+ * Parcelas que somam exatamente o total (centavo a centavo): as n-1 primeiras valem o piso da divisão
+ * e a última recebe a diferença. O Asaas faz o mesmo quando recebe `totalValue` (ver checkout-create).
+ */
+export function installmentSplit(
+  totalCents: number,
+  n: number,
+): { perCents: number; lastCents: number } {
+  const perCents = Math.floor(totalCents / n);
+  return { perCents, lastCents: totalCents - perCents * (n - 1) };
+}
+
+/**
  * Preço único (decisão do dono, 10/12/2026): o total é a lista, igual no Pix, no cartão à vista e no
  * parcelado. A taxa da Asaas é custo da loja, coberto pela cobertura já embutida no preço. Não existe
  * desconto nem acréscimo por forma de pagamento; por isso o checkout não mostra "Desconto da loja".
@@ -50,4 +62,3 @@ export function checkoutTotals(params: {
 }): { chargedCents: number } {
   return { chargedCents: Math.max(0, params.listCents) };
 }
-

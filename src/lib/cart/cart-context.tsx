@@ -1,6 +1,21 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-import { autoSaveCart, canAutoSaveCart, cartItemsKey, getSavedCartState, syncSavedCart } from "@/lib/cart/saved-cart";
+import {
+  autoSaveCart,
+  canAutoSaveCart,
+  cartItemsKey,
+  getSavedCartState,
+  syncSavedCart,
+} from "@/lib/cart/saved-cart";
 import { QUANTITY_COUPON_CODE, QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-options";
 
 export type CartItem = {
@@ -91,6 +106,8 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 type CartContextValue = {
   items: CartItem[];
   itemCount: number;
+  /** false até o carrinho salvo ser lido do navegador: a contagem não deve mostrar 0 nesse intervalo. */
+  ready: boolean;
   subtotalCents: number;
   /** Coupons the customer typed (up to MAX_COUPONS), whether or not its minimum order is met yet. */
   coupons: CartCoupon[];
@@ -113,6 +130,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, { items: [], coupons: [] });
+  const [ready, setReady] = useState(false);
   // Items last sent (or loaded from storage): lets the saved-cart sync skip the empty first render and page loads.
   const lastSyncedKeyRef = useRef("");
 
@@ -132,17 +150,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
               ? [parsed.coupon]
               : [];
           lastSyncedKeyRef.current = cartItemsKey(parsed.items ?? []);
-          dispatch({ type: "hydrate", items: parsed.items ?? [], coupons: stored.slice(0, MAX_COUPONS) });
+          dispatch({
+            type: "hydrate",
+            items: parsed.items ?? [],
+            coupons: stored.slice(0, MAX_COUPONS),
+          });
         }
       }
     } catch {
       // ignore malformed/inaccessible storage
     }
+    setReady(true);
   }, []);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, coupons: state.coupons }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ items: state.items, coupons: state.coupons }),
+      );
     } catch {
       // ignore write failures (private browsing, quota, etc.)
     }
@@ -172,7 +198,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const typedCoupons = state.coupons.filter((c) => c.code !== AUTO_COUPON_CODE);
     const autoCoupon: CartCoupon | null =
       subtotalCents >= AUTO_COUPON_MIN_CENTS
-        ? { code: AUTO_COUPON_CODE, discountPercent: AUTO_COUPON_PERCENT, minOrderCents: AUTO_COUPON_MIN_CENTS }
+        ? {
+            code: AUTO_COUPON_CODE,
+            discountPercent: AUTO_COUPON_PERCENT,
+            minOrderCents: AUTO_COUPON_MIN_CENTS,
+          }
         : null;
     // Automático primeiro: o servidor aceita no máximo MAX_COUPONS códigos, então o que sai daqui é o que ele aplica.
     const eligibleCoupons = [
@@ -187,6 +217,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       items: state.items,
       itemCount: state.items.reduce((sum, i) => sum + i.quantity, 0),
+      ready,
       subtotalCents,
       coupons: typedCoupons,
       autoCoupon,
@@ -200,7 +231,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeCoupon: (code) => dispatch({ type: "removeCoupon", code }),
       clear: () => dispatch({ type: "clear" }),
     };
-  }, [state.items, state.coupons]);
+  }, [state.items, state.coupons, ready]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

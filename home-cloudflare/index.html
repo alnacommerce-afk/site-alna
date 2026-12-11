@@ -224,6 +224,7 @@ p,h1,h2{margin:0}
 .pc .t{font-size:.85rem;font-weight:600;line-height:1.25}
 .pc .p{font-weight:800;font-size:.95rem}
 .pc .p small{font-weight:600;font-size:.72rem;color:#12294fbb}
+.pc .pu{display:block;font-size:.7rem;color:#475569}
 .pc .fg{align-self:flex-start;font-size:.65rem;font-weight:800;color:#15803d;border:1px solid #15803d;border-radius:999px;padding:.05rem .45rem}
 .pc.sk{pointer-events:none}.pc.sk .im,.pc.sk .tx span{background:#eee;border-radius:6px;display:block}
 .pc.sk .tx span{height:.8rem}
@@ -308,7 +309,7 @@ p,h1,h2{margin:0}
   <h2 class="h2">Qualidade que você sente, segurança que você confia.</h2>
   <div class="grid4">
    <div class="ben"><div class="dot"><svg class="ic"><use href="#i-truck"/></svg></div><b>Frete para todo o Brasil</b><span>Grátis em compras <span data-frete-min="a partir de {valor}">a partir de R$ 150,00</span>.</span></div>
-   <div class="ben"><div class="dot"><svg class="ic"><use href="#i-wallet"/></svg></div><b>Parcele em até 12x no cartão</b><span>O valor total depende do parcelamento; veja no checkout antes de pagar.</span></div>
+   <div class="ben"><div class="dot"><svg class="ic"><use href="#i-wallet"/></svg></div><b>Parcele em até 12x no cartão</b><span>O total é o mesmo no Pix, no cartão à vista e no parcelado; as parcelas somam o total.</span></div>
    <div class="ben"><div class="dot"><svg class="ic"><use href="#i-shield"/></svg></div><b>Pague no Pix ou no cartão</b><span>Bandeiras: Visa, Mastercard, Elo, Diners Club, Discover, American Express e Hipercard.</span></div>
    <div class="ben"><div class="dot"><svg class="ic"><use href="#i-headset"/></svg></div><b>Troca em 7 dias</b><span>Direito de arrependimento: 7 dias após o recebimento.</span></div>
   </div>
@@ -478,7 +479,8 @@ p,h1,h2{margin:0}
 (function(){
  var U='https://ogxsdptftgxrujkfscvi.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9neHNkcHRmdGd4cnVqa2ZzY3ZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODE2NTgsImV4cCI6MjEwNDU1NzY1OH0.eC3EFZat4294qTfiggxwbxCyKzGLSTaJjoT284EwRM4';
  var H={apikey:K,Accept:'application/json'}, STORE='https://store.alna.sale';
- var VITRINE=['colher-de-madeira','socador-de-feijao-de-madeira-para-engrossar-caldo','pa-de-madeira-para-cozinha-em-madeira-nobre-reforcada','tabua-de-corte-madeira-antibacteriana-para-cozinha','toalha-colore-500g-80x150','bate-bife-de-madeira-amaciador-de-carnes-manual','colher-de-madeira-industrial-grande-50cm-60cm-80cm','escorredor-de-louca-de-madeira-dobravel-40cm-pinus'];
+ // Prioridade do dono (10/12/2026): rolo de massa, colher de madeira, pilão/socador e toalha Collore/Banhão; o restante completa a grade.
+ var VITRINE=['rolo-de-massa-de-madeira-macica-para-pao-e-pizza','colher-de-madeira','pilao-de-madeira-com-socador-para-temperos-e-alho','toalha-colore-500g-80x150','pa-de-madeira-para-cozinha-em-madeira-nobre-reforcada','tabua-de-corte-madeira-antibacteriana-para-cozinha','bate-bife-de-madeira-amaciador-de-carnes-manual','escorredor-de-louca-de-madeira-dobravel-40cm-pinus'];
  var frete=0;
  window.addEventListener('alna:config',function(e){frete=e.detail.frete||0;});
  function money(c){return 'R$ '+(c/100).toFixed(2).replace('.',',');}
@@ -493,7 +495,7 @@ p,h1,h2{margin:0}
 
  function renderGrid(){
   var box=document.getElementById('gridp'); if(!box)return;
-  var list='products?select=id,title,slug,status,product_images(storage_path,position,alt_text),product_variants(id,name,price_cents,stock_quantity,parent_variant_id)&status=eq.published&slug=in.('+VITRINE.join(',')+')';
+  var list='products?select=id,title,slug,status,product_images(storage_path,position,alt_text),product_variants(id,name,price_cents,stock_quantity,parent_variant_id,kit_units)&status=eq.published&slug=in.('+VITRINE.join(',')+')';
   get(list).then(function(rows){
     var by={};rows.forEach(function(p){by[p.slug]=p;});
     var html=[];
@@ -501,7 +503,10 @@ p,h1,h2{margin:0}
       var p=by[s]; if(!p)return; var im=firstImg(p); if(!im||!sellable(p).length)return;
       var min=minPrice(p);
       var fg=frete>0&&min>=frete?'<span class="fg">Frete grátis</span>':'';
-      html.push('<a class="pc" href="'+STORE+'/produto/'+esc(p.slug)+'"><div class="im"><img src="'+src(im.storage_path)+'" alt="'+esc(im.alt_text||p.title)+'" width="400" height="400" loading="lazy" decoding="async"></div><div class="tx"><span class="t">'+esc(p.title)+'</span><span class="p"><small>a partir de </small>'+money(min)+'</span>'+fg+'</div></a>');
+      var kits=sellable(p).filter(function(x){return x.kit_units>1;});
+      var pu=kits.length?Math.min.apply(null,kits.map(function(x){return x.price_cents/x.kit_units;})):null;
+      var puHtml=pu!=null&&pu<min?'<span class="pu">ou '+money(Math.round(pu))+' por unidade no kit</span>':'';
+      html.push('<a class="pc" href="'+STORE+'/produto/'+esc(p.slug)+'"><div class="im"><img src="'+src(im.storage_path)+'" alt="'+esc(im.alt_text||p.title)+'" width="400" height="400" loading="lazy" decoding="async"></div><div class="tx"><span class="t">'+esc(p.title)+'</span><span class="p"><small>a partir de </small>'+money(min)+'</span>'+puHtml+fg+'</div></a>');
     });
     box.innerHTML=html.length?html.join(''):'<p>Nenhum produto disponível agora. <a href="'+STORE+'/loja">Ver a loja</a></p>';
   }).catch(function(){ box.innerHTML='<p>Não foi possível carregar os produtos agora. <a href="'+STORE+'/loja">Ver a loja</a></p>'; });

@@ -332,14 +332,11 @@ function Catalog({
     };
   }, [products]);
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+  // Derivado da URL na mesma renderização: sem o estado antigo que mostrava todos os produtos por um instante.
+  const selectedCategoryId = useMemo(
     () => categories.find((c) => c.slug === categoria)?.id ?? null,
+    [categories, categoria],
   );
-
-  useEffect(() => {
-    setSelectedCategoryId(categories.find((c) => c.slug === categoria)?.id ?? null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categoria]);
   const [priceRange, setPriceRange] = useState<[number, number]>([
     priceBounds.min,
     priceBounds.max,

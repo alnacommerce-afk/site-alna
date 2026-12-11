@@ -584,6 +584,15 @@ Deno.serve(async (req) => {
       externalReference: orderId,
     };
 
+    // Cartão parcelado: o Asaas recebe o total (installmentCount + totalValue) e aplica a diferença de centavos
+    // na última parcela, como indica a documentação. Nunca manda `value` junto (a documentação não define a relação).
+    // À vista: só `value`.
+    const { value: _valorUnico, ...basePaymentSemValor } = basePaymentPayload;
+    const cardPaymentFields =
+      installmentCount > 1
+        ? { ...basePaymentSemValor, installmentCount, totalValue: totalCents / 100 }
+        : basePaymentPayload;
+
     let paymentResult: Record<string, unknown>;
     let pixQrCode: { encodedImage: string; payload: string; expirationDate: string } | null = null;
     let invoiceUrl: string | null = null;
@@ -608,15 +617,12 @@ Deno.serve(async (req) => {
       // Checkout da Asaas: a cobrança é criada sem dados de cartão e o cliente digita o cartão na página
       // da Asaas (invoiceUrl). Parcelas = as que o cliente escolheu nas nossas telas, com o total calculado
       // pela taxa da faixa de parcelas (vinda da API). A confirmação vem do webhook, não da volta do cliente.
-      const installmentValueCents = Math.round(totalCents / installmentCount);
       const payResp = await fetch(`${ASAAS_API}/payments`, {
         method: "POST",
         headers: asaasHeaders,
         body: JSON.stringify({
-          ...basePaymentPayload,
+          ...cardPaymentFields,
           billingType: "CREDIT_CARD",
-          installmentCount: installmentCount > 1 ? installmentCount : undefined,
-          installmentValue: installmentCount > 1 ? installmentValueCents / 100 : undefined,
         }),
       });
       const payJson = await payResp.json();
@@ -629,16 +635,13 @@ Deno.serve(async (req) => {
       invoiceUrl = (payJson.invoiceUrl as string | undefined) ?? null;
       if (!invoiceUrl) throw new Error("Asaas não devolveu o link de pagamento do cartão.");
     } else {
-      const installmentValueCents = Math.round(totalCents / installmentCount);
       const cc = body.creditCard!;
       const payResp = await fetch(`${ASAAS_API}/payments`, {
         method: "POST",
         headers: asaasHeaders,
         body: JSON.stringify({
-          ...basePaymentPayload,
+          ...cardPaymentFields,
           billingType: "CREDIT_CARD",
-          installmentCount: installmentCount > 1 ? installmentCount : undefined,
-          installmentValue: installmentCount > 1 ? installmentValueCents / 100 : undefined,
           remoteIp,
           creditCard: {
             holderName: cc.holderName,

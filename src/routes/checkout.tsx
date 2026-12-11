@@ -5,21 +5,27 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
 import { useStoreInfo } from "@/lib/store-info";
-import { checkoutTotals, loadAccountRates } from "@/lib/payment-fees";
+import { useSiteSettings } from "@/lib/site-data";
+import { checkoutTotals, installmentSplit, loadAccountRates } from "@/lib/payment-fees";
+
+/** Texto de uma opção de parcelamento: as parcelas somam exatamente o total (a última leva a diferença). */
+function installmentText(totalCents: number, n: number): string {
+  const { perCents, lastCents } = installmentSplit(totalCents, n);
+  if (n === 1 || perCents === lastCents) return `de ${formatCentsToBRL(perCents)}`;
+  return `de ${formatCentsToBRL(perCents)} (última de ${formatCentsToBRL(lastCents)})`;
+}
 import { AUTO_COUPON_CODE, useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
 import {
   getSavedCheckoutInfo,
   saveCheckoutInfo,
+  saveCompletedOrderInfo,
   type SavedCheckoutInfo,
 } from "@/lib/checkout/saved-info";
 import { getReferralCode } from "@/lib/referral/referral-code";
 import { getCampaignCode } from "@/lib/marketing/campaign-tracking";
 import { fetchShippingQuote, onlyDigits, type ShippingQuote } from "@/lib/shipping/quote";
-import {
-  readShippingQuote,
-  writeShippingQuote,
-} from "@/lib/checkout/quote-cache";
+import { readShippingQuote, writeShippingQuote } from "@/lib/checkout/quote-cache";
 import { isValidCep, isValidCpf, isValidEmail, isValidPhone } from "@/lib/checkout/validation";
 import { getSavedCartState, remindersTurnedOff, saveCartWithEmail } from "@/lib/cart/saved-cart";
 import { SiteHeader } from "@/components/site/site-header";
@@ -40,10 +46,7 @@ import {
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
-    meta: [
-      { title: "Finalizar compra - ALNA" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Finalizar compra - ALNA" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: CheckoutPage,
 });
@@ -53,7 +56,17 @@ const INSTALLMENT_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 function CheckoutPage() {
   const store = useStoreInfo();
-  const { items, subtotalCents, eligibleCoupons, discountPercent, discountCents, clear } = useCart();
+  const { data: siteSettings } = useSiteSettings();
+  const freeThresholdCents = siteSettings?.free_shipping_threshold_cents ?? null;
+  const {
+    items,
+    subtotalCents,
+    eligibleCoupons,
+    discountPercent,
+    discountCents,
+    clear,
+    ready: cartReady,
+  } = useCart();
   const [resultOpen, setResultOpen] = useState(false);
   const [resultOrderId, setResultOrderId] = useState<string | null>(null);
   const saved = useMemo(() => getSavedCheckoutInfo(), []);
@@ -121,7 +134,9 @@ function CheckoutPage() {
   const [shippingCents, setShippingCents] = useState<number | null>(mountQuote?.priceCents ?? null);
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [calculatingShipping, setCalculatingShipping] = useState(false);
-  const [deliveryDays, setDeliveryDays] = useState<number | null>(mountQuote?.deliveryTimeDays ?? null);
+  const [deliveryDays, setDeliveryDays] = useState<number | null>(
+    mountQuote?.deliveryTimeDays ?? null,
+  );
   // Resumo do pedido: aberto no computador; no celular começa recolhido para não ocupar a tela.
   const [summaryOpen, setSummaryOpen] = useState(() =>
     typeof window === "undefined" ? true : window.matchMedia("(min-width: 640px)").matches,
@@ -258,7 +273,14 @@ function CheckoutPage() {
         setNeighborhood("");
         setCity("");
         setState("");
-        saveCheckoutInfo({ addressZip: "", street: "", neighborhood: "", city: "", state: "" });
+        saveCheckoutInfo({
+          zip: cepDigits,
+          addressZip: "",
+          street: "",
+          neighborhood: "",
+          city: "",
+          state: "",
+        });
       }
       return;
     }
@@ -295,7 +317,8 @@ function CheckoutPage() {
     missingFields.push({ id: "email-confirm", label: "confirmação do e-mail igual" });
   if (!isValidPhone(phone)) missingFields.push({ id: "phone", label: "telefone com DDD" });
   if (!isValidCep(cep)) missingFields.push({ id: "cep", label: "CEP" });
-  else if (shippingCents == null) missingFields.push({ id: "cep", label: "frete calculado (confira o CEP)" });
+  else if (shippingCents == null)
+    missingFields.push({ id: "cep", label: "frete calculado (confira o CEP)" });
   if (!street.trim()) missingFields.push({ id: "street", label: "rua" });
   if (!number.trim()) missingFields.push({ id: "number", label: "número" });
   if (!neighborhood.trim()) missingFields.push({ id: "neighborhood", label: "bairro" });
@@ -317,7 +340,11 @@ function CheckoutPage() {
       toast.error("Os dois e-mails precisam ser iguais. Confira a digitação.");
       return;
     }
-    if (paymentMethod === "credit_card" && checkoutMode !== "asaas" && (!cardNumber || !cardHolder || !cardMonth || !cardYear || !cardCcv)) {
+    if (
+      paymentMethod === "credit_card" &&
+      checkoutMode !== "asaas" &&
+      (!cardNumber || !cardHolder || !cardMonth || !cardYear || !cardCcv)
+    ) {
       toast.error("Preencha os dados do cartão.");
       return;
     }
@@ -356,7 +383,7 @@ function CheckoutPage() {
         toast.error(json.error ?? "Não foi possível finalizar o pedido.");
         return;
       }
-      saveCheckoutInfo({
+      saveCompletedOrderInfo({
         name,
         cpf,
         email,
@@ -392,7 +419,9 @@ function CheckoutPage() {
       <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-2xl font-bold text-[#12294f]">Finalizar compra</h1>
 
-        {items.length === 0 ? (
+        {!cartReady ? (
+          <p className="mt-8 text-sm text-muted-foreground">Carregando seu carrinho…</p>
+        ) : items.length === 0 ? (
           <p className="mt-8 text-sm text-muted-foreground">Seu carrinho está vazio.</p>
         ) : (
           <div className="mt-8 space-y-8">
@@ -408,7 +437,9 @@ function CheckoutPage() {
                 <div className="space-y-1">
                   <Label htmlFor="cpf">CPF ou CNPJ</Label>
                   <Input id="cpf" value={cpf} onChange={(e) => setCpf(e.target.value)} />
-                  <p className="text-xs text-muted-foreground">Emitimos nota fiscal para CPF e CNPJ.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Emitimos nota fiscal para CPF e CNPJ.
+                  </p>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="phone">WhatsApp</Label>
@@ -416,7 +447,12 @@ function CheckoutPage() {
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <Label htmlFor="email">E-mail</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <Label htmlFor="email-confirm">Confirme o e-mail</Label>
@@ -428,18 +464,23 @@ function CheckoutPage() {
                     onChange={(e) => setEmailConfirm(e.target.value)}
                     onPaste={(e) => e.preventDefault()}
                     onBlur={handleEmailConfirmBlur}
-                    aria-invalid={emailConfirm !== "" && email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase()}
+                    aria-invalid={
+                      emailConfirm !== "" &&
+                      email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase()
+                    }
                   />
-                  {emailConfirm !== "" && email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase() ? (
+                  {emailConfirm !== "" &&
+                  email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase() ? (
                     <p className="text-xs text-destructive">Os e-mails não são iguais.</p>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      Digite de novo: enviamos a confirmação do pedido e o acesso à sua conta para este e-mail.
+                      Digite de novo: enviamos a confirmação do pedido e o acesso à sua conta para
+                      este e-mail.
                     </p>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    Se você não concluir a compra, enviamos até 2 lembretes por e-mail sobre ela. Dá para cancelar em
-                    qualquer e-mail.
+                    Se você não concluir a compra, enviamos até 2 lembretes por e-mail sobre ela. Dá
+                    para cancelar em qualquer e-mail.
                   </p>
                 </div>
               </div>
@@ -493,21 +534,33 @@ function CheckoutPage() {
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="state">UF</Label>
-                  <Input id="state" maxLength={2} value={state} onChange={(e) => setState(e.target.value)} />
+                  <Input
+                    id="state"
+                    maxLength={2}
+                    value={state}
+                    onChange={(e) => setState(e.target.value)}
+                  />
                 </div>
               </div>
 
               <div className="rounded-md border border-dashed p-3 text-sm">
                 {calculatingShipping ? (
-                  <span className="text-muted-foreground">Calculando frete (J&amp;T Express)...</span>
+                  <span className="text-muted-foreground">
+                    Calculando frete (J&amp;T Express)...
+                  </span>
                 ) : shippingCents != null ? (
                   <span className="font-semibold text-[#12294f]">
-                    Frete J&amp;T Express: {shippingCents === 0 ? "Grátis" : formatCentsToBRL(shippingCents)}
+                    Frete J&amp;T Express:{" "}
+                    {shippingCents === 0 ? "Grátis" : formatCentsToBRL(shippingCents)}
                   </span>
                 ) : shippingError ? (
                   <span className="text-destructive">
                     {shippingError}{" "}
-                    <button type="button" className="font-semibold underline" onClick={() => void resolveCep()}>
+                    <button
+                      type="button"
+                      className="font-semibold underline"
+                      onClick={() => void resolveCep()}
+                    >
                       Tentar de novo
                     </button>
                   </span>
@@ -526,7 +579,9 @@ function CheckoutPage() {
                 aria-expanded={summaryOpen}
                 className="flex w-full items-center justify-between text-left"
               >
-                <span className="text-sm font-bold uppercase tracking-wide text-[#12294f]">Resumo do pedido</span>
+                <span className="text-sm font-bold uppercase tracking-wide text-[#12294f]">
+                  Resumo do pedido
+                </span>
                 <span className="text-sm font-bold text-[#12294f]">
                   {displayTotalCents != null
                     ? formatCentsToBRL(displayTotalCents)
@@ -554,7 +609,8 @@ function CheckoutPage() {
                       <div className="min-w-0 flex-1 text-sm">
                         <p className="font-medium text-[#12294f]">{item.productTitle}</p>
                         <p className="text-xs text-muted-foreground">
-                          {item.variantName ? `${item.variantName} · ` : ""}Quantidade: {item.quantity}
+                          {item.variantName ? `${item.variantName} · ` : ""}Quantidade:{" "}
+                          {item.quantity}
                         </p>
                       </div>
                       <p className="flex-none text-sm font-semibold text-[#12294f]">
@@ -578,7 +634,10 @@ function CheckoutPage() {
                   {discountCents > 0 ? (
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">
-                        Desconto ({eligibleCoupons.map((c) => (c.code === AUTO_COUPON_CODE ? "5% automático" : c.code)).join(" + ")}
+                        Desconto (
+                        {eligibleCoupons
+                          .map((c) => (c.code === AUTO_COUPON_CODE ? "5% automático" : c.code))
+                          .join(" + ")}
                         {eligibleCoupons.length > 1 ? ` = -${discountPercent}%` : ""})
                       </span>
                       <span className="text-[#15803d]">-{formatCentsToBRL(discountCents)}</span>
@@ -588,7 +647,10 @@ function CheckoutPage() {
                     <span className="text-muted-foreground">Frete (J&amp;T Express)</span>
                     <span>
                       {shippingCents == null
-                        ? pendingLabel
+                        ? freeThresholdCents != null &&
+                          subtotalCents - discountCents >= freeThresholdCents
+                          ? "Grátis (falta só o CEP para confirmar)"
+                          : pendingLabel
                         : shippingCents === 0
                           ? "Grátis"
                           : formatCentsToBRL(shippingCents)}
@@ -596,7 +658,11 @@ function CheckoutPage() {
                   </div>
                   <div className="flex items-center justify-between pt-1 text-base font-bold text-[#12294f]">
                     <span>Total</span>
-                    <span>{displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : pendingLabel}</span>
+                    <span>
+                      {displayTotalCents != null
+                        ? formatCentsToBRL(displayTotalCents)
+                        : pendingLabel}
+                    </span>
                   </div>
                 </div>
               ) : null}
@@ -617,14 +683,18 @@ function CheckoutPage() {
               >
                 <label
                   className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${
-                    paymentMethod === "pix" ? "border-[#15803d] bg-[#15803d]/5" : "border-[#12294f]/15"
+                    paymentMethod === "pix"
+                      ? "border-[#15803d] bg-[#15803d]/5"
+                      : "border-[#12294f]/15"
                   }`}
                 >
                   <RadioGroupItem value="pix" /> PIX
                 </label>
                 <label
                   className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${
-                    paymentMethod === "credit_card" ? "border-[#15803d] bg-[#15803d]/5" : "border-[#12294f]/15"
+                    paymentMethod === "credit_card"
+                      ? "border-[#15803d] bg-[#15803d]/5"
+                      : "border-[#12294f]/15"
                   }`}
                 >
                   <RadioGroupItem value="credit_card" /> Cartão de crédito
@@ -634,40 +704,62 @@ function CheckoutPage() {
               {paymentMethod === "credit_card" ? (
                 <div className="space-y-3 rounded-md border border-[#12294f]/15 p-4">
                   {checkoutMode !== "asaas" ? (
-                  <>
-                  <div className="space-y-1">
-                    <Label htmlFor="cardNumber">Número do cartão</Label>
-                    <Input
-                      id="cardNumber"
-                      inputMode="numeric"
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      placeholder="0000 0000 0000 0000"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="cardHolder">Nome impresso no cartão</Label>
-                    <Input id="cardHolder" value={cardHolder} onChange={(e) => setCardHolder(e.target.value)} />
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="space-y-1">
-                      <Label htmlFor="cardMonth">Mês</Label>
-                      <Input id="cardMonth" placeholder="MM" maxLength={2} value={cardMonth} onChange={(e) => setCardMonth(e.target.value)} />
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="cardYear">Ano</Label>
-                      <Input id="cardYear" placeholder="AAAA" maxLength={4} value={cardYear} onChange={(e) => setCardYear(e.target.value)} />
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="cardCcv">CVV</Label>
-                      <Input id="cardCcv" maxLength={4} value={cardCcv} onChange={(e) => setCardCcv(e.target.value)} />
-                    </div>
-                  </div>
-                  </>
+                    <>
+                      <div className="space-y-1">
+                        <Label htmlFor="cardNumber">Número do cartão</Label>
+                        <Input
+                          id="cardNumber"
+                          inputMode="numeric"
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                          placeholder="0000 0000 0000 0000"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="cardHolder">Nome impresso no cartão</Label>
+                        <Input
+                          id="cardHolder"
+                          value={cardHolder}
+                          onChange={(e) => setCardHolder(e.target.value)}
+                        />
+                      </div>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="space-y-1">
+                          <Label htmlFor="cardMonth">Mês</Label>
+                          <Input
+                            id="cardMonth"
+                            placeholder="MM"
+                            maxLength={2}
+                            value={cardMonth}
+                            onChange={(e) => setCardMonth(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label htmlFor="cardYear">Ano</Label>
+                          <Input
+                            id="cardYear"
+                            placeholder="AAAA"
+                            maxLength={4}
+                            value={cardYear}
+                            onChange={(e) => setCardYear(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label htmlFor="cardCcv">CVV</Label>
+                          <Input
+                            id="cardCcv"
+                            maxLength={4}
+                            value={cardCcv}
+                            onChange={(e) => setCardCcv(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </>
                   ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Você será levado para a página segura da Asaas para digitar os dados do cartão.
-                  </p>
+                    <p className="text-sm text-muted-foreground">
+                      Você será levado para a página segura da Asaas para digitar os dados do
+                      cartão.
+                    </p>
                   )}
                   <div className="space-y-1">
                     <Label>Parcelas</Label>
@@ -679,7 +771,7 @@ function CheckoutPage() {
                         <SelectValue>
                           {installmentCount}x
                           {totals != null
-                            ? ` de ${formatCentsToBRL(Math.round(totals.chargedCents / installmentCount))}`
+                            ? ` ${installmentText(totals.chargedCents, installmentCount)}`
                             : ""}
                         </SelectValue>
                       </SelectTrigger>
@@ -689,9 +781,7 @@ function CheckoutPage() {
                             {n}x
                             {(() => {
                               const t = totalsFor(n);
-                              return t != null
-                                ? ` de ${formatCentsToBRL(Math.round(t.chargedCents / n))}`
-                                : "";
+                              return t != null ? ` ${installmentText(t.chargedCents, n)}` : "";
                             })()}
                           </SelectItem>
                         ))}
@@ -713,7 +803,9 @@ function CheckoutPage() {
                     : "Finalizar pedido"}
               </Button>
               {!submitting && missingFields.length > 0 ? (
-                <p className="text-center text-xs text-destructive">Falta preencher: {missingText}.</p>
+                <p className="text-center text-xs text-destructive">
+                  Falta preencher: {missingText}.
+                </p>
               ) : null}
             </section>
           </div>
@@ -725,26 +817,32 @@ function CheckoutPage() {
           <DialogTitle className="sr-only">Status do pagamento</DialogTitle>
           {resultOrderId ? (
             <OrderStatusPanel orderId={resultOrderId} />
+          ) : paymentMethod === "credit_card" && checkoutMode === "asaas" ? (
+            <div className="space-y-4 py-4 text-sm text-[#12294f]">
+              <p className="text-center font-semibold">Estamos preparando o seu pagamento</p>
+              <p className="text-muted-foreground">
+                Em alguns segundos você será levado para a <strong>página segura da Asaas</strong>,
+                empresa especializada em pagamentos. Não feche esta janela.
+              </p>
+              <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
+                <li>Lá você digita os dados do seu cartão e confirma o pagamento.</li>
+                <li>
+                  Os dados do cartão são enviados direto para a Asaas. A ALNA não vê nem guarda o
+                  número do seu cartão.
+                </li>
+                <li>
+                  Depois do pagamento, a própria Asaas mostra a confirmação. A confirmação do pedido
+                  também chega no seu e-mail.
+                </li>
+              </ol>
+              <p className="text-xs text-muted-foreground">
+                Ficou com alguma dúvida? Fale com a gente pelo WhatsApp {store.phone}.
+              </p>
+            </div>
           ) : (
-            paymentMethod === "credit_card" && checkoutMode === "asaas" ? (
-              <div className="space-y-4 py-4 text-sm text-[#12294f]">
-                <p className="text-center font-semibold">Estamos preparando o seu pagamento</p>
-                <p className="text-muted-foreground">
-                  Em alguns segundos você será levado para a <strong>página segura da Asaas</strong>, empresa
-                  especializada em pagamentos. Não feche esta janela.
-                </p>
-                <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-                  <li>Lá você digita os dados do seu cartão e confirma o pagamento.</li>
-                  <li>Os dados do cartão são enviados direto para a Asaas. A ALNA não vê nem guarda o número do seu cartão.</li>
-                  <li>Depois do pagamento, a própria Asaas mostra a confirmação. A confirmação do pedido também chega no seu e-mail.</li>
-                </ol>
-                <p className="text-xs text-muted-foreground">
-                  Ficou com alguma dúvida? Fale com a gente pelo WhatsApp {store.phone}.
-                </p>
-              </div>
-            ) : (
-              <p className="py-8 text-center text-sm text-muted-foreground">Processando pagamento...</p>
-            )
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              Processando pagamento...
+            </p>
           )}
         </DialogContent>
       </Dialog>
