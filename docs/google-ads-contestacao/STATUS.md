@@ -261,3 +261,6 @@ echo | openssl s_client -connect alna.cc:443 -servername alna.cc 2>/dev/null | o
 - O site foi corrigido em 10/12 (cupom automático, validação do checkout, textos e banner de cookies). Nenhuma contestação foi enviada nem preparada nesta rodada. O rascunho da 6ª contestação continua NÃO ENVIADO e depende do que o dono decidir sobre o texto final.
 - 10/12/2026 (home de loja): a home nova não altera a contestação. Nada foi enviado. Não há afirmação nova sobre a loja no rascunho; a regra "35 unidades" não foi usada.
 - 10/12/2026 (rodada 3 de pagamento e vitrine): nada relacionado ao Google Ads foi alterado nem enviado. Contestação continua NÃO ENVIADA.
+
+## 10/12/2026 (noite) — rascunho da 6ª revisado (não enviado)
+- Recusa da 5ª (6453492924) transcrita. Rascunho 6ª atualizado: alna.cc agora sem DNS (piorou); "sem juros" removido do site em 10/12; /atacado tem só a busca de produtos como formulário; sitemap com 28 URLs. Nada foi enviado. Aguarda o dono e a Hostnet.
