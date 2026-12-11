@@ -622,3 +622,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Causa do "não aparece":** o pop-up **só é montado em `/loja`** (`src/routes/loja.tsx`, `WelcomePopupLoader`). Não existe em home, produto ou carrinho por desenho (commit `c1ba1f1`, 09/10/2026). Além disso, ele só aparece após carga + ociosidade + 3 s + **uma interação** (rolagem, clique, toque ou tecla).
 - **Não está desativado:** `site_settings.welcome_coupon_percent` = 2 no banco; o pop-up em produção (`store.alna.sale/loja`) carregou o trecho `welcome-popup` e exibiu o cartão para visitante limpo após rolagem (teste na aba do dono, 11/12/2026).
 - **Regra atual, diferente da pedida:** 2% sem mínimo (modelo `BOAS_VINDAS`), cupom pessoal de 30 dias, recusa lembrada por 14 dias.
+
+## 11/12/2026 — ALNA10%OFF reativado pelo dono (desfaz a desativação da entrada anterior)
+- **Decisão do dono:** manter o ALNA10%OFF e todos os cupons de `admin/marketing/cupons` disponíveis. Ele reativou o ALNA10%OFF no admin.
+- **Estado conferido no banco (11/12/2026):** todos os cupons com `active = true`, incluindo `ALNA10%OFF` (8 de 14 usos), `BOAS_VINDAS` e os `BEMVINDO-*` ainda válidos. Nenhuma escrita feita por mim nesta reversão.
+- **Pop-up de boas-vindas:** o dono confirmou em navegação anônima que o cupom de boas-vindas apareceu em `/loja`.
+- **Pendência em aberto:** a nova regra pedida (10%, mínimo R$ 150, 7 dias, uso único, sem acumular com 5%) continua não feita. Só segue se o dono pedir de novo.

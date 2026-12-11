@@ -504,3 +504,6 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 
 ## 11/12/2026 — ALNA10%OFF desativado
 - `update public.coupons set active = false where code = 'ALNA10%OFF'`. Efeito: cupom não aceita mais no checkout. Nenhum pedido alterado. Reversível (`active = true`).
+
+## 11/12/2026 — ALNA10%OFF reativado (reversão)
+- O dono reativou `ALNA10%OFF` pelo admin. Conferido: `active = true`. A desativação anterior feita por mim (mesma data) foi desfeita pelo dono; não há escrita adicional no banco.
