@@ -281,3 +281,10 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Ao vivo não testado:** checkout em store.alna.sale (depende do Lovable); transições e CEP limpo em alna.sale/store (depende do deploy Cloudflare da home e do Lovable).
 - **Dono decide:** título "Mais vendidos" só com prova de giro; kit por unidade pode ser ajustado (ex.: qual kit mostrar).
 - **Variação pai "Toalha Collore " (R$ 34,76)** continua no banco, sem venda. Decidir se alinha a R$ 34,97.
+
+## 10/12/2026 (rodada 4) — pendências desta rodada
+- **Dono publica no Lovable** a loja para o novo frete da página do produto chegar a store.alna.sale. Até lá, o teste foi feito no ambiente local com os dados reais do banco.
+- **Primeiro pedido parcelado real:** confirmar no Asaas que a parcela cobrada bate com a exibida (regra de piso + última parcela). Ainda não houve pedido parcelado em produção.
+- **Pedido PIX de 01/12 (pendente, `61475289…`):** total R$ 37,24 ≠ subtotal R$ 3,31 + frete R$ 32,07 (diferença de R$ 1,86). Não vem da rodada de hoje; conferir antes de cobrar.
+- **Toalha de praia dupla face (publicada):** não está no sitemap. Decidir se entra.
+- **Frete por quantidade no mobile abaixo de R$ 150:** o recálculo foi testado no desktop; no celular, testado só com carrinho acima do limite.

@@ -243,7 +243,11 @@ export const Route = createFileRoute("/produto/$slug")({
       // Produto retirado da loja com endereço ainda indexado: 301 para a categoria (não é 404).
       const removedCategory = REMOVED_PRODUCT_CATEGORY[params.slug];
       if (removedCategory) {
-        throw redirect({ to: "/loja/$categoria", params: { categoria: removedCategory }, statusCode: 301 });
+        throw redirect({
+          to: "/loja/$categoria",
+          params: { categoria: removedCategory },
+          statusCode: 301,
+        });
       }
       // Product removed or never existed: a real 404 (not a 200 page), so Google drops the address.
       throw notFound();
@@ -586,6 +590,15 @@ function ProdutoPage() {
   }, [product]);
 
   const selectedVariants = sellable.filter((v) => selectedVariantIds.includes(v.id));
+
+  // Quantidade ou variação mudou com um CEP já cotado: recalcula o frete para não mostrar um valor antigo.
+  const selectedKey = selectedVariantIds.join(",");
+  useEffect(() => {
+    if (shippingResult && onlyDigits(cep).length === 8) {
+      void handleCheckShipping({ silent: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quantity, selectedKey]);
   // Preço zero ou inválido nunca vai para a venda (a Precificação mostra o motivo ao dono).
   const priceInvalid = selectedVariants.some((v) => !(v.price_cents > 0));
 
@@ -611,8 +624,8 @@ function ProdutoPage() {
   // se ela estiver na galeria do produto. Sem foto na galeria, a principal continua a mesma.
   // A chave é o caminho da foto (texto): só dispara quando a variação muda, não a cada renderização.
   const selectedCoverPath =
-    sellable.find((v) => selectedVariantIds.includes(v.id) && v.cover_image_path)?.cover_image_path ??
-    null;
+    sellable.find((v) => selectedVariantIds.includes(v.id) && v.cover_image_path)
+      ?.cover_image_path ?? null;
   useEffect(() => {
     if (!selectedCoverPath) return;
     const index = media.findIndex(
@@ -707,6 +720,20 @@ function ProdutoPage() {
     )
     .join(", ");
 
+  // Regra única do frete na página do produto: o carrinho decide o frete grátis. A cotação só mostra o valor
+  // quando o carrinho (com este produto) ainda não garante o frete grátis; nunca exibe valor pago e "frete grátis" juntos.
+  const freeThresholdCents = qtySettings?.free_shipping_threshold_cents ?? null;
+  const cartSubtotalCents = cart.subtotalCents;
+  const productLineCents = selectedVariants.reduce((sum, v) => sum + v.price_cents * quantity, 0);
+  const cartGuaranteesFreeShipping =
+    freeThresholdCents != null && cartSubtotalCents >= freeThresholdCents;
+  const productGuaranteesFreeShipping =
+    freeThresholdCents != null && cartSubtotalCents + productLineCents >= freeThresholdCents;
+  const missingForFreeShippingCents =
+    freeThresholdCents != null
+      ? Math.max(0, freeThresholdCents - cartSubtotalCents - productLineCents)
+      : 0;
+
   async function handleCheckShipping(options?: { silent?: boolean }) {
     const digits = onlyDigits(cep);
     if (digits.length !== 8) {
@@ -762,7 +789,8 @@ function ProdutoPage() {
             : variant.name,
           // Foto da variação escolhida (cover) aparece no carrinho e no checkout; sem foto própria, a principal.
           thumbnailUrl: variant.cover_image_path
-            ? supabase.storage.from("product-media").getPublicUrl(variant.cover_image_path).data.publicUrl
+            ? supabase.storage.from("product-media").getPublicUrl(variant.cover_image_path).data
+                .publicUrl
             : thumbnailUrl,
           priceCents: variant.price_cents,
           maxQuantity: variant.stock_quantity,
@@ -1092,7 +1120,16 @@ function ProdutoPage() {
               <Input
                 id="cep"
                 value={cep}
-                onChange={(e) => setCep(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCep(value);
+                  // CEP incompleto ou apagado: some o resultado anterior na mesma tela e o CEP salvo na sessão.
+                  if (onlyDigits(value).length < 8) {
+                    setShippingResult(null);
+                    setShippingError(null);
+                    saveCheckoutInfo({ zip: onlyDigits(value) });
+                  }
+                }}
                 onBlur={() => handleCheckShipping({ silent: true })}
                 placeholder="Informe seu CEP"
                 maxLength={9}
@@ -1108,13 +1145,28 @@ function ProdutoPage() {
               </Button>
             </div>
             {shippingResult ? (
-              <p className="text-sm font-semibold text-[#12294f]">
-                Frete:{" "}
-                {shippingResult.priceCents > 0
-                  ? formatCentsToBRL(shippingResult.priceCents)
-                  : "grátis"}{" "}
-                · chega em até {shippingResult.deliveryTimeDays} dias úteis
-              </p>
+              cartGuaranteesFreeShipping ? (
+                <p className="text-sm font-semibold text-[#12294f]">
+                  Frete grátis: seu carrinho já passou de{" "}
+                  {formatCentsToBRL(freeThresholdCents ?? 0)} · chega em até{" "}
+                  {shippingResult.deliveryTimeDays} dias úteis
+                </p>
+              ) : productGuaranteesFreeShipping ? (
+                <p className="text-sm font-semibold text-[#12294f]">
+                  Ao adicionar este produto ao carrinho, o frete passa a ser grátis · chega em até{" "}
+                  {shippingResult.deliveryTimeDays} dias úteis
+                </p>
+              ) : (
+                <p className="text-sm font-semibold text-[#12294f]">
+                  Frete: {formatCentsToBRL(shippingResult.priceCents)} · chega em até{" "}
+                  {shippingResult.deliveryTimeDays} dias úteis
+                  {freeThresholdCents != null ? (
+                    <span className="block font-normal text-muted-foreground">
+                      Faltam {formatCentsToBRL(missingForFreeShippingCents)} para o frete grátis.
+                    </span>
+                  ) : null}
+                </p>
+              )
             ) : shippingError ? (
               <p className="text-sm text-destructive">{shippingError}</p>
             ) : null}
@@ -1193,7 +1245,10 @@ function ProdutoPage() {
           <div className="mt-6 grid grid-cols-2 gap-4 border-t pt-6 sm:grid-cols-4">
             {[
               { icon: ShieldCheck, label: "Pague no Pix ou no cartão" },
-              { icon: Truck, label: `Frete grátis ${freeShippingFrom(qtySettings?.free_shipping_threshold_cents ?? null)}` },
+              {
+                icon: Truck,
+                label: `Frete grátis ${freeShippingFrom(qtySettings?.free_shipping_threshold_cents ?? null)}`,
+              },
               { icon: Star, label: "Parcele em até 12x no cartão" },
               { icon: Undo2, label: "7 dias para devolução" },
             ].map((item) => (

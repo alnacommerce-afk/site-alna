@@ -499,3 +499,5 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Valores gravados: R. Luiz Rafael Flor, 450 · Nova Brasília · 88352-553 · Brusque · SC (endereço oficial do dono).
 - Leitura pública: grant de SELECT nas três colunas para `anon` e `authenticated` (a leitura do site é por coluna).
 - Aplicada no banco de produção pelo MCP do Supabase; o arquivo acima guarda o mesmo SQL.
+
+- 10/12/2026 (rodada 4): `product_images.alt_text` de 11 fotos do produto `toalha-colore-500g-80x150` corrigido (texto apenas; sem mudança de arquivo, preço ou estoque). Identificadas por `storage_path`.
