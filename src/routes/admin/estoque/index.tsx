@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -20,46 +20,71 @@ export const Route = createFileRoute("/admin/estoque/")({
   component: EstoquePage,
 });
 
+// Acima da linha: variações padrão (editáveis). Abaixo: kits, calculados a partir da variação padrão
+// (floor(estoque da padrão ÷ unidades do kit)) pelo banco; por isso não são editáveis aqui.
 type StockRow = {
   id: string;
   sku: string | null;
   name: string;
   stock_quantity: number;
   productTitle: string;
+  kitOfVariantId: string | null;
+  kitUnits: number | null;
 };
+
+// Atualiza sozinha: vendas pagas e ajustes feitos em outra tela mudam o estoque sem recarregar a página.
+const REFRESH_MS = 30_000;
 
 function EstoquePage() {
   const [rows, setRows] = useState<StockRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [savingFor, setSavingFor] = useState<string | null>(null);
+  // Espelho do savingFor para o recarregamento automático não mudar a função a cada salvamento.
+  const savingRef = useRef<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("product_variants")
+      .select("id, sku, name, stock_quantity, kit_of_variant_id, kit_units, products(title)")
+      .order("sku");
+
+    if (error) {
+      toast.error("Não foi possível carregar o estoque.");
+      setLoading(false);
+      return;
+    }
+
+    const stockRows: StockRow[] = (data ?? []).map((v) => ({
+      id: v.id,
+      sku: v.sku,
+      name: v.name,
+      stock_quantity: v.stock_quantity,
+      productTitle: (v.products as { title: string } | null)?.title ?? "",
+      kitOfVariantId: v.kit_of_variant_id ?? null,
+      kitUnits: v.kit_units ?? null,
+    }));
+    setRows(stockRows);
+    // Não sobrescreve o que a pessoa está digitando agora numa linha editável.
+    setDrafts((prev) => {
+      const next = Object.fromEntries(stockRows.map((r) => [r.id, String(r.stock_quantity)]));
+      const saving = savingRef.current;
+      if (saving && prev[saving] !== undefined) next[saving] = prev[saving];
+      return next;
+    });
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    async function load() {
-      const { data, error } = await supabase
-        .from("product_variants")
-        .select("id, sku, name, stock_quantity, products(title)")
-        .order("sku");
-
-      if (error) {
-        toast.error("Não foi possível carregar o estoque.");
-        setLoading(false);
-        return;
-      }
-
-      const stockRows = (data ?? []).map((v) => ({
-        id: v.id,
-        sku: v.sku,
-        name: v.name,
-        stock_quantity: v.stock_quantity,
-        productTitle: (v.products as { title: string } | null)?.title ?? "",
-      }));
-      setRows(stockRows);
-      setDrafts(Object.fromEntries(stockRows.map((r) => [r.id, String(r.stock_quantity)])));
-      setLoading(false);
-    }
-    load();
-  }, []);
+    void load();
+    const timer = window.setInterval(() => void load(), REFRESH_MS);
+    const onFocus = () => void load();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [load]);
 
   async function saveStock(row: StockRow) {
     const parsed = Number.parseInt(drafts[row.id] ?? "", 10);
@@ -71,22 +96,28 @@ function EstoquePage() {
     if (parsed === row.stock_quantity) return;
 
     setSavingFor(row.id);
+    savingRef.current = row.id;
     const { error } = await supabase
       .from("product_variants")
       .update({ stock_quantity: parsed })
       .eq("id", row.id);
     setSavingFor(null);
+    savingRef.current = null;
 
     if (error) {
       toast.error("Não foi possível salvar o estoque.");
+      setDrafts((prev) => ({ ...prev, [row.id]: String(row.stock_quantity) }));
       return;
     }
-    setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, stock_quantity: parsed } : r)));
-    setDrafts((prev) => ({ ...prev, [row.id]: String(parsed) }));
     notifyStockChanged();
     toast.success("Estoque atualizado.");
+    // Recarrega tudo: os kits dessa variação mudam no banco e precisam aparecer já.
+    await load();
   }
 
+  const bases = rows.filter((r) => r.kitOfVariantId === null);
+  const kits = rows.filter((r) => r.kitOfVariantId !== null);
+  const baseSkuById = new Map(bases.map((b) => [b.id, b.sku]));
   const lowCount = rows.filter((r) => r.stock_quantity < LOW_STOCK_THRESHOLD).length;
 
   return (
@@ -108,51 +139,108 @@ function EstoquePage() {
           Nenhum anúncio cadastrado ainda.
         </div>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>SKU</TableHead>
-              <TableHead>Estoque</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => {
-              const isLow = row.stock_quantity < LOW_STOCK_THRESHOLD;
-              return (
-                <TableRow key={row.id}>
-                  <TableCell>
-                    <p className="font-mono text-xs font-semibold">{row.sku}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {row.productTitle}
-                      {row.name ? ` — ${row.name}` : ""}
-                    </p>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        className={`w-28 ${isLow ? "border-red-500 focus-visible:ring-red-500" : ""}`}
-                        type="number"
-                        min={0}
-                        step={1}
-                        inputMode="numeric"
-                        value={drafts[row.id] ?? ""}
-                        onChange={(e) => setDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))}
-                        onBlur={() => saveStock(row)}
-                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                        disabled={savingFor === row.id}
-                      />
-                      {isLow && (
-                        <span className="text-xs font-medium text-red-600">
-                          {row.stock_quantity === 0 ? "Sem estoque" : "Estoque baixo"}
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        <>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SKU</TableHead>
+                <TableHead>Estoque</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {bases.map((row) => {
+                const isLow = row.stock_quantity < LOW_STOCK_THRESHOLD;
+                return (
+                  <TableRow key={row.id}>
+                    <TableCell>
+                      <p className="font-mono text-xs font-semibold">{row.sku}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {row.productTitle}
+                        {row.name ? ` — ${row.name}` : ""}
+                      </p>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          className={`w-28 ${isLow ? "border-red-500 focus-visible:ring-red-500" : ""}`}
+                          type="number"
+                          min={0}
+                          step={1}
+                          inputMode="numeric"
+                          value={drafts[row.id] ?? ""}
+                          onChange={(e) =>
+                            setDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))
+                          }
+                          onBlur={() => saveStock(row)}
+                          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                          disabled={savingFor === row.id}
+                        />
+                        {isLow && (
+                          <span className="text-xs font-medium text-red-600">
+                            {row.stock_quantity === 0 ? "Sem estoque" : "Estoque baixo"}
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+
+          {kits.length > 0 ? (
+            <div className="mt-10">
+              <div className="mb-3 border-t-2 border-[#12294f]/20 pt-4">
+                <h2 className="text-sm font-semibold">Kits</h2>
+                <p className="text-xs text-muted-foreground">
+                  Estoque calculado automaticamente: unidades disponíveis da variação padrão ÷ unidades
+                  do kit (arredondado para baixo). Para mudar, edite a variação padrão acima.
+                </p>
+              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>SKU do kit</TableHead>
+                    <TableHead>Estoque (calculado)</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {kits.map((kit) => {
+                    const isLow = kit.stock_quantity < LOW_STOCK_THRESHOLD;
+                    return (
+                      <TableRow key={kit.id}>
+                        <TableCell>
+                          <p className="font-mono text-xs font-semibold">{kit.sku ?? "sem SKU"}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {kit.productTitle}
+                            {kit.name ? ` — ${kit.name}` : ""}
+                            {kit.kitOfVariantId
+                              ? ` · a partir de ${baseSkuById.get(kit.kitOfVariantId) ?? "variação padrão"}`
+                              : ""}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`w-28 text-sm font-semibold ${isLow ? "text-red-600" : ""}`}
+                            >
+                              {kit.stock_quantity}
+                            </span>
+                            {isLow && (
+                              <span className="text-xs font-medium text-red-600">
+                                {kit.stock_quantity === 0 ? "Sem estoque" : "Estoque baixo"}
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          ) : null}
+        </>
       )}
     </AdminShell>
   );

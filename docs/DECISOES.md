@@ -628,3 +628,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Estado conferido no banco (11/12/2026):** todos os cupons com `active = true`, incluindo `ALNA10%OFF` (8 de 14 usos), `BOAS_VINDAS` e os `BEMVINDO-*` ainda válidos. Nenhuma escrita feita por mim nesta reversão.
 - **Pop-up de boas-vindas:** o dono confirmou em navegação anônima que o cupom de boas-vindas apareceu em `/loja`.
 - **Pendência em aberto:** a nova regra pedida (10%, mínimo R$ 150, 7 dias, uso único, sem acumular com 5%) continua não feita. Só segue se o dono pedir de novo.
+
+## 11/12/2026 — admin/estoque: kits separados e calculados
+- **Pedido do dono:** variações padrão acima da linha (editáveis, como antes); kits abaixo, com SKU, nome e estoque, **sem edição**, refletindo a variação padrão de mesmo SKU/base.
+- **Motivo:** a tela só atualizava a linha editada, então o kit mostrava valor antigo até recarregar; e o campo do kit aceitava número digitado à mão, contrariando o cálculo `floor(base ÷ unidades)`.
+- **Código:** `src/routes/admin/estoque/index.tsx`. Recarrega a lista depois de cada salvamento, ao voltar o foco da janela e a cada 30 s. Kits são lidos de `kit_of_variant_id` / `kit_units`. O banco (trigger `sync_kit_stock`, migração `20261210000000_variacao_com_kit.sql`) não mudou.
+- **Verificação:** tsc sem erros novos; build passa. Não testei a tela logada (admin exige login).
