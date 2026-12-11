@@ -267,3 +267,4 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
   5. Fotos da vitrine (23 KB a 138 KB cada): aceitar assim ou reduzir (miniaturas ou transformação de imagem do Supabase, que é plano pago).
 - **Depende da publicação:** checkout, cupom e textos da loja (store.alna.sale) só aparecem depois de publicar no Lovable.
 - **Testes ao vivo pendentes no alna.sale:** vitrine e busca após o deploy do Cloudflare; medida de performance antes/depois no domínio publicado (antes medido ao vivo: DCL 328 ms, load 331 ms, 14 requisições, com pixel ligado no navegador de teste).
+- **Desempenho (ao vivo):** 1ª visita com cache frio 497 ms (uma medição) contra 328 ms antes da mudança (uma medição, com pixel ligado no navegador de teste). Precisa de média de 5 medições em celular antes de afirmar a meta de 0,5 s.
