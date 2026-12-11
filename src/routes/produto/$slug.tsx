@@ -607,6 +607,20 @@ function ProdutoPage() {
   // The photo behind the zoom and the cart thumbnail: the selected one, or the cover while the video plays.
   const currentImage = selectedMedia?.kind === "image" ? selectedMedia.image : images[0];
 
+  // Foto da variação: ao escolher cor/tamanho, a foto principal (desktop e celular) passa para a foto dessa variação,
+  // se ela estiver na galeria do produto. Sem foto na galeria, a principal continua a mesma.
+  // A chave é o caminho da foto (texto): só dispara quando a variação muda, não a cada renderização.
+  const selectedCoverPath =
+    sellable.find((v) => selectedVariantIds.includes(v.id) && v.cover_image_path)?.cover_image_path ??
+    null;
+  useEffect(() => {
+    if (!selectedCoverPath) return;
+    const index = media.findIndex(
+      (m) => m.kind === "image" && m.image.storage_path === selectedCoverPath,
+    );
+    if (index >= 0) setSelectedImageIndex(index);
+  }, [selectedCoverPath, media]);
+
   // Só uma variação marcada por vez: marcar uma desmarca a anterior.
   function toggleVariant(id: string) {
     setSelectedVariantIds([id]);

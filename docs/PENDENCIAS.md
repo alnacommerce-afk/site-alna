@@ -243,3 +243,10 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
   - **Home:** publicação pelo Cloudflare Pages a partir do repositório; não confirmei se o deploy é automático no push.
   - **E-mail de marketing** (`src/routes/admin/marketing/fluxo-email`): CNPJ e cidade escritos à mão no modelo.
   - **Publicar no Lovable:** as mudanças da loja só chegam ao store.alna.sale depois da publicação.
+
+## Atualização 10/12/2026 — pedido 9638 (parte do site)
+- **Feito no repositório (ainda sem teste ao vivo):** cupom 5% automático a partir de R$ 250; pixel na Home só após aceite de marketing; alna.cc sem referência pública; foto da variação troca a principal.
+- **Pendente de implementação:** checkout com total desde a abertura (reaproveitar o total do carrinho, sem "—" enquanto o frete e a taxa já existem); CEP limpo para visitante novo (evidência em janela anônima); Home como porta de entrada (busca, grade com preço real, bloco de atacado, bloco de confiança); Collore 80x150 cm no admin (título, descrição, especificações, remover imagens "CORES SORTIDAS" da galeria pública sem apagar de storage usado em outro produto); e-mail de marketing com CNPJ/cidade escritos à mão.
+- **Testes ao vivo pendentes:** cupom em R$ 249,99, R$ 250,00 e acima; remoção de item abaixo de R$ 250; pixel antes/depois do aceite em sessão limpa; troca de foto por variação no celular e no desktop.
+- **Depende do dono:** nada novo além da medida já informada; confirmar se o botão "Veja todos os produtos" da Home deve dizer "Veja a Cozinha" (hoje leva para /loja/cozinha).
+- **Google Ads (Alexander):** verificação do anunciante, saldo/faturamento, textos e imagens dos anúncios e aprovação final do texto. Rascunho da 6ª contestação é do Jurídico; nada enviado.

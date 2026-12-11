@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
 import { useStoreInfo } from "@/lib/store-info";
 import { checkoutTotals, loadAccountRates } from "@/lib/payment-fees";
-import { useCart } from "@/lib/cart/cart-context";
+import { AUTO_COUPON_CODE, useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
 import {
   getSavedCheckoutInfo,
@@ -563,7 +563,7 @@ function CheckoutPage() {
                   {discountCents > 0 ? (
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">
-                        Desconto ({eligibleCoupons.map((c) => c.code).join(" + ")}
+                        Desconto ({eligibleCoupons.map((c) => (c.code === AUTO_COUPON_CODE ? "5% automático" : c.code)).join(" + ")}
                         {eligibleCoupons.length > 1 ? ` = -${discountPercent}%` : ""})
                       </span>
                       <span className="text-[#15803d]">-{formatCentsToBRL(discountCents)}</span>

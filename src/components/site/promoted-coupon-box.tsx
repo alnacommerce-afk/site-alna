@@ -3,7 +3,7 @@ import { Ticket } from "lucide-react";
 import { toast } from "sonner";
 
 import { formatCentsToBRL } from "@/lib/money";
-import { MAX_COUPONS, useCart } from "@/lib/cart/cart-context";
+import { AUTO_COUPON_CODE, MAX_COUPONS, useCart } from "@/lib/cart/cart-context";
 import { Button } from "@/components/ui/button";
 
 const FUNCTIONS_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
@@ -37,6 +37,8 @@ export function PromotedCouponBox({ canApply = false }: { canApply?: boolean }) 
   const { subtotalCents, coupons: appliedCoupons, addCoupon } = useCart();
 
   if (!coupon) return null;
+  // O 5% OFF a partir de R$ 250 é automático: o carrinho mostra essa regra; não há cupom para "usar" aqui.
+  if (coupon.code === AUTO_COUPON_CODE) return null;
   if (coupon.remaining !== null && coupon.remaining <= 0) return null;
 
   const minOrder = coupon.minOrderCents;

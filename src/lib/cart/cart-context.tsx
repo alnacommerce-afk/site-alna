@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 
 import { autoSaveCart, canAutoSaveCart, cartItemsKey, getSavedCartState, syncSavedCart } from "@/lib/cart/saved-cart";
+import { QUANTITY_COUPON_CODE, QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-options";
 
 export type CartItem = {
   variantId: string;
@@ -17,6 +18,15 @@ export type CartCoupon = { code: string; discountPercent: number; minOrderCents?
 
 /** Most coupons that can be combined in one order; their percentages add up. */
 export const MAX_COUPONS = 3;
+
+/**
+ * Cupom de 5% aplicado AUTOMATICAMENTE a partir de R$ 250,00 (decisão do dono, 10/12/2026).
+ * O cliente não digita nem clica em nada. O servidor (checkout-create) valida o mesmo código
+ * com as mesmas regras, então o desconto mostrado é o cobrado.
+ */
+export const AUTO_COUPON_CODE = QUANTITY_COUPON_CODE;
+export const AUTO_COUPON_PERCENT = 5;
+export const AUTO_COUPON_MIN_CENTS = QUANTITY_COUPON_MIN_CENTS;
 
 type CartState = { items: CartItem[]; coupons: CartCoupon[] };
 
@@ -63,6 +73,8 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case "remove":
       return { ...state, items: state.items.filter((i) => i.variantId !== action.variantId) };
     case "addCoupon": {
+      // O cupom automático nunca entra na lista digitada (ele é calculado pelo subtotal).
+      if (action.coupon.code === AUTO_COUPON_CODE) return state;
       if (state.coupons.length >= MAX_COUPONS) return state;
       if (state.coupons.some((c) => c.code === action.coupon.code)) return state;
       return { ...state, coupons: [...state.coupons, action.coupon] };
@@ -80,9 +92,11 @@ type CartContextValue = {
   items: CartItem[];
   itemCount: number;
   subtotalCents: number;
-  /** Every coupon the customer added (up to MAX_COUPONS), whether or not its minimum order is met yet. */
+  /** Coupons the customer typed (up to MAX_COUPONS), whether or not its minimum order is met yet. */
   coupons: CartCoupon[];
-  /** The ones whose minimum order is met: only these discount (and are sent to checkout). */
+  /** The automatic 5% coupon, present only while the subtotal is at least R$ 250,00. */
+  autoCoupon: CartCoupon | null;
+  /** The ones that discount this order (automatic first) and are sent to checkout. */
   eligibleCoupons: CartCoupon[];
   /** Sum of the eligible coupons' percentages. */
   discountPercent: number;
@@ -155,7 +169,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CartContextValue>(() => {
     const subtotalCents = state.items.reduce((sum, i) => sum + i.priceCents * i.quantity, 0);
-    const eligibleCoupons = state.coupons.filter((c) => subtotalCents >= (c.minOrderCents ?? 0));
+    const typedCoupons = state.coupons.filter((c) => c.code !== AUTO_COUPON_CODE);
+    const autoCoupon: CartCoupon | null =
+      subtotalCents >= AUTO_COUPON_MIN_CENTS
+        ? { code: AUTO_COUPON_CODE, discountPercent: AUTO_COUPON_PERCENT, minOrderCents: AUTO_COUPON_MIN_CENTS }
+        : null;
+    // Automático primeiro: o servidor aceita no máximo MAX_COUPONS códigos, então o que sai daqui é o que ele aplica.
+    const eligibleCoupons = [
+      ...(autoCoupon ? [autoCoupon] : []),
+      ...typedCoupons.filter((c) => subtotalCents >= (c.minOrderCents ?? 0)),
+    ].slice(0, MAX_COUPONS);
     // Percentages add up; the discount can never exceed the order value.
     const discountPercent = Math.min(
       100,
@@ -165,7 +188,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items: state.items,
       itemCount: state.items.reduce((sum, i) => sum + i.quantity, 0),
       subtotalCents,
-      coupons: state.coupons,
+      coupons: typedCoupons,
+      autoCoupon,
       eligibleCoupons,
       discountPercent,
       discountCents: Math.round(subtotalCents * (discountPercent / 100)),

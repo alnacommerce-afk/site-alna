@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useSiteSettings } from "@/lib/site-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCentsToBRL } from "@/lib/money";
-import { MAX_COUPONS, useCart } from "@/lib/cart/cart-context";
+import { AUTO_COUPON_CODE, MAX_COUPONS, useCart } from "@/lib/cart/cart-context";
 import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-info";
 import { fetchShippingQuote, onlyDigits, type ShippingQuote } from "@/lib/shipping/quote";
 import { validateCoupon } from "@/lib/checkout/validate-coupon";
@@ -19,7 +19,7 @@ import { fetchSavedCart, setSavedCartState, type SavedCartState } from "@/lib/ca
 import { SaveCartBox } from "@/components/site/save-cart-box";
 import { SiteHeader } from "@/components/site/site-header";
 import { FreeShippingProgress } from "@/components/site/free-shipping-progress";
-import { PromotedCouponBox, usePromotedCoupon } from "@/components/site/promoted-coupon-box";
+import { PromotedCouponBox } from "@/components/site/promoted-coupon-box";
 import { QUANTITY_COUPON_CODE, QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-options";
 import { CompleteOrderSuggestions } from "@/components/site/complete-order-suggestions";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -36,7 +36,6 @@ export const Route = createFileRoute("/carrinho")({
 
 function CarrinhoPage() {
   const { data: siteSettings } = useSiteSettings();
-  const { data: promotedCoupon } = usePromotedCoupon();
   const freeShippingThresholdCents = siteSettings?.free_shipping_threshold_cents ?? null;
   const {
     items,
@@ -160,6 +159,10 @@ function CarrinhoPage() {
   async function handleApplyCoupon() {
     if (!couponInput.trim()) return;
     setCouponError(null);
+    if (couponInput.trim().toUpperCase() === AUTO_COUPON_CODE) {
+      setCouponError(`O 5% OFF é automático a partir de ${formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}: não precisa digitar.`);
+      return;
+    }
     if (coupons.length >= MAX_COUPONS) {
       setCouponError(`Você pode usar até ${MAX_COUPONS} cupons por pedido.`);
       return;
@@ -222,16 +225,22 @@ function CarrinhoPage() {
                     subtotalCents={subtotalCents}
                     thresholdCents={freeShippingThresholdCents}
                   />
-                  {/* Lembrete próprio só quando o cupom divulgado não é o ALNA5%OFF (evita o mesmo aviso duas vezes). */}
-                  {subtotalCents > QUANTITY_COUPON_MIN_CENTS &&
-                  !coupons.some((c) => c.code === QUANTITY_COUPON_CODE) &&
-                  promotedCoupon?.code !== QUANTITY_COUPON_CODE ? (
-                    <div className="mt-3 rounded-lg border border-[#12294f]/20 bg-white p-3 text-sm text-[#12294f]">
-                      Compra a partir de {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}: digite{" "}
-                      <strong>{QUANTITY_COUPON_CODE}</strong> no campo Cupom de desconto e ganhe 5%
-                      de desconto.
-                    </div>
-                  ) : null}
+                  {/* 5% OFF automático a partir de R$ 250,00 (sem código): o cliente só vê a regra e o valor. */}
+                  <div className="mt-3 rounded-lg border border-[#12294f]/20 bg-white p-3 text-sm text-[#12294f]">
+                    {subtotalCents >= QUANTITY_COUPON_MIN_CENTS ? (
+                      <>
+                        <strong>5% OFF aplicado automaticamente</strong> neste pedido (compras a partir de{" "}
+                        {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}). Se o total ficar abaixo desse valor,
+                        o desconto sai sozinho.
+                      </>
+                    ) : (
+                      <>
+                        <strong>5% OFF automático</strong> a partir de{" "}
+                        {formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS)}, sem código. Faltam{" "}
+                        <strong>{formatCentsToBRL(QUANTITY_COUPON_MIN_CENTS - subtotalCents)}</strong>.
+                      </>
+                    )}
+                  </div>
                   <div className="mt-3">
                     <PromotedCouponBox canApply />
                   </div>
@@ -312,9 +321,9 @@ function CarrinhoPage() {
                                 Frete grátis
                               </span>
                             ) : null}
-                            {item.priceCents * item.quantity > QUANTITY_COUPON_MIN_CENTS ? (
+                            {item.priceCents * item.quantity >= QUANTITY_COUPON_MIN_CENTS ? (
                               <span className="rounded-full border border-[#12294f] px-2 py-0.5 text-[10px] font-bold text-[#12294f]">
-                                5% OFF com cupom {QUANTITY_COUPON_CODE}
+                                5% OFF automático
                               </span>
                             ) : null}
                           </div>
@@ -412,7 +421,7 @@ function CarrinhoPage() {
                 {discountCents > 0 ? (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">
-                      Desconto ({eligibleCoupons.map((c) => c.code).join(" + ")}
+                      Desconto ({eligibleCoupons.map((c) => (c.code === AUTO_COUPON_CODE ? "5% automático" : c.code)).join(" + ")}
                       {eligibleCoupons.length > 1 ? ` = -${discountPercent}%` : ""})
                     </span>
                     <span className="font-semibold text-[#15803d]">

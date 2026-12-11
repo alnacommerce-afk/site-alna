@@ -155,8 +155,7 @@ function AtacadoPage() {
       <LegalSection heading="Condições para compras em quantidade">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>5% de desconto</strong> em compras a partir de R$ 250,00: use o cupom{" "}
-            <strong>ALNA5%OFF</strong> no carrinho.
+            <strong>5% de desconto automático</strong> em compras a partir de R$ 250,00, sem código.
           </li>
           <li>
             <strong>Frete grátis</strong> em compras {freeShippingText}, para todo o Brasil.
@@ -222,7 +221,7 @@ function AtacadoPage() {
             carrinho.
           </li>
           <li>
-            Acompanhe a barra do frete grátis e, ao chegar a R$ 250,00, aplique o cupom ALNA5%OFF.
+            Acompanhe a barra do frete grátis: ao chegar a R$ 250,00, o 5% OFF entra automaticamente.
           </li>
           <li>Informe o CEP no carrinho para ver o frete e o prazo de entrega.</li>
           <li>Finalize com Pix ou cartão. Se precisar de nota fiscal, é só avisar.</li>

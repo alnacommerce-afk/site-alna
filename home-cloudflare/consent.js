@@ -1,17 +1,18 @@
-/* Banner de cookies da Home e da /atacado (LGPD). Mesmo padrão visual do site da loja.
-   O GA4 só carrega depois que o visitante aceita "Análise de uso". Carrega com a página ociosa,
-   para não competir com a primeira pintura. A escolha fica no navegador do visitante. */
+/* Banner de cookies da Home e da /atacado (LGPD). Mesmo padrão visual e mesma chave de armazenamento do site da loja.
+   GA4 e GTM só carregam depois que o visitante aceita "Análise de uso"; o Meta Pixel só carrega depois que ele aceita
+   "Marketing". Os scripts entram com a página ociosa, para não competir com a primeira pintura. A escolha fica no navegador.
+   Pixel oficial único da ALNA: 1097091249886096 (mesmo ID de site_settings.meta_pixel_id na loja). */
 (function () {
-  var KEY = 'alna_cookie_consent', GA_ID = 'G-HXX69DW2QK';
+  var KEY = 'alna_cookie_consent', GA_ID = 'G-HXX69DW2QK', PIXEL_ID = '1097091249886096';
 
   function read() {
     try {
       var p = JSON.parse(localStorage.getItem(KEY));
-      return p ? { analytics: p.analytics === true, marketing: false } : null;
+      return p ? { analytics: p.analytics === true, marketing: p.marketing === true } : null;
     } catch (e) { return null; }
   }
-  function save(analytics) {
-    try { localStorage.setItem(KEY, JSON.stringify({ analytics: analytics, marketing: false })); } catch (e) {}
+  function save(analytics, marketing) {
+    try { localStorage.setItem(KEY, JSON.stringify({ analytics: analytics, marketing: marketing })); } catch (e) {}
   }
 
   var gaLoaded = false;
@@ -32,6 +33,21 @@
     g.async = true;
     g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-P5PV9CFG';
     document.head.appendChild(g);
+  }
+
+  // Meta Pixel: só com o "sim" de marketing. Código base oficial do fbevents.js, com o ID da ALNA.
+  var pixelLoaded = false;
+  function loadPixel() {
+    if (pixelLoaded) return;
+    pixelLoaded = true;
+    var inline = document.createElement('script');
+    inline.text = '!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?' +
+      'n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;' +
+      'n.push=n;n.loaded=!0;n.version=\'2.0\';n.queue=[];t=b.createElement(e);t.async=!0;' +
+      't.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,' +
+      'document,\'script\',\'https://connect.facebook.net/en_US/fbevents.js\');' +
+      'fbq(\'init\',\'' + PIXEL_ID + '\');fbq(\'track\',\'PageView\');';
+    document.head.appendChild(inline);
   }
 
   var css = '' +
@@ -70,6 +86,7 @@
       '<div class="ck-panel" data-ck="panel">' +
       '<label><input type="checkbox" disabled checked> <span><b>Necessários (sempre ativos)</b><small>Carrinho, login e segurança do site.</small></span></label>' +
       '<label><input type="checkbox" data-ck="analytics"> <span><b>Análise de uso</b><small>Google Analytics: ajuda a entender como o site é usado.</small></span></label>' +
+      '<label><input type="checkbox" data-ck="marketing"> <span><b>Marketing</b><small>Meta Pixel: mede anúncios e mostra ofertas relevantes.</small></span></label>' +
       '<button type="button" class="ck-btn ck-accept" data-ck="save">Salvar preferências</button>' +
       '</div>';
     document.body.appendChild(box);
@@ -79,12 +96,16 @@
       var el = ev.target.closest('[data-ck]');
       if (!el) return;
       var action = el.getAttribute('data-ck');
-      if (action === 'accept') { save(true); loadGA(); hide(); }
-      if (action === 'reject') { save(false); hide(); }
+      if (action === 'accept') { save(true, true); loadGA(); loadPixel(); hide(); }
+      if (action === 'reject') { save(false, false); hide(); }
       if (action === 'manage') { box.querySelector('[data-ck="panel"]').classList.add('open'); }
       if (action === 'save') {
-        var on = box.querySelector('[data-ck="analytics"]').checked;
-        save(on); if (on) loadGA(); hide();
+        var analytics = box.querySelector('[data-ck="analytics"]').checked;
+        var marketing = box.querySelector('[data-ck="marketing"]').checked;
+        save(analytics, marketing);
+        if (analytics) loadGA();
+        if (marketing) loadPixel();
+        hide();
       }
     });
     return box;
@@ -97,7 +118,11 @@
 
   window.addEventListener('load', function () {
     var c = read();
-    var go = function () { if (c && c.analytics) loadGA(); showBanner(); };
+    var go = function () {
+      if (c && c.analytics) loadGA();
+      if (c && c.marketing) loadPixel();
+      showBanner();
+    };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2000);
   });
 
@@ -110,6 +135,8 @@
     if (existing) existing.remove();
     var box = build();
     box.querySelector('[data-ck="panel"]').classList.add('open');
-    box.querySelector('[data-ck="analytics"]').checked = !!(read() && read().analytics);
+    var current = read();
+    box.querySelector('[data-ck="analytics"]').checked = !!(current && current.analytics);
+    box.querySelector('[data-ck="marketing"]').checked = !!(current && current.marketing);
   });
 })();

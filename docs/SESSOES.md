@@ -295,3 +295,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito:** endereço completo em Dados da loja (migração aplicada e registrada); textos legais com razão social, CNPJ e sede lidos da configuração; Home e atacado com dados oficiais no HTML e atualização após a primeira tela; "Desconto do mês" removido; "a partir de" no frete da Home.
 - **Ao vivo (servidor local, banco em leitura):** calculadora do produto "Frete: R$ 34,73 · chega em até 5 dias úteis"; botão do checkout "Finalizar pedido · R$ 69,70" igual ao total; sobre, rodapé e contato com endereço completo e @alna.sale. Home e atacado servidas localmente: frete "a partir de R$ 150,00", sem "acima de".
 - **Pendente:** teste de reflexo (horário de pouco movimento), foto do Short Branco (a atual é colagem de quatro cores), Toalha Paris (descrição promete cores, mas há uma só variação), Collore (medida), e-mail de marketing com CNPJ e cidade escritos à mão.
+
+## 10/12/2026 — Pedido 9638 (parte do site): cupom automático, pixel com consentimento, alna.cc, foto da variação
+- **Feito:** cupom 5% automático a partir de R$ 250 (carrinho, checkout, textos); Home com opção de marketing e Meta Pixel 1097091249886096 só após aceite; foto principal troca com a variação; sweep de alna.cc sem referência pública; build ok, tsc sem erro novo (25 pré-existentes em kit-variant-dialog e quantity-options.test).
+- **Não feito nesta rodada:** checkout com total desde a abertura; CEP limpo (evidência em janela anônima); Home como porta de entrada; Collore no admin (título, descrição, galeria "CORES SORTIDAS"); rascunho Google Ads (Jurídico); testes ao vivo do cupom e do pixel.
+- **Fora do repositório:** Google Ads não foi tocado; nenhuma contestação enviada.

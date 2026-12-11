@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 
 import { formatCentsToBRL } from "@/lib/money";
-import { QUANTITY_COUPON_CODE, type QuantityOptionView } from "@/lib/quantity-options";
+import type { QuantityOptionView } from "@/lib/quantity-options";
 
 // Opções de compra em quantidade na página do produto. Os selos e o preço vêm de
 // buildQuantityOptionViews (lib/quantity-options.ts), nunca de texto fixo do produto.
@@ -69,7 +69,7 @@ export function QuantityOptionsPicker({
                 ) : null}
                 {view.couponOff ? (
                   <span className="rounded-full border border-[#12294f] px-2 py-0.5 text-[10px] font-bold text-[#12294f]">
-                    5% OFF com cupom {QUANTITY_COUPON_CODE}
+                    5% OFF automático
                   </span>
                 ) : null}
               </div>
