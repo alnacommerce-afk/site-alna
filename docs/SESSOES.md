@@ -321,3 +321,9 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Função `checkout-create`:** a versão 117 no Supabase tem o mesmo conteúdo do repositório (cd7377c), comparado byte a byte. Pedidos desde 01/12: 2, ambos pendentes; o de cartão 1x (10/12 15:42, R$ 170,96) bate com o exibido. Nenhum pedido parcelado ainda.
 - **Build:** ok; lint sem erro nos arquivos alterados; tsc sem erro novo (25 erros antigos em kit-variant-dialog e quantity-options.test).
 - **Não feito:** teste de frete abaixo do limite no celular; publicação no Lovable (dono).
+
+## 10/12/2026 (fim do dia) — fechamento: frete, toalhas, função, Google Ads (revisão)
+- **Commits no main:** `871c5a4` (frete da página do produto; alt da Collore; links de toalhas excluídas), `4f7562c` (sitemap restaurado com só as 3 remoções), `03b3eca` (rascunho da 6ª revisado, não enviado).
+- **Função checkout-create:** v117 em produção = código do cd7377c (comparado byte a byte). Pedidos desde 01/12: 2, ambos pendentes; nenhum parcelado.
+- **Google Ads:** o dono pediu a revisão do rascunho da 6ª. Fatos novos verificados hoje: alna.cc sem resolução DNS; /atacado 200 para navegador e AdsBot; "sem juros" removido do site; formulários do /atacado são só busca. Nada enviado.
+- **Registro:** os docs desta sessão foram atualizados (DECISOES, PENDENCIAS, SESSOES, db-changes, STATUS do Google Ads e o rascunho da 6ª).

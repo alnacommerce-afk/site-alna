@@ -289,3 +289,9 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Toalha de praia dupla face (publicada):** não está no sitemap. Decidir se entra.
 - **Frete por quantidade no mobile abaixo de R$ 150:** o recálculo foi testado no desktop; no celular, testado só com carrinho acima do limite.
 - **Gerador do sitemap (prebuild):** `scripts/generate-sitemap.mjs` regenera `public/sitemap.xml` a cada build a partir do banco. Nesta rodada ele removeu as 4 URLs de categoria (/loja/cozinha, /loja/toalhas, /loja/roupas, /loja/ferramentas) e mudou datas de lastmod. Restaurado manualmente neste commit; o próximo build vai regenerar de novo. Decidir: incluir as categorias no gerador.
+
+## 10/12/2026 (fim do dia) — pendências (Google Ads e site)
+- **Google Ads (Jurídico):** 6ª contestação segue NÃO enviada. Bloqueios: (1) Hostnet: restaurar DNS de alna.cc (hoje sem resolução) e redirecionamento para alna.sale; (2) logs do Cloudflare de 08/10 03:27; (3) confirmar o que foi colado no item 3 do Campo 1 da 5ª (identidade: o dono não enviou documento); (4) informação nova e concreta; (5) não antes de 7 dias após 09/12; (6) texto final aprovado pelo dono.
+- **Função de pagamento:** a nota da rodada 3 "NÃO publicada" está superada: a v117 em produção tem o código do cd7377c (ver rodada 4).
+- **Pedido Pix de 01/12:** conferir a diferença de R$ 1,86 antes de cobrar.
+- **Sitemap:** o build regenera do banco e remove as categorias (ver pendência acima).

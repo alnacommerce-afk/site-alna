@@ -595,3 +595,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Fotos da Collore (alt):** o texto de cada uma das 11 fotos passou a descrever o que a foto mostra (toalha dobrada, estendida, infográfico com medidas, cor de cada variação). Só o texto alternativo mudou; fotos, preços e estoque não.
 - **Toalhas (exclusão intencional do dono):** a categoria foi de 8 para 5 produtos porque o dono excluiu produtos de propósito. Não foram recriados nem republicados. Removidos o link da página de atacado e as entradas do sitemap que apontavam para os excluídos: toalha-luxo-banho-e-rosto, toalha-rubi-400g-80x150 e toalha-floral.
 - **Função de pagamento `checkout-create`:** a versão 117 publicada no Supabase tem o mesmo código do commit cd7377c (preço único, parcelas com `installmentCount` + `totalValue`). O momento exato da publicação da v116/v117 não está registrado nos documentos.
+
+## 10/12/2026 (fim do dia) — Google Ads: rascunho da 6ª revisado (sem envio) e fatos novos
+- **Não enviar a 6ª agora:** nenhum envio sem informação nova e sem o ok do dono. Regra de 7 dias desde o último envio (09/12) vale.
+- **alna.cc deixou de resolver** (DNS sem endereço e `curl` sem resposta em 10/12 à noite). Antes estava redirecionando (13/10). R5 volta a ser pendência na Hostnet. Não citar o domínio como corrigido.
+- **Rascunho da 6ª:** atualizado com recusa da 5ª (texto transcrito), "sem juros" fora do site (preço único), formulários do /atacado (só busca de produtos) e sitemap com 28 URLs. Arquivo: `docs/google-ads-contestacao/RASCUNHO-6a-contestacao.md`.
