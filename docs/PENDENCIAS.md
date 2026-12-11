@@ -288,3 +288,4 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Pedido PIX de 01/12 (pendente, `61475289…`):** total R$ 37,24 ≠ subtotal R$ 3,31 + frete R$ 32,07 (diferença de R$ 1,86). Não vem da rodada de hoje; conferir antes de cobrar.
 - **Toalha de praia dupla face (publicada):** não está no sitemap. Decidir se entra.
 - **Frete por quantidade no mobile abaixo de R$ 150:** o recálculo foi testado no desktop; no celular, testado só com carrinho acima do limite.
+- **Gerador do sitemap (prebuild):** `scripts/generate-sitemap.mjs` regenera `public/sitemap.xml` a cada build a partir do banco. Nesta rodada ele removeu as 4 URLs de categoria (/loja/cozinha, /loja/toalhas, /loja/roupas, /loja/ferramentas) e mudou datas de lastmod. Restaurado manualmente neste commit; o próximo build vai regenerar de novo. Decidir: incluir as categorias no gerador.
