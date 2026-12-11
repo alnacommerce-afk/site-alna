@@ -501,3 +501,6 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Aplicada no banco de produção pelo MCP do Supabase; o arquivo acima guarda o mesmo SQL.
 
 - 10/12/2026 (rodada 4): `product_images.alt_text` de 11 fotos do produto `toalha-colore-500g-80x150` corrigido (texto apenas; sem mudança de arquivo, preço ou estoque). Identificadas por `storage_path`.
+
+## 11/12/2026 — ALNA10%OFF desativado
+- `update public.coupons set active = false where code = 'ALNA10%OFF'`. Efeito: cupom não aceita mais no checkout. Nenhum pedido alterado. Reversível (`active = true`).

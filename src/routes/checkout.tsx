@@ -6,14 +6,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
 import { useStoreInfo } from "@/lib/store-info";
 import { useSiteSettings } from "@/lib/site-data";
-import { checkoutTotals, installmentSplit, loadAccountRates } from "@/lib/payment-fees";
+import { checkoutTotals, loadAccountRates } from "@/lib/payment-fees";
+import { installmentDisplayCents } from "@/lib/installments";
 
-/** Texto de uma opção de parcelamento: as parcelas somam exatamente o total (a última leva a diferença). */
+/** Texto de uma opção de parcelamento, simples: "de R$ 14,25" (sem "última de"; o total fica visível no resumo). */
 function installmentText(totalCents: number, n: number): string {
-  const { perCents, lastCents } = installmentSplit(totalCents, n);
-  if (n === 1 || perCents === lastCents) return `de ${formatCentsToBRL(perCents)}`;
-  return `de ${formatCentsToBRL(perCents)} (última de ${formatCentsToBRL(lastCents)})`;
+  return `de ${formatCentsToBRL(installmentDisplayCents(totalCents, n))}`;
 }
+
 import { AUTO_COUPON_CODE, useCart } from "@/lib/cart/cart-context";
 import { saveOrderItemsForPurchase, trackMeta } from "@/lib/analytics/meta-events";
 import { metaContentId } from "@/lib/analytics/meta-rules";

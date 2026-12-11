@@ -610,3 +610,15 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Purchase:** um por pedido e por navegador (`meta_purchase_<pedido>`). Só dispara quando o pedido está pago/enviado/concluído (nunca pendente, Pix gerado ou só recarregando). Os itens do pedido são guardados no checkout (`meta_order_items_<pedido>`) para levar content_ids.
 - **Não feito / não testado:** Purchase ao vivo (exige compra real; não testamos na conta Asaas de produção). Eventos no Gerenciador de Eventos do Meta: exige acesso do dono.
 
+
+## 11/12/2026 — Parcelas sem "(última de R$ X)" e cupom ALNA10%OFF desativado
+- **Pedido do dono:** mostrar só "12x de R$ X" (valor arredondado para cima, em centavos); total visível no resumo e no botão. Asaas continua recebendo `installmentCount` + `totalValue`.
+- **Código:** `src/lib/installments.ts` (`installmentDisplayCents`, `asaasInstallmentAmounts`), `src/routes/checkout.tsx` (`installmentText`). Testes: `src/lib/installments.test.ts` (5 passam).
+- **Confirmado na documentação da Asaas** (docs.asaas.com, "Criar uma cobrança parcelada"): com `totalValue`, a API divide e a diferença de centavos vai para a **última** parcela.
+- **Ponto para o dono decidir:** com o arredondamento para cima, a 12ª parcela sai alguns centavos **acima** do valor mostrado (ex.: 170,96 em 12x: mostra R$ 14,25; a última cobrada é R$ 14,32). A soma é exata, mas a última é maior. Opção sem esse efeito exigiria mudar o total ou anunciar o ajuste.
+- **Cupom ALNA10%OFF:** desativado no banco em 11/12/2026 (`coupons.active = false`, 8 usos antigos preservados). Motivo: 10% sem mínimo, código previsível (pedido do dono).
+
+## 11/12/2026 — Pop-up de boas-vindas: auditoria (sem mudança de código nesta rodada)
+- **Causa do "não aparece":** o pop-up **só é montado em `/loja`** (`src/routes/loja.tsx`, `WelcomePopupLoader`). Não existe em home, produto ou carrinho por desenho (commit `c1ba1f1`, 09/10/2026). Além disso, ele só aparece após carga + ociosidade + 3 s + **uma interação** (rolagem, clique, toque ou tecla).
+- **Não está desativado:** `site_settings.welcome_coupon_percent` = 2 no banco; o pop-up em produção (`store.alna.sale/loja`) carregou o trecho `welcome-popup` e exibiu o cartão para visitante limpo após rolagem (teste na aba do dono, 11/12/2026).
+- **Regra atual, diferente da pedida:** 2% sem mínimo (modelo `BOAS_VINDAS`), cupom pessoal de 30 dias, recusa lembrada por 14 dias.
