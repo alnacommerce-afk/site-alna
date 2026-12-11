@@ -517,7 +517,7 @@ p,h1,h2{margin:0}
     var base=fold([p.title,p.focus_keyword,p.seo_keywords].join(' ')), vars=p.product_variants||[], hit=null;
     var ok=toks.every(function(t){
       if(base.indexOf(t)>=0)return true;
-      return vars.some(function(v){ if(fold(v.name+' '+(v.sku||'')).indexOf(t)>=0){ if(!hit)hit=v; return true; } return false; });
+      return vars.some(function(v){ if(fold(v.name+' '+(v.sku||'')).indexOf(t)>=0){ if(!hit&&!vars.some(function(x){return x.parent_variant_id===v.id;}))hit=v; return true; } return false; });
     });
     if(ok&&sellable(p).length)out.push({p:p,v:hit&&hit.stock_quantity>0&&hit.price_cents>0?hit:null});
   });

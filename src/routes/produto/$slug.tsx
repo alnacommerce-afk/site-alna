@@ -1194,7 +1194,7 @@ function ProdutoPage() {
             {[
               { icon: ShieldCheck, label: "Pague no Pix ou no cartão" },
               { icon: Truck, label: `Frete grátis ${freeShippingFrom(qtySettings?.free_shipping_threshold_cents ?? null)}` },
-              { icon: Star, label: "Parcele em até 12x sem juros" },
+              { icon: Star, label: "Parcele em até 12x no cartão" },
               { icon: Undo2, label: "7 dias para devolução" },
             ].map((item) => (
               <div key={item.label} className="flex flex-col items-center gap-1.5 text-center">

@@ -37,30 +37,17 @@ export function cardFeePercentFor(installmentCount: number): number {
   return (tier ?? rates.tiers[rates.tiers.length - 1])!.pct;
 }
 
-/** Total do cartão para que a loja receba exatamente `baseCents` depois da taxa da Asaas. */
-export function grossUpForCardFee(baseCents: number, installmentCount: number): number {
-  const pct = cardFeePercentFor(installmentCount);
-  return Math.round((baseCents + rates.cardFixedCents) / (1 - pct));
-}
-
 /**
- * Desconto da loja (espelha supabase/functions/checkout-create). O preço já traz a cobertura da taxa
- * (R$ por unidade). A loja devolve a cobertura menos a taxa real da Asaas, sem nunca cobrar menos que
- * recebe: `listCents` = produtos (com cupons) + frete, com a cobertura dentro.
+ * Preço único (decisão do dono, 10/12/2026): o total é a lista, igual no Pix, no cartão à vista e no
+ * parcelado. A taxa da Asaas é custo da loja, coberto pela cobertura já embutida no preço. Não existe
+ * desconto nem acréscimo por forma de pagamento; por isso o checkout não mostra "Desconto da loja".
+ * Espelha supabase/functions/checkout-create, que cobra exatamente o mesmo valor.
  */
 export function checkoutTotals(params: {
   listCents: number;
-  coverageCents: number;
   paymentMethod: "pix" | "credit_card";
   installmentCount: number;
-}): { chargedCents: number; storeDiscountCents: number } {
-  const { listCents, coverageCents, paymentMethod, installmentCount } = params;
-  // Quanto a loja precisa receber (sem a cobertura), depois de pagar a taxa.
-  const baseCents = listCents - coverageCents;
-  const wantedCents =
-    paymentMethod === "pix"
-      ? baseCents + rates.pixFixedCents
-      : grossUpForCardFee(baseCents, installmentCount);
-  const chargedCents = Math.max(0, Math.min(listCents, wantedCents));
-  return { chargedCents, storeDiscountCents: listCents - chargedCents };
+}): { chargedCents: number } {
+  return { chargedCents: Math.max(0, params.listCents) };
 }
+

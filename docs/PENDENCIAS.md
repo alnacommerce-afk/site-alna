@@ -268,3 +268,9 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Depende da publicação:** checkout, cupom e textos da loja (store.alna.sale) só aparecem depois de publicar no Lovable.
 - **Testes ao vivo pendentes no alna.sale:** vitrine e busca após o deploy do Cloudflare; medida de performance antes/depois no domínio publicado (antes medido ao vivo: DCL 328 ms, load 331 ms, 14 requisições, com pixel ligado no navegador de teste).
 - **Desempenho (ao vivo):** 1ª visita com cache frio 497 ms (uma medição) contra 328 ms antes da mudança (uma medição, com pixel ligado no navegador de teste). Precisa de média de 5 medições em celular antes de afirmar a meta de 0,5 s.
+
+## 10/12/2026 (noite) — preço único, Collore, alt, checkout
+- **Dono precisa publicar no Lovable** a loja (checkout com preço único, sem "Desconto da loja", sem "sem juros"). Depois da publicação, avisar para eu publicar a função `checkout-create` (preço único e totalValue). **Não publicar o Lovable antes da função**: ver DECISOES de 10/12/2026 (noite).
+- **Decidir:** variação pai "Toalha Collore " com preço R$ 34,76 no banco (não vendida). Alinhar para R$ 34,97 ou deixar.
+- **Ao vivo ainda não testado:** total Pix/cartão/12x em store.alna.sale (só após publicação do Lovable e da função).
+- **Alt da tábua:** corrigido no banco (6 textos "inox" → madeira), fotos verificadas: todas são de tábua de madeira.

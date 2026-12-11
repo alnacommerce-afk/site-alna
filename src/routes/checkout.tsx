@@ -17,8 +17,6 @@ import { getReferralCode } from "@/lib/referral/referral-code";
 import { getCampaignCode } from "@/lib/marketing/campaign-tracking";
 import { fetchShippingQuote, onlyDigits, type ShippingQuote } from "@/lib/shipping/quote";
 import {
-  cartKey,
-  readCoverage,
   readShippingQuote,
   writeShippingQuote,
 } from "@/lib/checkout/quote-cache";
@@ -273,48 +271,13 @@ function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cepDigits, itemsKey]);
 
-  // Cobertura da taxa do cartão (R$ por unidade, cada produto tem o seu). Enquanto não carrega, usa R$ 1.
-  const [coverageByVariant, setCoverageByVariant] = useState<Record<string, number>>(
-    () => readCoverage(items) ?? {},
-  );
-  // Chave do carrinho para a qual a cobertura real já chegou. Sem ela, o total não aparece: antes
-  // mostrava um valor com R$ 1 por unidade e depois mudava sozinho.
-  const [coverageLoadedKey, setCoverageLoadedKey] = useState<string | null>(() =>
-    readCoverage(items) ? cartKey(items) : null,
-  );
-  const coverageReady = coverageLoadedKey === itemsKey;
-  useEffect(() => {
-    const ids = items.map((i) => i.variantId);
-    if (ids.length === 0) return;
-    let active = true;
-    void supabase
-      .from("product_variants")
-      .select("id, card_fee_fixed_cents")
-      .in("id", ids)
-      .then(({ data }) => {
-        if (!active || !data) return;
-        setCoverageByVariant(Object.fromEntries(data.map((r) => [r.id, r.card_fee_fixed_cents])));
-        setCoverageLoadedKey(itemsKey);
-      });
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemsKey]);
-  const coverageCents = items.reduce(
-    (sum, i) => sum + i.quantity * (coverageByVariant[i.variantId] ?? 100),
-    0,
-  );
-
   // Lista = produtos (com cupons) + frete; a cobertura da taxa já está dentro dos produtos.
-  const listCents =
-    shippingCents != null && coverageReady ? subtotalCents - discountCents + shippingCents : null;
+  const listCents = shippingCents != null ? subtotalCents - discountCents + shippingCents : null;
   const totalsFor = (n: number) =>
     listCents == null
       ? null
       : checkoutTotals({
           listCents,
-          coverageCents,
           paymentMethod: paymentMethod === "pix" ? "pix" : "credit_card",
           installmentCount: n,
         });
@@ -322,7 +285,6 @@ function CheckoutPage() {
   const displayTotalCents = totals?.chargedCents ?? null;
   // Enquanto o frete não existe: explica o motivo em vez de mostrar "—" ou um total vazio.
   const pendingLabel = onlyDigits(cep).length === 8 ? "Calculando…" : "Informe o CEP";
-  const storeDiscountCents = totals?.storeDiscountCents ?? 0;
 
   // Campos que faltam ou estão inválidos, na ordem da tela. Sem isso o pedido não é enviado.
   const missingFields: { id: string; label: string }[] = [];
@@ -632,12 +594,6 @@ function CheckoutPage() {
                           : formatCentsToBRL(shippingCents)}
                     </span>
                   </div>
-                  {storeDiscountCents > 0 ? (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Desconto da loja</span>
-                      <span className="text-[#15803d]">-{formatCentsToBRL(storeDiscountCents)}</span>
-                    </div>
-                  ) : null}
                   <div className="flex items-center justify-between pt-1 text-base font-bold text-[#12294f]">
                     <span>Total</span>
                     <span>{displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : pendingLabel}</span>
@@ -723,7 +679,7 @@ function CheckoutPage() {
                         <SelectValue>
                           {installmentCount}x
                           {totals != null
-                            ? ` de ${formatCentsToBRL(Math.round(totals.chargedCents / installmentCount))} sem juros`
+                            ? ` de ${formatCentsToBRL(Math.round(totals.chargedCents / installmentCount))}`
                             : ""}
                         </SelectValue>
                       </SelectTrigger>
@@ -734,7 +690,7 @@ function CheckoutPage() {
                             {(() => {
                               const t = totalsFor(n);
                               return t != null
-                                ? ` de ${formatCentsToBRL(Math.round(t.chargedCents / n))} sem juros`
+                                ? ` de ${formatCentsToBRL(Math.round(t.chargedCents / n))}`
                                 : "";
                             })()}
                           </SelectItem>

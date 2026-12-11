@@ -63,7 +63,7 @@ function SobrePage() {
       <LegalSection heading="Por que comprar na ALNA?">
         <ul className="list-disc space-y-1 pl-5">
           <li>Frete para todo o Brasil, grátis {freeShipping}, com entrega ágil e segura.</li>
-          <li>Parcelamento em até 12x sem juros no cartão de crédito.</li>
+          <li>Parcelamento em até 12x no cartão no cartão de crédito.</li>
           <li>Pague no Pix ou no cartão, com seus dados protegidos em todas as etapas.</li>
           <li>Atendimento humanizado, sempre pronto para ajudar.</li>
         </ul>

@@ -132,13 +132,6 @@ function cardFeePercentFor(installmentCount: number, rates: AccountRates) {
   return (tier ?? tiers[tiers.length - 1]).pct;
 }
 
-/** Grosses up the amount so Alna nets exactly `baseCents` after Asaas's cut (% + taxa fixa). */
-function grossUpForCardFee(baseCents: number, installmentCount: number, rates: AccountRates) {
-  const pct = cardFeePercentFor(installmentCount, rates);
-  const totalCents = Math.round((baseCents + rates.card.fixedCents) / (1 - pct));
-  return totalCents;
-}
-
 // Most coupons that can be combined in one order (keep in sync with MAX_COUPONS in src/lib/cart/cart-context.tsx).
 const MAX_COUPONS = 3;
 
@@ -398,21 +391,15 @@ Deno.serve(async (req) => {
     }
     const rates = await getAccountRates(asaasKey);
 
-    // Regra do dono (desconto da loja): o preço já traz R$ por unidade para cobrir a taxa (cobertura).
-    // A loja devolve ao cliente a cobertura menos a taxa real da Asaas. Ou seja, o cliente paga o produto
-    // + a taxa real, e a loja recebe só o produto. Sem juros no cartão; nunca cobra mais que a lista.
+    // Preço único (decisão do dono, 10/12/2026): o total é a lista, igual no Pix e no cartão, à vista ou parcelado.
+    // A taxa da Asaas é custo da loja, coberto pela cobertura já embutida no preço. Não há desconto nem acréscimo por forma de pagamento.
     const coverageCents = body.items.reduce((sum, item) => {
       const v = variants.find((x: { id: string }) => x.id === item.variantId);
       return sum + item.quantity * Number(v?.card_fee_fixed_cents ?? 100);
     }, 0);
     const listCents = subtotalCents - discountCents + shippingCostCents;
-    const baseCents = listCents - coverageCents;
-    const wantedCents =
-      body.paymentMethod === "pix"
-        ? baseCents + rates.pix.fixedCents
-        : grossUpForCardFee(baseCents, installmentCount, rates);
-    const totalCents = Math.max(0, Math.min(listCents, wantedCents));
-    const storeDiscountCents = listCents - totalCents;
+    const totalCents = listCents;
+    const storeDiscountCents = 0;
 
     // 3. Find or create a Supabase Auth account for this customer (by e-mail), so they can log in
     // at /conta to track orders. Never touches the password of an existing account.
