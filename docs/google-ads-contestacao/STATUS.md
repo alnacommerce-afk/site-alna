@@ -256,3 +256,6 @@ echo | openssl s_client -connect alna.cc:443 -servername alna.cc 2>/dev/null | o
 - **Placar:** 1ª (8/10) recusada · 2ª (13/10 ~10:30) recusada ~45 min · 3ª (13/10 ~12:19) recusada. O formulário avisa que várias contestações em 7 dias sem corrigir o problema são marcadas como infundadas e limitam novos envios.
 - **Decisão do Claude (recomendação ao dono): PARAR de reenviar agora.** Uma 4ª só com informação realmente nova e concreta, e não antes de 7+ dias (≥ 20/10/2026). Caminhos legítimos: (a) consultor/agência certificada Google com canal de escalonamento; (b) nova contestação depois de 7+ dias; (c) plano B de tráfego sem Google Ads. **Proibido:** criar conta nova, anunciar a ALNA por outra conta, usar outra identidade para contornar (Google: "contas vinculadas atuais ou futuras" suspensas; "Circumventing systems").
 - Lembrete agendado: 20/10/2026 09:00 (`avaliar-resultado-2a-contestacao-google-ads`, reprogramado) para check-in pós-recusa.
+
+## 10/12/2026 — nota do site (Jurídico não alterou nada)
+- O site foi corrigido em 10/12 (cupom automático, validação do checkout, textos e banner de cookies). Nenhuma contestação foi enviada nem preparada nesta rodada. O rascunho da 6ª contestação continua NÃO ENVIADO e depende do que o dono decidir sobre o texto final.

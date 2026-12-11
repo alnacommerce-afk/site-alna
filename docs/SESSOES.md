@@ -300,3 +300,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito:** cupom 5% automático a partir de R$ 250 (carrinho, checkout, textos); Home com opção de marketing e Meta Pixel 1097091249886096 só após aceite; foto principal troca com a variação; sweep de alna.cc sem referência pública; build ok, tsc sem erro novo (25 pré-existentes em kit-variant-dialog e quantity-options.test).
 - **Não feito nesta rodada:** checkout com total desde a abertura; CEP limpo (evidência em janela anônima); Home como porta de entrada; Collore no admin (título, descrição, galeria "CORES SORTIDAS"); rascunho Google Ads (Jurídico); testes ao vivo do cupom e do pixel.
 - **Fora do repositório:** Google Ads não foi tocado; nenhuma contestação enviada.
+
+## 10/12/2026 — Auditoria ao vivo (7 pontos): checkout, validação, textos, cookies
+- **Feito:** checkout reaproveita frete e taxa do carrinho (`src/lib/checkout/quote-cache.ts`); validação de campos e botão desabilitado (`src/lib/checkout/validation.ts`); CEP apagado limpa endereço; textos "use o cupom" e "Oferta especial" removidos dos dois domínios.
+- **Verificado ao vivo (localhost e alna.sale):** total no checkout após recarregar (R$ 57,81 = produto + frete R$ 46,18, sem "—"); cupom automático com 22 unidades (5% de R$ 12,79); banner de cookies e pixel após aceite; CEP vazio em sessão limpa.
+- **Não feito:** Home como porta de entrada (busca, grade real de produtos, blocos de atacado e confiança); teste de rejeitar cookies; teste de remoção de item e volta ao carrinho com captura de tela; teste com todos os campos vazios em mobile.

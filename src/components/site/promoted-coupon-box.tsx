@@ -51,9 +51,9 @@ export function PromotedCouponBox({ canApply = false }: { canApply?: boolean }) 
       <div className="flex items-start gap-2 text-sm text-[#12294f]">
         <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
         <p>
-          Compras a partir de <strong>{formatCentsToBRL(minOrder)}</strong>: use o cupom{" "}
-          <strong className="font-mono text-[#15803d]">{coupon.code}</strong> e ganhe{" "}
-          <strong>{coupon.discountPercent}% de desconto</strong>
+          Cupom <strong className="font-mono text-[#15803d]">{coupon.code}</strong>: ganhe{" "}
+          <strong>{coupon.discountPercent}% de desconto</strong> em compras a partir de{" "}
+          <strong>{formatCentsToBRL(minOrder)}</strong>
           {minOrder > 0 ? <span> além do frete grátis</span> : null}.
         </p>
       </div>

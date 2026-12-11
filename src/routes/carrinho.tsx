@@ -9,6 +9,7 @@ import { formatCentsToBRL } from "@/lib/money";
 import { AUTO_COUPON_CODE, MAX_COUPONS, useCart } from "@/lib/cart/cart-context";
 import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-info";
 import { fetchShippingQuote, onlyDigits, type ShippingQuote } from "@/lib/shipping/quote";
+import { loadCoverage, readShippingQuote, writeShippingQuote } from "@/lib/checkout/quote-cache";
 import { validateCoupon } from "@/lib/checkout/validate-coupon";
 import {
   capturePendingCouponFromUrl,
@@ -113,6 +114,13 @@ function CarrinhoPage() {
   useEffect(() => {
     const digits = onlyDigits(cep);
     if (digits.length !== 8 || items.length === 0) return;
+    // Mesmo CEP e mesmo carrinho já calculados nesta sessão: usa o resultado (sem recalcular).
+    const cached = readShippingQuote(digits, items);
+    if (cached) {
+      setShippingError(null);
+      setQuote(cached);
+      return;
+    }
 
     let cancelled = false;
     setCalculatingShipping(true);
@@ -128,6 +136,8 @@ function CarrinhoPage() {
         setShippingError(result.error);
       } else {
         setQuote(result);
+        writeShippingQuote(digits, items, result);
+        void loadCoverage(items);
       }
     });
     return () => {
@@ -152,6 +162,8 @@ function CarrinhoPage() {
         setShippingError(result.error);
       } else {
         setQuote(result);
+        writeShippingQuote(digits, items, result);
+        void loadCoverage(items);
       }
     });
   }

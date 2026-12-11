@@ -15,7 +15,14 @@ import {
 } from "@/lib/checkout/saved-info";
 import { getReferralCode } from "@/lib/referral/referral-code";
 import { getCampaignCode } from "@/lib/marketing/campaign-tracking";
-import { fetchShippingQuote, onlyDigits } from "@/lib/shipping/quote";
+import { fetchShippingQuote, onlyDigits, type ShippingQuote } from "@/lib/shipping/quote";
+import {
+  cartKey,
+  readCoverage,
+  readShippingQuote,
+  writeShippingQuote,
+} from "@/lib/checkout/quote-cache";
+import { isValidCep, isValidCpf, isValidEmail, isValidPhone } from "@/lib/checkout/validation";
 import { getSavedCartState, remindersTurnedOff, saveCartWithEmail } from "@/lib/cart/saved-cart";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -110,10 +117,13 @@ function CheckoutPage() {
   const [state, setState] = useState(savedAddress.state ?? "");
   const [lookingUpCep, setLookingUpCep] = useState(false);
 
-  const [shippingCents, setShippingCents] = useState<number | null>(null);
+  // Frete já calculado no carrinho (mesmo CEP e mesmos itens): aparece logo, sem recalcular nem mostrar "—".
+  const [mountQuote] = useState(() => readShippingQuote(onlyDigits(saved.zip ?? ""), items));
+  const skipQuoteOnMount = useRef(mountQuote !== null);
+  const [shippingCents, setShippingCents] = useState<number | null>(mountQuote?.priceCents ?? null);
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [calculatingShipping, setCalculatingShipping] = useState(false);
-  const [deliveryDays, setDeliveryDays] = useState<number | null>(null);
+  const [deliveryDays, setDeliveryDays] = useState<number | null>(mountQuote?.deliveryTimeDays ?? null);
   // Resumo do pedido: aberto no computador; no celular começa recolhido para não ocupar a tela.
   const [summaryOpen, setSummaryOpen] = useState(() =>
     typeof window === "undefined" ? true : window.matchMedia("(min-width: 640px)").matches,
@@ -181,10 +191,14 @@ function CheckoutPage() {
 
     setShippingError(null);
     setCalculatingShipping(true);
-    const quotePromise = fetchShippingQuote(
-      digits,
-      items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
-    );
+    // Mesmo CEP e mesmos itens já calculados no carrinho: reaproveita, sem nova consulta.
+    const cached = readShippingQuote(digits, items);
+    const quotePromise: Promise<ShippingQuote | { error: string }> = cached
+      ? Promise.resolve(cached)
+      : fetchShippingQuote(
+          digits,
+          items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+        );
 
     if (cepChanged || !street) {
       setLookingUpCep(true);
@@ -219,6 +233,7 @@ function CheckoutPage() {
     } else {
       setShippingCents(result.priceCents);
       setDeliveryDays(result.deliveryTimeDays);
+      writeShippingQuote(digits, items, result);
     }
   }
 
@@ -227,6 +242,10 @@ function CheckoutPage() {
   const cepDigits = onlyDigits(cep);
   const itemsKey = items.map((i) => `${i.variantId}:${i.quantity}`).join("|");
   useEffect(() => {
+    if (skipQuoteOnMount.current) {
+      skipQuoteOnMount.current = false;
+      return;
+    }
     if (cepDigits.length !== 8 || items.length === 0) {
       cepRequestRef.current++;
       setShippingCents(null);
@@ -234,17 +253,35 @@ function CheckoutPage() {
       setShippingError(null);
       setCalculatingShipping(false);
       setLookingUpCep(false);
+      // CEP apagado: rua, bairro, cidade e UF vinham desse CEP e saem com ele.
+      if (cepDigits.length < 8 && (street || neighborhood || city || state)) {
+        addressZipRef.current = "";
+        setStreet("");
+        setNeighborhood("");
+        setCity("");
+        setState("");
+        saveCheckoutInfo({ addressZip: "", street: "", neighborhood: "", city: "", state: "" });
+      }
       return;
+    }
+    // Carrinho mudou (ou CEP novo): o total antigo não pode ficar na tela enquanto o frete é recalculado.
+    if (!readShippingQuote(cepDigits, items)) {
+      setShippingCents(null);
+      setDeliveryDays(null);
     }
     void resolveCep();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cepDigits, itemsKey]);
 
   // Cobertura da taxa do cartão (R$ por unidade, cada produto tem o seu). Enquanto não carrega, usa R$ 1.
-  const [coverageByVariant, setCoverageByVariant] = useState<Record<string, number>>({});
+  const [coverageByVariant, setCoverageByVariant] = useState<Record<string, number>>(
+    () => readCoverage(items) ?? {},
+  );
   // Chave do carrinho para a qual a cobertura real já chegou. Sem ela, o total não aparece: antes
   // mostrava um valor com R$ 1 por unidade e depois mudava sozinho.
-  const [coverageLoadedKey, setCoverageLoadedKey] = useState<string | null>(null);
+  const [coverageLoadedKey, setCoverageLoadedKey] = useState<string | null>(() =>
+    readCoverage(items) ? cartKey(items) : null,
+  );
   const coverageReady = coverageLoadedKey === itemsKey;
   useEffect(() => {
     const ids = items.map((i) => i.variantId);
@@ -283,23 +320,39 @@ function CheckoutPage() {
         });
   const totals = totalsFor(installmentCount);
   const displayTotalCents = totals?.chargedCents ?? null;
+  // Enquanto o frete não existe: explica o motivo em vez de mostrar "—" ou um total vazio.
+  const pendingLabel = onlyDigits(cep).length === 8 ? "Calculando…" : "Informe o CEP";
   const storeDiscountCents = totals?.storeDiscountCents ?? 0;
+
+  // Campos que faltam ou estão inválidos, na ordem da tela. Sem isso o pedido não é enviado.
+  const missingFields: { id: string; label: string }[] = [];
+  if (name.trim().length < 3) missingFields.push({ id: "name", label: "nome completo" });
+  if (!isValidCpf(cpf)) missingFields.push({ id: "cpf", label: "CPF válido" });
+  if (!isValidEmail(email)) missingFields.push({ id: "email", label: "e-mail válido" });
+  else if (email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase())
+    missingFields.push({ id: "email-confirm", label: "confirmação do e-mail igual" });
+  if (!isValidPhone(phone)) missingFields.push({ id: "phone", label: "telefone com DDD" });
+  if (!isValidCep(cep)) missingFields.push({ id: "cep", label: "CEP" });
+  else if (shippingCents == null) missingFields.push({ id: "cep", label: "frete calculado (confira o CEP)" });
+  if (!street.trim()) missingFields.push({ id: "street", label: "rua" });
+  if (!number.trim()) missingFields.push({ id: "number", label: "número" });
+  if (!neighborhood.trim()) missingFields.push({ id: "neighborhood", label: "bairro" });
+  if (!city.trim()) missingFields.push({ id: "city", label: "cidade" });
+  if (!/^[A-Za-z]{2}$/.test(state.trim())) missingFields.push({ id: "state", label: "UF" });
+  const missingText = missingFields.map((f) => f.label).join(", ");
 
   async function handleSubmit() {
     if (items.length === 0) {
       toast.error("Seu carrinho está vazio.");
       return;
     }
-    if (!name || !cpf || !email || !phone) {
-      toast.error("Preencha seus dados pessoais.");
+    if (missingFields.length > 0) {
+      toast.error(`Falta preencher: ${missingText}.`);
+      document.getElementById(missingFields[0]!.id)?.focus();
       return;
     }
     if (email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase()) {
       toast.error("Os dois e-mails precisam ser iguais. Confira a digitação.");
-      return;
-    }
-    if (shippingCents == null) {
-      toast.error("Informe um CEP válido para calcular o frete antes de continuar.");
       return;
     }
     if (paymentMethod === "credit_card" && checkoutMode !== "asaas" && (!cardNumber || !cardHolder || !cardMonth || !cardYear || !cardCcv)) {
@@ -573,7 +626,7 @@ function CheckoutPage() {
                     <span className="text-muted-foreground">Frete (J&amp;T Express)</span>
                     <span>
                       {shippingCents == null
-                        ? "—"
+                        ? pendingLabel
                         : shippingCents === 0
                           ? "Grátis"
                           : formatCentsToBRL(shippingCents)}
@@ -587,7 +640,7 @@ function CheckoutPage() {
                   ) : null}
                   <div className="flex items-center justify-between pt-1 text-base font-bold text-[#12294f]">
                     <span>Total</span>
-                    <span>{displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : "—"}</span>
+                    <span>{displayTotalCents != null ? formatCentsToBRL(displayTotalCents) : pendingLabel}</span>
                   </div>
                 </div>
               ) : null}
@@ -694,7 +747,7 @@ function CheckoutPage() {
 
               <Button
                 onClick={handleSubmit}
-                disabled={submitting || shippingCents == null}
+                disabled={submitting || missingFields.length > 0}
                 className="mt-2 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
               >
                 {submitting
@@ -703,6 +756,9 @@ function CheckoutPage() {
                     ? `Finalizar pedido · ${formatCentsToBRL(displayTotalCents)}`
                     : "Finalizar pedido"}
               </Button>
+              {!submitting && missingFields.length > 0 ? (
+                <p className="text-center text-xs text-destructive">Falta preencher: {missingText}.</p>
+              ) : null}
             </section>
           </div>
         )}

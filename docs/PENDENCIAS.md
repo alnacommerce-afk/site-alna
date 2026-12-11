@@ -250,3 +250,9 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Testes ao vivo pendentes:** cupom em R$ 249,99, R$ 250,00 e acima; remoção de item abaixo de R$ 250; pixel antes/depois do aceite em sessão limpa; troca de foto por variação no celular e no desktop.
 - **Depende do dono:** nada novo além da medida já informada; confirmar se o botão "Veja todos os produtos" da Home deve dizer "Veja a Cozinha" (hoje leva para /loja/cozinha).
 - **Google Ads (Alexander):** verificação do anunciante, saldo/faturamento, textos e imagens dos anúncios e aprovação final do texto. Rascunho da 6ª contestação é do Jurídico; nada enviado.
+
+## Atualização 10/12/2026 (noite) — auditoria ao vivo, 7 pontos
+- **Feito:** checkout com total desde a abertura; validação de campos antes do pagamento; CEP limpo; textos sem "use o cupom" e sem "Oferta especial"; banner de cookies verificado ao vivo.
+- **Não feito:** Home como porta de entrada (busca com sugestões, grade de produtos reais, bloco de atacado e bloco de confiança). É a maior parte do pedido e pesa na meta de 0,5 s da Home. Precisa de decisão do dono sobre quanto JavaScript a Home pode carregar.
+- **Depende do dono:** publicar a loja no Lovable para os ajustes de checkout e de cupom aparecerem em store.alna.sale (a Home já está no ar). Decidir se "Desconto da loja" no resumo do checkout deve ter outro nome.
+- **Depende da Alexander:** nada novo nesta rodada além do que já está registrado (verificação do anunciante, saldo, textos e imagens dos anúncios, aprovação final).
