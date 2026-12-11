@@ -327,3 +327,10 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Função checkout-create:** v117 em produção = código do cd7377c (comparado byte a byte). Pedidos desde 01/12: 2, ambos pendentes; nenhum parcelado.
 - **Google Ads:** o dono pediu a revisão do rascunho da 6ª. Fatos novos verificados hoje: alna.cc sem resolução DNS; /atacado 200 para navegador e AdsBot; "sem juros" removido do site; formulários do /atacado são só busca. Nada enviado.
 - **Registro:** os docs desta sessão foram atualizados (DECISOES, PENDENCIAS, SESSOES, db-changes, STATUS do Google Ads e o rascunho da 6ª).
+
+## 11/12/2026 — Meta Pixel: auditoria e correção da medição
+- **Auditoria:** já havia 2 carregadores com o mesmo ID (React e home estática, ambos com consentimento). Faltavam ViewContent, AddToCart e InitiateCheckout no código; PageView não era enviado nas trocas de página; não havia guarda de domínio; Purchase sem chave de deduplicação por pedido.
+- **Alterações:** `meta-rules.ts` (novo), `meta-events.ts`, `meta-pixel.ts`, `__root.tsx` (PageView por rota), página do produto (ViewContent e AddToCart com SKU), `cart-context.tsx` (campo sku no item), `checkout.tsx` (InitiateCheckout com SKU e guarda dos itens do pedido).
+- **Testes:** 6 unitários (node --test) passam; `tsc` sem erro novo (25 erros que já existiam); build (`vite build`) passa. Navegador: ViewContent, AddToCart, InitiateCheckout e PageView conferidos na fila do fbq; consentimento recusado verificado.
+- **Não feito:** nenhuma publicação. Nenhum pedido de teste foi feito.
+

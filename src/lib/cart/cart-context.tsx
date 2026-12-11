@@ -20,6 +20,8 @@ import { QUANTITY_COUPON_CODE, QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-
 
 export type CartItem = {
   variantId: string;
+  /** SKU da variação (mesmo id que o feed do catálogo usa). Carrinho antigo não tem: usa o id da variação. */
+  sku?: string | null | undefined;
   productSlug: string;
   productTitle: string;
   variantName: string;
@@ -67,7 +69,9 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         return {
           ...state,
           items: state.items.map((i) =>
-            i.variantId === action.item.variantId ? { ...i, quantity } : i,
+            i.variantId === action.item.variantId
+              ? { ...i, quantity, sku: action.item.sku ?? i.sku }
+              : i,
           ),
         };
       }

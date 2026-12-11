@@ -600,3 +600,13 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Não enviar a 6ª agora:** nenhum envio sem informação nova e sem o ok do dono. Regra de 7 dias desde o último envio (09/12) vale.
 - **alna.cc deixou de resolver** (DNS sem endereço e `curl` sem resposta em 10/12 à noite). Antes estava redirecionando (13/10). R5 volta a ser pendência na Hostnet. Não citar o domínio como corrigido.
 - **Rascunho da 6ª:** atualizado com recusa da 5ª (texto transcrito), "sem juros" fora do site (preço único), formulários do /atacado (só busca de produtos) e sitemap com 28 URLs. Arquivo: `docs/google-ads-contestacao/RASCUNHO-6a-contestacao.md`.
+
+## 11/12/2026 — Meta Pixel: medição corrigida (antes de qualquer campanha)
+- **Um só pixel (1097091249886096).** O pixel só carrega com o ID oficial cadastrado no admin (`src/lib/analytics/meta-rules.ts`, `isOfficialPixelId`). Verificado no banco: `site_settings.meta_pixel_id` = 1097091249886096.
+- **Domínios:** o pixel só carrega e dispara em alna.sale, www.alna.sale e store.alna.sale. lovable.dev, previews e localhost ficam bloqueados (localhost só no servidor de desenvolvimento). Testes em `src/lib/analytics/meta-rules.test.ts` (6 testes, passam).
+- **Consentimento:** sem "Marketing" aceito, o pixel não carrega e nenhum evento sai. Verificado no navegador (servidor de desenvolvimento): com marketing recusado, `fbq` indefinido e nenhum script do Facebook.
+- **Eventos (verificados no navegador, com a fila do fbq):** PageView a cada troca de página; ViewContent uma vez por abertura do produto (SKU e preço exibido); AddToCart ao adicionar (SKU, valor da linha); InitiateCheckout ao entrar no checkout com carrinho válido, uma vez por entrada (SKU, quantidade, subtotal).
+- **content_id = SKU da variação**, o mesmo id que o feed do catálogo (`meta-catalog-feed`) usa. Sem SKU, usa o id da variação. Carrinho antigo (sem SKU) mantém o id da variação até o cliente somar de novo o mesmo item.
+- **Purchase:** um por pedido e por navegador (`meta_purchase_<pedido>`). Só dispara quando o pedido está pago/enviado/concluído (nunca pendente, Pix gerado ou só recarregando). Os itens do pedido são guardados no checkout (`meta_order_items_<pedido>`) para levar content_ids.
+- **Não feito / não testado:** Purchase ao vivo (exige compra real; não testamos na conta Asaas de produção). Eventos no Gerenciador de Eventos do Meta: exige acesso do dono.
+

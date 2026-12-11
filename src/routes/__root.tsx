@@ -143,6 +143,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  // PageView em cada troca de página interna (o Pixel só lê a primeira página ao carregar).
+  // Só envia se o Pixel já estiver carregado e com consentimento de marketing; a própria função confere.
+  useEffect(() => {
+    return router.subscribe("onResolved", () => {
+      void import("../lib/analytics/meta-events").then((m) =>
+        m.trackMetaPageView(window.location.pathname),
+      );
+    });
+  }, [router]);
 
   useEffect(() => {
     captureReferralCodeFromUrl();

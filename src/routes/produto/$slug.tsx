@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Await, createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { Maximize2, Minus, Play, Plus, ShieldCheck, Star, Truck, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { sellableVariants } from "@/lib/variants";
 import { cheapestBuyable } from "@/lib/search/product-search";
 import { useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
+import { metaContentId } from "@/lib/analytics/meta-rules";
 import { getSavedCheckoutInfo, saveCheckoutInfo } from "@/lib/checkout/saved-info";
 import { fetchShippingQuote, onlyDigits } from "@/lib/shipping/quote";
 import { RestockNotifyBox } from "@/components/site/restock-notify-box";
@@ -579,17 +580,26 @@ function ProdutoPage() {
   } | null>(null);
   const [shippingError, setShippingError] = useState<string | null>(null);
 
+  const selectedVariants = sellable.filter((v) => selectedVariantIds.includes(v.id));
+
+  // ViewContent: a variação que o cliente está vendo (ou a primeira comprável), com o preço exibido.
+  const viewedVariant = selectedVariants[0] ?? sellable[0];
+  const viewedVariantId = viewedVariant?.id ?? null;
+  // Um ViewContent por abertura da página do produto (re-render, modo de teste e variação que chega depois não repetem).
+  const viewContentSentFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!product) return;
-    trackMeta("ViewContent", {
-      content_ids: [product.id],
+    if (!product || !viewedVariant) return;
+    if (viewContentSentFor.current === product.id) return;
+    const sent = trackMeta("ViewContent", {
+      content_ids: [metaContentId({ sku: viewedVariant.sku, variantId: viewedVariant.id })],
       content_name: product.title,
       content_type: "product",
+      value: viewedVariant.price_cents / 100,
       currency: "BRL",
     });
-  }, [product]);
-
-  const selectedVariants = sellable.filter((v) => selectedVariantIds.includes(v.id));
+    if (sent) viewContentSentFor.current = product.id;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id, viewedVariantId]);
 
   // Quantidade ou variação mudou com um CEP já cotado: recalcula o frete para não mostrar um valor antigo.
   const selectedKey = selectedVariantIds.join(",");
@@ -778,6 +788,7 @@ function ProdutoPage() {
       cart.add(
         {
           variantId: variant.id,
+          sku: variant.sku,
           productSlug: product.slug,
           productTitle: product.title,
           // Secundária sai com a primária na frente (ex.: "G - Cinza"), para o carrinho mostrar as duas.
@@ -798,7 +809,7 @@ function ProdutoPage() {
         quantity,
       );
       trackMeta("AddToCart", {
-        content_ids: [variant.id],
+        content_ids: [metaContentId({ sku: variant.sku, variantId: variant.id })],
         content_name: product.title,
         content_type: "product",
         value: (variant.price_cents * quantity) / 100,

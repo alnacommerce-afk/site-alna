@@ -295,3 +295,9 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Função de pagamento:** a nota da rodada 3 "NÃO publicada" está superada: a v117 em produção tem o código do cd7377c (ver rodada 4).
 - **Pedido Pix de 01/12:** conferir a diferença de R$ 1,86 antes de cobrar.
 - **Sitemap:** o build regenera do banco e remove as categorias (ver pendência acima).
+
+## Meta Pixel (11/12/2026)
+- **Publicar no Lovable** (o dono publica; só com autorização do Alexander, conforme a tarefa). Depois: abrir a Visão geral de eventos do Meta e conferir PageView, ViewContent, AddToCart e InitiateCheckout em "Eventos de teste" com uma visita real.
+- **Purchase:** confirmar no primeiro pedido pago real (Gerenciador de Eventos). Não foi testado ao vivo.
+- **Cupom ALNA10%OFF (decisão do dono):** existe no banco como cupom manual ativo: 10%, sem valor mínimo, não exibido no site, 8 de 14 usos. Usado em 6 pedidos desde setembro, a maioria com subtotal de R$ 10 a R$ 17 (indício de teste). O cupom automático oficial é 5% a partir de R$ 250. Opções: desativar o ALNA10%OFF ou manter com condição mínima. Nada foi alterado.
+

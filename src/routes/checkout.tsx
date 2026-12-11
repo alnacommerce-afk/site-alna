@@ -15,7 +15,8 @@ function installmentText(totalCents: number, n: number): string {
   return `de ${formatCentsToBRL(perCents)} (última de ${formatCentsToBRL(lastCents)})`;
 }
 import { AUTO_COUPON_CODE, useCart } from "@/lib/cart/cart-context";
-import { trackMeta } from "@/lib/analytics/meta-events";
+import { saveOrderItemsForPurchase, trackMeta } from "@/lib/analytics/meta-events";
+import { metaContentId } from "@/lib/analytics/meta-rules";
 import {
   getSavedCheckoutInfo,
   saveCheckoutInfo,
@@ -96,7 +97,7 @@ function CheckoutPage() {
     if (checkoutTracked.current || items.length === 0) return;
     checkoutTracked.current = true;
     trackMeta("InitiateCheckout", {
-      content_ids: items.map((i) => i.variantId),
+      content_ids: items.map((i) => metaContentId(i)),
       content_type: "product",
       num_items: items.reduce((sum, i) => sum + i.quantity, 0),
       value: subtotalCents / 100,
@@ -397,6 +398,14 @@ function CheckoutPage() {
         city,
         state,
       });
+      // Guarda os itens do pedido para o Purchase (disparado só quando o pagamento for confirmado).
+      if (json.orderId) {
+        saveOrderItemsForPurchase(
+          json.orderId as string,
+          items.map((i) => metaContentId(i)),
+          items.reduce((sum, i) => sum + i.quantity, 0),
+        );
+      }
       clear();
       if (json.invoiceUrl) {
         // Checkout da Asaas: o cliente digita o cartão na página da Asaas. A confirmação vem do webhook.
