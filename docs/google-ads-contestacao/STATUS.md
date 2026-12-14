@@ -2,6 +2,14 @@
 
 **Última atualização:** 10/12/2026 — **5ª CONTESTAÇÃO (ID 6453492924, enviada em 09/12) RECUSADA**, segundo a tela do dono. Texto bruto: `ENTRADAS/2026-12-10-recusa-5a-contestacao.md`. "Ver no site" do Grupo de recursos 1 = `https://store.alna.sale/atacado`. A tela "Conferir problemas" ainda mostra a verificação de 08/10 03:27 (landing page). Achados de 10/12: **alna.cc sem registro DNS** na zona da Hostnet (urgente, ação na Hostnet); `/atacado` responde 200 para AdsBot, AdsBot-Mobile e Googlebot em 0,1–0,4 s, com oferta, condições e CNPJ já no HTML inicial; sitemap 40/40 com 200. Nenhuma contestação nova enviada. (Antes, 09/12: 5ª CONTESTAÇÃO ENVIADA em 09/12/2026; ver `ENVIADA-5a-contestacao-2026-12-09.md`.) **O dono NÃO enviou documento de identidade**: o formulário não tem anexo, e a verificação é pelo link do e-mail de 27/11. Se o item 3 do Campo 1 foi colado, está errado e precisa de correção. Antes: 4ª (6453360872) RECUSADA em 28/11: "phishing: Não concluído"; "Saldo não pago: Concluído". Antes: enviada em 26/11 e em análise (print do dono, 27/11). Histórico anterior: 3ª (6452570506) RECUSADA em 13/10 (~13:53, Brasília); confirmado pelo dono em 14/10.
 
+## Estado vigente (14/12/2026) — decisão do dono sobre o destino da campanha
+- **5ª contestação (ID 6453492924) RECUSADA em 10/12/2026.** Nenhuma contestação em análise no painel; nenhuma enviada depois de 09/12.
+- **URL final da campanha e "Ver no site" do Grupo de recursos 1: `https://store.alna.sale/atacado`. Intocável até a conta voltar** (ou decisão expressa de abandonar o Google Ads). Não redirecionar `/atacado` nem `store.alna.sale/orcamento` para outro domínio: redirecionamento entre domínios na URL final é reprovado pelo Google ("destination mismatch", regra oficial: https://support.google.com/adspolicy/answer/16428020?hl=en).
+- **Nova página:** `https://alna.sale/orcamento`, criada como página própria (não redireciona). Ainda não é destino de nenhuma campanha.
+- **Regra para qualquer contestação futura:** não afirmar que o destino é "sem formulário e sem pedido de dados" se o destino passar a ser `/orcamento` (que tem formulário com dados pessoais).
+- **Calendário:** o lembrete de 20/10/2026 citado mais abaixo está vencido e não vale mais. Reenvio só com fato novo e decisão do dono.
+- **Em aberto:** alna.cc sem registro DNS (ação na Hostnet, pendente desde 10/12).
+
 ## Situação atual
 - Conta **suspensa** (phishing / "página de destino não está funcionando"), desde 08/10/2026 03:27.
 - **1ª contestação** (nº 6452280642, enviada em 08/10/2026): **RECUSADA** em 08/10/2026 11:57. O e-mail do Google diz que pode-se enviar outra com
