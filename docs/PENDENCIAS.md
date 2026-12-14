@@ -1,5 +1,10 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**14/12/2026 — Publicação no Lovable (autorizada pelo dono) e conferência ao vivo.** Commit `c627bf1` no `main` (atacado + selo do kit na grade). Projeto Lovable "SITE ALNA" (`09ab1d1e-…`) estava no commit `c627bf1`; publicação disparada pela API (deployment `f72f5e91-…`, status "pending"; a API não confirma a conclusão).
+- **Verificado ao vivo (14/12):** página da Mesa mostra "R$ 21,30 cada unidade", economia de R$ 4,35 (2%) e "Frete grátis" no kit (lote 2 já está no ar).
+- **NÃO verificado / sem prova:** (1) `store.alna.sale/atacado` ainda mostra o botão antigo "Ver produtos e montar meu pedido" na checagem das 14/12 — refazer a conferência; (2) selo "a partir de R$ X/un no kit" na grade; (3) Bandeja → Mesa pelos relacionados (total R$ 21,73, botão ativo); (4) checkout 1366x768 e 1920x1080, cenários R$ 150 e R$ 250 com CEP; (5) parcelas 1x–12x; (6) busca "rosa"; (7) "a partir de" na grade, busca, relacionados e vitrine; (8) WhatsApp discreto; (9) cookies em sessão limpa.
+- **Fora deste lote:** `npm run` tsc mostra erros de tipo pré-existentes em `src/routes/admin/orcamentos.tsx` (tipos do Supabase), que o build ignora; o build passa.
+
 **14/12/2026 — Página de orçamento /orcamento (no `main`, NÃO publicada no Lovable).** Detalhes em `docs/DECISOES.md` (14/12, orçamento).
 - **Feito no código:** página /orcamento (hero, vantagens, formulário com categorias em acordeão vindas do banco, resumo, popup "Confirma as informações?" com Editar/Enviar, estados de sucesso e erro); link "Orçamento" no cabeçalho da loja, na Home e em /atacado; Admin > Orçamentos (status "novo" por padrão); tabela `orcamentos`; função `submit-quote` publicada (v1).
 - **Verificado de verdade:** `/orcamento` renderiza com categorias do banco; botão desabilitado com a lista do que falta; acordeão fecha o anterior; seleção persiste; máscaras de CEP e telefone; popup com os dados certos; Editar preserva tudo; popup cabe em 375 px sem estouro horizontal; validação e honeypot da função (sem gravar nada); 7 testes unitários da validação; build.
