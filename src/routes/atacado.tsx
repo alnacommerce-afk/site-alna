@@ -125,11 +125,11 @@ function BigCta({ freeShippingText }: { freeShippingText: string }) {
         size="lg"
         className="h-16 w-full rounded-xl bg-gradient-to-r from-[#15803d] to-[#166534] px-8 text-lg font-extrabold shadow-xl shadow-[#15803d]/30 transition-transform hover:scale-[1.02] hover:from-[#166534] hover:to-[#14532d] sm:w-auto sm:min-w-[22rem]"
       >
-        <Link to="/orcamento">
+        <a href="https://alna.sale/orcamento">
           <ShoppingCart className="mr-3 h-6 w-6" />
           Pedir orçamento
           <ArrowRight className="ml-3 h-6 w-6" />
-        </Link>
+        </a>
       </Button>
       <p className="mt-3 text-sm font-semibold text-[#12294f]">
         5% de desconto a partir de R$ 250 · Frete grátis {freeShippingText} · Nota fiscal
@@ -234,9 +234,12 @@ function AtacadoPage() {
         </ol>
         <p>
           Precisa de uma quantidade maior do que a disponível no site? Peça um orçamento na página{" "}
-          <Link to="/orcamento" className="font-semibold text-[#15803d] hover:underline">
+          <a
+            href="https://alna.sale/orcamento"
+            className="font-semibold text-[#15803d] hover:underline"
+          >
             Orçamento
-          </Link>
+          </a>
           .
         </p>
       </LegalSection>
@@ -244,9 +247,12 @@ function AtacadoPage() {
       <LegalSection heading="Orçamento para a sua compra">
         <p>
           Prefere receber uma proposta? Monte o seu pedido na página{" "}
-          <Link to="/orcamento" className="font-semibold text-[#15803d] hover:underline">
+          <a
+            href="https://alna.sale/orcamento"
+            className="font-semibold text-[#15803d] hover:underline"
+          >
             Orçamento
-          </Link>{" "}
+          </a>{" "}
           (sem sair do site) e nosso time responde pelo telefone ou e-mail informado.
         </p>
       </LegalSection>
@@ -337,9 +343,12 @@ function AtacadoPage() {
           </h3>
           <p>
             Sim. Na página{" "}
-            <Link to="/orcamento" className="font-semibold text-[#15803d] hover:underline">
+            <a
+              href="https://alna.sale/orcamento"
+              className="font-semibold text-[#15803d] hover:underline"
+            >
               Orçamento
-            </Link>{" "}
+            </a>{" "}
             você informa o produto e a quantidade desejada, e nosso time responde pelo telefone ou
             e-mail informado.
           </p>

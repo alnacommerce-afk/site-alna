@@ -114,12 +114,12 @@ export function SiteHeader() {
           >
             ATACADO
           </a>
-          <Link
-            to="/orcamento"
+          <a
+            href="https://alna.sale/orcamento"
             className="whitespace-nowrap border-b border-[#12294f]/10 py-3 hover:text-[#15803d] md:border-0 md:py-0"
           >
             ORÇAMENTO
-          </Link>
+          </a>
 
           <Link
             to="/sobre"
