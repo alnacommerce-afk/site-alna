@@ -517,3 +517,4 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 ## 14/12/2026 — Pedido de teste do orçamento (autorizado pelo dono)
 - Um pedido enviado por `submit-quote` com nome "TESTE Orcamento Claude" (id de6fa9b2-377a-44b5-98aa-f292c487001c). O Resend aceitou o e-mail para contato@alna.sale (provider 01a27563-92f2-7b2b-91e4-418c1cc7042f). Recebimento na caixa: ainda não confirmado pelo dono.
 - Linha marcada como `arquivado`. Para apagar: `delete from orcamentos where id = 'de6fa9b2-377a-44b5-98aa-f292c487001c';` (só após o dono confirmar).
+- **Confirmado pelo dono em 14/12/2026:** o e-mail de teste chegou em contato@alna.sale (recebimento real provado).

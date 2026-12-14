@@ -345,3 +345,4 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Em andamento:** prova de recebimento real do e-mail em contato@alna.sale (aguarda autorização do dono para um pedido de teste); publicação no Lovable (aguarda autorização).
 - **Próximo passo:** o dono autorizar o pedido de teste e a publicação; depois registrar o resultado em `docs/PENDENCIAS.md`.
 - **Commits:** ver `git log --grep=orçamento`.
+- **Atualização 14/12 13:30:** o dono confirmou o recebimento do e-mail de teste em contato@alna.sale. Recebimento real provado; pedido de teste ainda arquivado no banco.
