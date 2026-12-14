@@ -1,5 +1,11 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**14/12/2026 — Consolidação de campanhas (aprovada pelo dono; NADA publicado).** Página `alna.sale/orcamento` a construir como página própria; `/atacado` e a URL final do Google Ads ficam intocáveis até a conta voltar (ver `DECISOES.md`, 14/12).
+- **Trava de deploy da Home (a decidir pelo dono):** o Cloudflare Pages publica `alna.sale` a cada push no `main`. Proposta: no painel do Cloudflare, Build > Branch control, desligar "Enable automatic production branch deployments" (referência: https://developers.cloudflare.com/pages/configuration/git-integration/ ; não li a página inteira, então confirmar no painel antes). Assim, push no `main` não muda o ar, e a Home só sobe quando o dono disser "publique". Não verificado no painel (o acesso é do dono).
+- **Já no ar por causa do push anterior:** `alna.sale/orcamento` redireciona para a loja (regra em `home-cloudflare/_redirects`, commit 56ee198). Vai mudar quando a página própria for publicada.
+- **Medições (14/12, desktop, 5x):** Home FCP 160–340 ms, carregamento 133–536 ms; `/atacado` FCP 164–248 ms, carregamento 127–209 ms; `store.alna.sale/orcamento` FCP 256–2056 ms (variável). Mobile ainda não medido.
+- **Em aberto:** alna.cc sem registro DNS (Hostnet, desde 10/12).
+
 **14/12/2026 — Publicação no Lovable (autorizada pelo dono) e conferência ao vivo.** Commit `c627bf1` no `main` (atacado + selo do kit na grade). Projeto Lovable "SITE ALNA" (`09ab1d1e-…`) estava no commit `c627bf1`; publicação disparada pela API (deployment `f72f5e91-…`, status "pending"; a API não confirma a conclusão).
 - **Verificado ao vivo (14/12):** página da Mesa mostra "R$ 21,30 cada unidade", economia de R$ 4,35 (2%) e "Frete grátis" no kit (lote 2 já está no ar).
 - **NÃO verificado / sem prova:** (1) `store.alna.sale/atacado` ainda mostra o botão antigo "Ver produtos e montar meu pedido" na checagem das 14/12 — refazer a conferência; (2) selo "a partir de R$ X/un no kit" na grade; (3) Bandeja → Mesa pelos relacionados (total R$ 21,73, botão ativo); (4) checkout 1366x768 e 1920x1080, cenários R$ 150 e R$ 250 com CEP; (5) parcelas 1x–12x; (6) busca "rosa"; (7) "a partir de" na grade, busca, relacionados e vitrine; (8) WhatsApp discreto; (9) cookies em sessão limpa.
