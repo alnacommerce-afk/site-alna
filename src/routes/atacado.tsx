@@ -125,9 +125,9 @@ function BigCta({ freeShippingText }: { freeShippingText: string }) {
         size="lg"
         className="h-16 w-full rounded-xl bg-gradient-to-r from-[#15803d] to-[#166534] px-8 text-lg font-extrabold shadow-xl shadow-[#15803d]/30 transition-transform hover:scale-[1.02] hover:from-[#166534] hover:to-[#14532d] sm:w-auto sm:min-w-[22rem]"
       >
-        <Link to="/loja" search={{ categoria: undefined }}>
+        <Link to="/orcamento">
           <ShoppingCart className="mr-3 h-6 w-6" />
-          Ver produtos e montar meu pedido
+          Pedir orçamento
           <ArrowRight className="ml-3 h-6 w-6" />
         </Link>
       </Button>
@@ -151,8 +151,8 @@ function AtacadoPage() {
           A ALNA vende para quem compra em volume: lojas, restaurantes, padarias, lanchonetes,
           buffets e revendedores. São utensílios de madeira para cozinha, toalhas de banho e rosto,
           roupas e utilidades domésticas, e as condições abaixo valem para{" "}
-          <strong>todos os produtos do site</strong>. Monte o pedido direto no site ou fale com a
-          gente para quantidades maiores.
+          <strong>todos os produtos do site</strong>. Monte o pedido direto no site ou peça um
+          orçamento para quantidades maiores.
         </p>
         <BigCta freeShippingText={freeShippingText} />
       </LegalSection>
@@ -233,16 +233,10 @@ function AtacadoPage() {
           <li>Finalize com Pix ou cartão. Se precisar de nota fiscal, é só avisar.</li>
         </ol>
         <p>
-          Precisa de uma quantidade maior do que a disponível no site, ou quer conversar sobre uma
-          compra recorrente? Chame a gente no{" "}
-          <a
-            href={WHATSAPP_ATACADO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[#15803d] hover:underline"
-          >
-            WhatsApp
-          </a>
+          Precisa de uma quantidade maior do que a disponível no site? Peça um orçamento na página{" "}
+          <Link to="/orcamento" className="font-semibold text-[#15803d] hover:underline">
+            Orçamento
+          </Link>
           .
         </p>
       </LegalSection>
@@ -342,8 +336,12 @@ function AtacadoPage() {
             Posso comprar uma quantidade maior do que a do site?
           </h3>
           <p>
-            Fale com a gente pelo WhatsApp e informe o produto e a quantidade desejada. Respondemos
-            em horário comercial.
+            Sim. Na página{" "}
+            <Link to="/orcamento" className="font-semibold text-[#15803d] hover:underline">
+              Orçamento
+            </Link>{" "}
+            você informa o produto e a quantidade desejada, e nosso time responde pelo telefone ou
+            e-mail informado.
           </p>
         </div>
       </LegalSection>

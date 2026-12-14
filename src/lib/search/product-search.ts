@@ -1,5 +1,6 @@
 // Busca interna da loja. Módulo puro (sem React nem banco), usado pelo cabeçalho, pela página /loja,
 // pela grade e pela página do produto (preço).
+import { kitView } from "../variant-kits.ts";
 //
 // Para cada produto são indexados: título, nome de cada variação (inclusive a primária que agrupa as
 // secundárias), SKU de produto e de variação, slug, palavras-chave e sinônimos cadastrados.
@@ -29,6 +30,7 @@ export type SearchVariantRow = {
   cover_image_path?: string | null;
   /** Kit (várias unidades da variação base): não é motivo de busca nem tem foto própria. */
   kit_of_variant_id?: string | null;
+  kit_units?: number | null;
 };
 
 export type SearchProductRow = {
@@ -175,6 +177,25 @@ export function cheapestBuyable<T extends SearchVariantRow>(variants: T[]): T | 
  * "A partir de": true quando o preço exibido é o da variação comprável mais barata e existe outra
  * variação comprável mais cara (inclusive kit). Com uma única opção de preço, não há "a partir de".
  */
+/** Menor preço por unidade entre os kits compráveis do produto (ex.: 817 = R$ 8,17); null se não há kit. */
+export function cheapestKitUnitCents<T extends SearchVariantRow>(variants: T[]): number | null {
+  const parentIds = parentIdsOf(variants);
+  const kitRows = variants.map((v) => ({
+    id: v.id,
+    price_cents: Number(v.price_cents ?? 0),
+    kit_of_variant_id: v.kit_of_variant_id ?? null,
+    kit_units: v.kit_units ?? null,
+  }));
+  let best: number | null = null;
+  variants.forEach((v, i) => {
+    const row = kitRows[i];
+    if (!row || !v.kit_of_variant_id || !isBuyableVariant(v, parentIds)) return;
+    const view = kitView(row, kitRows);
+    if (view && (best === null || view.unitCents < best)) best = view.unitCents;
+  });
+  return best;
+}
+
 export function hasPricierBuyable<T extends SearchVariantRow>(variants: T[]): boolean {
   const best = cheapestBuyable(variants);
   if (!best) return false;

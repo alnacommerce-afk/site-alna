@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sellableVariants } from "@/lib/variants";
 import {
   cheapestBuyable,
+  cheapestKitUnitCents,
   hasPricierBuyable,
   matchInfo,
   searchProducts,
@@ -66,6 +67,8 @@ type ProductCard = {
   compareAtPriceCents: number | null;
   /** Há outra variação comprável mais cara: o preço da grade vem com "a partir de". */
   pricierOptions: boolean;
+  /** Menor preço por unidade num kit comprável (selo "a partir de … /un no kit"); null se não há kit. */
+  kitUnitCents: number | null;
   createdAt: string;
   qtyEnabled: boolean;
   qtyOptions: { units: number; active: boolean }[];
@@ -96,7 +99,7 @@ export async function fetchCatalog(): Promise<{
           `id, title, slug, category_id, created_at,
              product_images(storage_path, alt_text, position),
              quantity_options_enabled, product_quantity_options(units, active),
-             product_variants(id, name, sku, parent_variant_id, price_cents, compare_at_price_cents, cost_cents, stock_quantity, cover_image_path)`,
+             product_variants(id, name, sku, parent_variant_id, price_cents, compare_at_price_cents, cost_cents, stock_quantity, cover_image_path, kit_of_variant_id, kit_units)`,
         )
         .eq("status", "published")
         .order("created_at", { ascending: false }),
@@ -127,6 +130,7 @@ export async function fetchCatalog(): Promise<{
         priceCents: cheapest?.price_cents ?? 0,
         compareAtPriceCents: cheapest?.compare_at_price_cents ?? null,
         pricierOptions: hasPricierBuyable(variants),
+        kitUnitCents: cheapestKitUnitCents(variants),
         createdAt: p.created_at,
         qtyEnabled: Boolean(p.quantity_options_enabled),
         qtyOptions: (p.product_quantity_options ?? []) as { units: number; active: boolean }[],
@@ -260,6 +264,11 @@ function ProductGridCard({
             {formatCentsToBRL(product.priceCents)}
           </span>
         </div>
+        {product.kitUnitCents !== null ? (
+          <p className="mt-1 text-[11px] font-semibold text-[#15803d]">
+            a partir de {formatCentsToBRL(product.kitUnitCents)}/un no kit
+          </p>
+        ) : null}
         {freeShippingUnits !== null ? (
           <span className="mt-2 inline-block rounded-full border border-[#15803d] px-2 py-0.5 text-[10px] font-bold text-[#15803d]">
             Frete grátis a partir de {freeShippingUnits} un.
