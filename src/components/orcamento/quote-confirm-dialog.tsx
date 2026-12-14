@@ -6,7 +6,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { DadosOrcamento } from "@/lib/orcamento/validacao";
+import {
+  type DadosOrcamento,
+  formatarCepExibicao,
+  formatarTelefoneExibicao,
+} from "@/lib/orcamento/validacao";
 
 export type EnvioStatus = "editando" | "enviando" | "ok" | "erro";
 
@@ -100,11 +104,11 @@ export function QuoteConfirmDialog({
             </DialogHeader>
             <dl className="mt-2 space-y-2 text-sm">
               <Linha rotulo="Nome" valor={dados.nome.trim()} />
-              <Linha rotulo="Telefone" valor={dados.telefone} />
+              <Linha rotulo="Telefone" valor={formatarTelefoneExibicao(dados.telefone)} />
               <Linha rotulo="E-mail" valor={dados.email.trim()} />
               <Linha
                 rotulo="Cidade/UF/CEP"
-                valor={`${dados.cidade.trim()}/${dados.uf} · CEP ${dados.cep}`}
+                valor={`${dados.cidade.trim()}/${dados.uf} · CEP ${formatarCepExibicao(dados.cep)}`}
               />
               {dados.observacoes.trim() ? (
                 <Linha rotulo="Observações" valor={dados.observacoes.trim()} />

@@ -7,6 +7,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatarCepExibicao, formatarTelefoneExibicao } from "@/lib/orcamento/validacao";
 import {
   Select,
   SelectContent,
@@ -158,7 +159,7 @@ function OrcamentosPage() {
               <dl className="grid gap-1 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="inline font-medium">Telefone: </dt>
-                  <dd className="inline">{r.telefone}</dd>
+                  <dd className="inline">{formatarTelefoneExibicao(r.telefone)}</dd>
                 </div>
                 <div>
                   <dt className="inline font-medium">E-mail: </dt>
@@ -171,7 +172,7 @@ function OrcamentosPage() {
                 <div>
                   <dt className="inline font-medium">Endereço: </dt>
                   <dd className="inline">
-                    {r.cidade}/{r.uf} · CEP {r.cep}
+                    {r.cidade}/{r.uf} · CEP {formatarCepExibicao(r.cep)}
                   </dd>
                 </div>
               </dl>

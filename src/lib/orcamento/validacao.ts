@@ -71,6 +71,23 @@ export function maskCep(valor: string): string {
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
 }
 
+/**
+ * Exibição para leitura (e-mail, popup, Admin). Não altera o valor salvo no banco.
+ * CEP: "88352553" → "88352-553". Telefone: 11 dígitos → "(51) 99491-1125"; 10 → "(51) 3333-4444".
+ * Se o valor não tiver o tamanho esperado, volta como foi digitado.
+ */
+export function formatarCepExibicao(valor: string): string {
+  const d = somenteDigitos(valor);
+  return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : valor;
+}
+
+export function formatarTelefoneExibicao(valor: string): string {
+  const d = somenteDigitos(valor);
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return valor;
+}
+
 export function telefoneValido(valor: string): boolean {
   return /^[1-9][1-9]\d{8,9}$/.test(somenteDigitos(valor));
 }

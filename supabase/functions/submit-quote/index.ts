@@ -33,6 +33,20 @@ function esc(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 }
 
+// Exibição para leitura (o banco guarda o valor como veio, só dígitos).
+// CEP: XXXXX-XXX. Telefone: (XX) 9XXXX-XXXX (11 dígitos) ou (XX) XXXX-XXXX (10 dígitos).
+function formatarCep(value: string): string {
+  const d = value.replace(/\D/g, "");
+  return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : value;
+}
+
+function formatarTelefone(value: string): string {
+  const d = value.replace(/\D/g, "");
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return value;
+}
+
 function onlyDigits(value: unknown): string {
   return typeof value === "string" ? value.replace(/\D/g, "") : "";
 }
@@ -205,8 +219,8 @@ Deno.serve(async (req) => {
         <p>Segue o orçamento do cliente ${esc(d.nome)}</p>
         <ul>
           <li>Nome do cliente = ${esc(d.nome)}</li>
-          <li>Endereço = ${esc(d.cidade)}/${esc(d.uf)} · CEP ${esc(d.cep)}</li>
-          <li>Telefone = ${esc(d.telefone)}</li>
+          <li>Endereço = ${esc(d.cidade)}/${esc(d.uf)} · CEP ${esc(formatarCep(d.cep))}</li>
+          <li>Telefone = ${esc(formatarTelefone(d.telefone))}</li>
           <li>E-mail = ${esc(d.email)}</li>
           <li>Produtos de interesse =<ul>${linhasProdutos}</ul></li>
           ${d.observacoes ? `<li>Observações = ${esc(d.observacoes)}</li>` : ""}

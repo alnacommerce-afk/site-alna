@@ -409,10 +409,10 @@ export function QuoteForm() {
         </p>
 
         <p className="text-xs leading-relaxed text-[#12294f]/65">
-          Ao enviar, você autoriza a ALNA a usar seus dados para responder este orçamento, conforme
-          a{" "}
+          Ao enviar, você autoriza a ALNA a usar seus dados apenas para responder a este orçamento.
+          Você não receberá e-mails de marketing.{" "}
           <a href="/politica-de-privacidade" className="underline">
-            Política de Privacidade
+            Veja a Política de Privacidade
           </a>
           .
         </p>
