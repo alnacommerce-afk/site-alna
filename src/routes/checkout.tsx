@@ -9,9 +9,9 @@ import { useSiteSettings } from "@/lib/site-data";
 import { checkoutTotals, loadAccountRates } from "@/lib/payment-fees";
 import { installmentDisplayCents } from "@/lib/installments";
 
-/** Texto de uma opção de parcelamento, simples: "de R$ 14,25" (sem "última de"; o total fica visível no resumo). */
+/** Texto de uma opção de parcelamento: "de R$ 14,25 · total R$ 171,00" (sem "última de"; o total exato fica ao lado). */
 function installmentText(totalCents: number, n: number): string {
-  return `de ${formatCentsToBRL(installmentDisplayCents(totalCents, n))}`;
+  return `de ${formatCentsToBRL(installmentDisplayCents(totalCents, n))} · total ${formatCentsToBRL(totalCents)}`;
 }
 
 import { AUTO_COUPON_CODE, useCart } from "@/lib/cart/cart-context";
@@ -421,11 +421,32 @@ function CheckoutPage() {
     }
   }
 
+  // Botão "Finalizar pedido" com o total e o aviso do que falta. Aparece no fim do pagamento (celular)
+  // e dentro do resumo (computador), para ficar na primeira tela junto do total.
+  const finalizarBlock = (visibility: string) => (
+    <div className={`space-y-2 ${visibility}`}>
+      <Button
+        onClick={handleSubmit}
+        disabled={submitting || missingFields.length > 0}
+        className="mt-2 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
+      >
+        {submitting
+          ? "Processando..."
+          : displayTotalCents != null
+            ? `Finalizar pedido · ${formatCentsToBRL(displayTotalCents)}`
+            : "Finalizar pedido"}
+      </Button>
+      {!submitting && missingFields.length > 0 ? (
+        <p className="text-center text-xs text-destructive">Falta preencher: {missingText}.</p>
+      ) : null}
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-white">
       <SiteHeader />
 
-      <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-5xl px-4 py-10">
         <h1 className="text-2xl font-bold text-[#12294f]">Finalizar compra</h1>
 
         {!cartReady ? (
@@ -433,8 +454,10 @@ function CheckoutPage() {
         ) : items.length === 0 ? (
           <p className="mt-8 text-sm text-muted-foreground">Seu carrinho está vazio.</p>
         ) : (
-          <div className="mt-8 space-y-8">
-            <section className="space-y-4">
+          // No computador: dados, endereço e pagamento à esquerda; resumo com total e botão final fixo à direita,
+          // na primeira tela. No celular: uma coluna, na ordem de sempre.
+          <div className="mt-8 space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-10 lg:space-y-0">
+            <section className="space-y-4 lg:col-start-1 lg:row-start-1">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[#12294f]">
                 Seus dados
               </h2>
@@ -495,7 +518,7 @@ function CheckoutPage() {
               </div>
             </section>
 
-            <section className="space-y-4">
+            <section className="space-y-4 lg:col-start-1 lg:row-start-2">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[#12294f]">
                 Endereço de entrega
               </h2>
@@ -581,7 +604,7 @@ function CheckoutPage() {
               </div>
             </section>
 
-            <section className="space-y-3 rounded-lg border border-[#12294f]/10 p-4">
+            <section className="space-y-3 rounded-lg border border-[#12294f]/10 p-4 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:sticky lg:top-4">
               <button
                 type="button"
                 onClick={() => setSummaryOpen((open) => !open)}
@@ -675,9 +698,10 @@ function CheckoutPage() {
                   </div>
                 </div>
               ) : null}
+              {finalizarBlock("hidden lg:block")}
             </section>
 
-            <section className="space-y-4 rounded-lg border border-[#12294f]/10 p-5">
+            <section className="space-y-4 rounded-lg border border-[#12294f]/10 p-5 lg:col-start-1 lg:row-start-3">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[#12294f]">
                 Forma de pagamento
               </h2>
@@ -800,22 +824,7 @@ function CheckoutPage() {
                 </div>
               ) : null}
 
-              <Button
-                onClick={handleSubmit}
-                disabled={submitting || missingFields.length > 0}
-                className="mt-2 w-full bg-[#15803d] text-base font-bold hover:bg-[#15803d]/90"
-              >
-                {submitting
-                  ? "Processando..."
-                  : displayTotalCents != null
-                    ? `Finalizar pedido · ${formatCentsToBRL(displayTotalCents)}`
-                    : "Finalizar pedido"}
-              </Button>
-              {!submitting && missingFields.length > 0 ? (
-                <p className="text-center text-xs text-destructive">
-                  Falta preencher: {missingText}.
-                </p>
-              ) : null}
+              {finalizarBlock("lg:hidden")}
             </section>
           </div>
         )}

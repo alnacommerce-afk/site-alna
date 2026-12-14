@@ -1,20 +1,17 @@
-import { MessageCircle } from "lucide-react";
-
 import { formatCentsToBRL } from "@/lib/money";
 import type { QuantityOptionView } from "@/lib/quantity-options";
 
 // Opções de compra em quantidade na página do produto. Os selos e o preço vêm de
 // buildQuantityOptionViews (lib/quantity-options.ts), nunca de texto fixo do produto.
+// Sem cotação pelo WhatsApp: o cliente compra direto pelo site.
 export function QuantityOptionsPicker({
   views,
   selectedUnits,
   onSelect,
-  whatsappHref,
 }: {
   views: QuantityOptionView[];
   selectedUnits: number;
   onSelect: (units: number) => void;
-  whatsappHref: (view: QuantityOptionView) => string;
 }) {
   if (views.length === 0) return null;
 
@@ -74,17 +71,6 @@ export function QuantityOptionsPicker({
                 ) : null}
               </div>
 
-              {view.quoteOnWhatsapp ? (
-                <a
-                  href={whatsappHref(view)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border-2 border-[#15803d] bg-white px-3 py-2 text-xs font-bold text-[#15803d] hover:bg-[#15803d]/5"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  Cotar no WhatsApp
-                </a>
-              ) : null}
             </div>
           );
         })}

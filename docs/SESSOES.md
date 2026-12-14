@@ -334,3 +334,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Testes:** 6 unitários (node --test) passam; `tsc` sem erro novo (25 erros que já existiam); build (`vite build`) passa. Navegador: ViewContent, AddToCart, InitiateCheckout e PageView conferidos na fila do fbq; consentimento recusado verificado.
 - **Não feito:** nenhuma publicação. Nenhum pedido de teste foi feito.
 
+
+## 14/12/2026 — Lote 2 da alna.sale (código, sem publicar)
+- **Feito:** correção da Mesa Bandeja (seleção de variação ao trocar de produto); parcelas com total ao lado; checkout em duas colunas (total na primeira tela); kits com preço por unidade e economia; selos de frete e 5% por opção; "a partir de" onde há divergência; WhatsApp discreto (faixa verde do rodapé removida, cotação pelo WhatsApp removida).
+- **Verificado:** navegação Bandeja → Mesa no desenvolvimento (MESA marcada, R$ 21,73); checkout 1366x768 com total e botão na primeira tela; testes (44) e build.
+- **Não verificado:** cenários de R$ 150 e R$ 250 com CEP (frete e 5% dependem de CEP e carrinho); 1920x1080; visual em produção (não publicado).

@@ -112,7 +112,9 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void } = {}) {
                         {item.title}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {item.match.label ? `${item.match.label} · ${formatCentsToBRL(price)}` : `a partir de ${formatCentsToBRL(price)}`}
+                        {item.match.label
+                          ? `${item.match.label} · ${formatCentsToBRL(price)}`
+                          : `${item.pricier ? "a partir de " : ""}${formatCentsToBRL(price)}`}
                       </span>
                     </span>
                   </Link>

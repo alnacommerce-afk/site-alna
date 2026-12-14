@@ -59,7 +59,7 @@ p,h1,h2{margin:0}
 .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border:1px solid #e2e8f0;border-radius:.5rem;background:#fff;color:#12294f;cursor:pointer}
 .acts{display:flex;align-items:center;gap:.5rem;margin-left:auto}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:9999px;font-size:1.25rem}.iconbtn:hover{background:#f1f5f9}
-.wa{display:inline-flex;align-items:center;gap:.4rem;background:#22c55e;color:#fff;padding:.5rem .875rem;border-radius:.375rem;font-size:.8125rem;font-weight:700}.wa:hover{background:#16a34a}.wa-logo{display:none}
+.wa{display:inline-flex;align-items:center;gap:.4rem;background:#fff;color:#12294f;border:1px solid #e2e8f0;padding:.4rem .7rem;border-radius:.375rem;font-size:.8125rem;font-weight:600}.wa:hover{background:#f8fafc}.wa-logo{display:none}.wa .ic{color:#25d366}
 .cats{border-top:1px solid #e2e8f0;background:#fff}.cats-in{display:flex;justify-content:space-between;gap:.75rem;overflow-x:auto;padding:.5rem .75rem;font-size:.75rem;font-weight:600;color:#12294f;max-width:72rem;margin:0 auto}.cats a{white-space:nowrap}.cats a:hover{color:#15803d}
 @media(min-width:768px){.cats-in{justify-content:flex-start;gap:1.5rem;padding:.5rem 1rem;font-size:.875rem}}
 @media(min-width:768px){.nav{display:flex;flex-direction:row;gap:1.25rem;order:0;width:auto;margin-left:1.5rem;padding:0;border-top:0}.nav a{padding:.25rem 0;border-bottom:2px solid transparent}.nav a:hover{border-color:#16a34a;color:inherit}.menu-btn{display:none}.acts{margin-left:auto}}
@@ -492,6 +492,8 @@ p,h1,h2{margin:0}
  function sellable(p){var v=p.product_variants||[];var kids=v.filter(function(x){return x.parent_variant_id;});var pool=kids.length?kids:v;return pool.filter(function(x){return x.stock_quantity>0&&x.price_cents>0;});}
  function firstImg(p){var a=(p.product_images||[]).slice().sort(function(x,y){return x.position-y.position;});return a[0]||null;}
  function minPrice(p){return Math.min.apply(null,sellable(p).map(function(x){return x.price_cents;}));}
+ // "a partir de" só quando existe opção comprável mais cara que o preço mostrado (mesma regra da loja).
+ function pricierOf(p){var m=minPrice(p);return sellable(p).some(function(x){return x.price_cents>m;});}
 
  function renderGrid(){
   var box=document.getElementById('gridp'); if(!box)return;
@@ -506,7 +508,8 @@ p,h1,h2{margin:0}
       var kits=sellable(p).filter(function(x){return x.kit_units>1;});
       var pu=kits.length?Math.min.apply(null,kits.map(function(x){return x.price_cents/x.kit_units;})):null;
       var puHtml=pu!=null&&pu<min?'<span class="pu">ou '+money(Math.round(pu))+' por unidade no kit</span>':'';
-      html.push('<a class="pc" href="'+STORE+'/produto/'+esc(p.slug)+'"><div class="im"><img src="'+src(im.storage_path)+'" alt="'+esc(im.alt_text||p.title)+'" width="400" height="400" loading="lazy" decoding="async"></div><div class="tx"><span class="t">'+esc(p.title)+'</span><span class="p"><small>a partir de </small>'+money(min)+'</span>'+puHtml+fg+'</div></a>');
+      var pricier=pricierOf(p);
+      html.push('<a class="pc" href="'+STORE+'/produto/'+esc(p.slug)+'"><div class="im"><img src="'+src(im.storage_path)+'" alt="'+esc(im.alt_text||p.title)+'" width="400" height="400" loading="lazy" decoding="async"></div><div class="tx"><span class="t">'+esc(p.title)+'</span><span class="p">'+(pricier?'<small>a partir de </small>':'')+money(min)+'</span>'+puHtml+fg+'</div></a>');
     });
     box.innerHTML=html.length?html.join(''):'<p>Nenhum produto disponível agora. <a href="'+STORE+'/loja">Ver a loja</a></p>';
   }).catch(function(){ box.innerHTML='<p>Não foi possível carregar os produtos agora. <a href="'+STORE+'/loja">Ver a loja</a></p>'; });
@@ -535,7 +538,7 @@ p,h1,h2{margin:0}
     sug.innerHTML=res.length?res.map(function(h){
       var p=h.p,v=h.v,im=firstImg(p);
       var href=STORE+'/produto/'+esc(p.slug)+(v?'?variante='+encodeURIComponent(v.id):'');
-      var price=v?money(v.price_cents):'a partir de '+money(minPrice(p));
+      var price=v?money(v.price_cents):(pricierOf(p)?'a partir de ':'')+money(minPrice(p));
       return '<a href="'+href+'">'+(im?'<img src="'+src(im.storage_path)+'" alt="" width="40" height="40" loading="lazy">':'')+'<span>'+esc(p.title)+(v?' · '+esc(v.name):'')+' · '+price+'</span></a>';
     }).join(''):'<p>Nenhum produto encontrado. Tente outro termo ou pressione Enter para ver a loja.</p>';
     sug.classList.add('open');

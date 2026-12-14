@@ -4,7 +4,12 @@ import { ChevronDown } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { sellableVariants } from "@/lib/variants";
-import { cheapestBuyable, matchInfo, searchProducts } from "@/lib/search/product-search";
+import {
+  cheapestBuyable,
+  hasPricierBuyable,
+  matchInfo,
+  searchProducts,
+} from "@/lib/search/product-search";
 import { thumbnailUrlFor, useSearchIndex } from "@/lib/search/search-index";
 import { formatCentsToBRL } from "@/lib/money";
 import heroAmbassador from "@/assets/brand/hero-ambassador-cutout.png";
@@ -59,6 +64,8 @@ type ProductCard = {
   thumbnailAlt: string;
   priceCents: number;
   compareAtPriceCents: number | null;
+  /** Há outra variação comprável mais cara: o preço da grade vem com "a partir de". */
+  pricierOptions: boolean;
   createdAt: string;
   qtyEnabled: boolean;
   qtyOptions: { units: number; active: boolean }[];
@@ -119,6 +126,7 @@ export async function fetchCatalog(): Promise<{
         thumbnailAlt: thumbnail?.alt_text ?? p.title,
         priceCents: cheapest?.price_cents ?? 0,
         compareAtPriceCents: cheapest?.compare_at_price_cents ?? null,
+        pricierOptions: hasPricierBuyable(variants),
         createdAt: p.created_at,
         qtyEnabled: Boolean(p.quantity_options_enabled),
         qtyOptions: (p.product_quantity_options ?? []) as { units: number; active: boolean }[],
@@ -248,6 +256,7 @@ function ProductGridCard({
             </span>
           ) : null}
           <span className="text-sm font-bold text-[#12294f]">
+            {product.pricierOptions && !match?.priceCents ? "a partir de " : ""}
             {formatCentsToBRL(product.priceCents)}
           </span>
         </div>

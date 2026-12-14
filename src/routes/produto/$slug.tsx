@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
 import { sellableVariants } from "@/lib/variants";
-import { cheapestBuyable } from "@/lib/search/product-search";
+import { cheapestBuyable, hasPricierBuyable } from "@/lib/search/product-search";
+import { kitView } from "@/lib/variant-kits";
+import { QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-options";
 import { useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
 import { metaContentId } from "@/lib/analytics/meta-rules";
@@ -17,7 +19,7 @@ import { QuantityOptionsPicker } from "@/components/site/quantity-options-picker
 import { useSiteSettings } from "@/lib/site-data";
 import { useStoreInfo } from "@/lib/store-info";
 import { freeShippingFrom } from "@/lib/free-shipping-setting";
-import { buildQuantityOptionViews, buildQuoteWhatsappUrl } from "@/lib/quantity-options";
+import { buildQuantityOptionViews } from "@/lib/quantity-options";
 import { SiteHeader } from "@/components/site/site-header";
 import { HeaderSearch } from "@/components/site/header-search";
 import { FreeShippingBanner, VerCarrinhoButton } from "@/components/site/free-shipping-progress";
@@ -54,6 +56,8 @@ type VariantRow = {
   stock_quantity: number;
   parent_variant_id?: string | null;
   cover_image_path?: string | null;
+  kit_of_variant_id?: string | null;
+  kit_units?: number | null;
 };
 type ReviewRow = {
   id: string;
@@ -221,7 +225,7 @@ export const Route = createFileRoute("/produto/$slug")({
          product_images(id, storage_path, alt_text, position),
          quantity_options_enabled,
          product_quantity_options(id, units, active),
-         product_variants(id, name, price_cents, compare_at_price_cents, sku, stock_quantity, gtin_ean, parent_variant_id, cover_image_path)`,
+         product_variants(id, name, price_cents, compare_at_price_cents, sku, stock_quantity, gtin_ean, parent_variant_id, cover_image_path, kit_of_variant_id, kit_units)`,
       )
       .eq("slug", params.slug)
       .eq("status", "published")
@@ -371,6 +375,7 @@ function RelatedProductCard({ product }: { product: RelatedRow }) {
           {product.title}
         </p>
         <p className="mt-2 text-sm font-bold text-[#12294f]">
+          {hasPricierBuyable(product.product_variants ?? []) ? "a partir de " : ""}
           {formatCentsToBRL(cheapest?.price_cents ?? 0)}
         </p>
       </div>
@@ -510,7 +515,40 @@ function FreeShippingChip() {
   );
 }
 
+// Ao trocar de produto sem recarregar a página (link "relacionados"), o TanStack reaproveita o componente e o
+// estado da variação do produto anterior ficava órfão: a página abria com nada marcado e total R$ 0,00.
+// A chave por slug remonta a página a cada produto, então a seleção inicial é sempre a do produto atual.
+// Selo "5% OFF automático" nas opções a partir de R$ 250 (o cupom é aplicado sozinho no carrinho).
+function AutoOffChip() {
+  return (
+    <span className="rounded-full border border-[#12294f] px-2 py-0.5 text-[10px] font-bold text-[#12294f]">
+      5% OFF automático
+    </span>
+  );
+}
+
+// Kit (ex.: 10 unidades): preço de cada unidade e economia versus comprar as unidades avulsas.
+function KitLines({ variant, variants }: { variant: VariantRow; variants: VariantRow[] }) {
+  const view = kitView(variant, variants);
+  if (!view) return null;
+  return (
+    <span className="flex flex-col items-start gap-0.5 text-[11px] text-muted-foreground">
+      <span>{formatCentsToBRL(view.unitCents)} cada unidade</span>
+      {view.savingsCents > 0 ? (
+        <span className="font-semibold text-[#15803d]">
+          Economia de {formatCentsToBRL(view.savingsCents)} ({view.savingsPct}%) vs. unidade avulsa
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function ProdutoPage() {
+  const { slug } = Route.useParams();
+  return <ProdutoPageContent key={slug} />;
+}
+
+function ProdutoPageContent() {
   const store = useStoreInfo();
   const { product, extras } = Route.useLoaderData();
   const requestedVariantId = Route.useSearch().variante;
@@ -1086,7 +1124,11 @@ function ProdutoPage() {
                         <span className="text-xs text-muted-foreground">
                           {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
                         </span>
-                        {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
+                        <KitLines variant={v} variants={variants} />
+                        <span className="flex flex-wrap gap-1">
+                          {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
+                          {v.price_cents >= QUANTITY_COUPON_MIN_CENTS ? <AutoOffChip /> : null}
+                        </span>
                       </label>
                     );
                   })}
@@ -1116,7 +1158,11 @@ function ProdutoPage() {
                       <span className="flex-1">{v.name}</span>
                       <span className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
                         {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
-                        {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
+                        <KitLines variant={v} variants={variants} />
+                        <span className="flex flex-wrap justify-end gap-1">
+                          {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
+                          {v.price_cents >= QUANTITY_COUPON_MIN_CENTS ? <AutoOffChip /> : null}
+                        </span>
                       </span>
                     </label>
                   );
@@ -1187,15 +1233,6 @@ function ProdutoPage() {
             views={quantityViews}
             selectedUnits={quantity}
             onSelect={(units) => setQuantity(units)}
-            whatsappHref={(view) =>
-              buildQuoteWhatsappUrl({
-                whatsappUrl: store.whatsappUrl,
-                productTitle: product?.title ?? "",
-                variantLabel: selectedLabel || null,
-                units: view.units,
-                totalCents: view.totalCents,
-              })
-            }
           />
 
           <div className="mt-5 flex items-center gap-3">

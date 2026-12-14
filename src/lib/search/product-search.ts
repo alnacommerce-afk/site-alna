@@ -49,6 +49,8 @@ export type SearchEntry = {
   slug: string;
   thumbnailPath: string | null;
   priceCents: number;
+  /** Há variação comprável mais cara que o preço exibido ("a partir de"). */
+  pricier: boolean;
   fields: { kind: FieldKind; text: string; words: string[] }[];
   /** Nomes que podem ser indicados como motivo do resultado: linha (primária) e variações compráveis. */
   candidates: {
@@ -73,6 +75,8 @@ export type SearchHit = {
   matchedImagePath: string | null;
   /** Preço da variação que casou (o card mostra o preço dela). */
   matchedPriceCents: number | null;
+  /** Sem variação que casou: o preço é o mais barato do produto, e pode haver opções mais caras ("a partir de"). */
+  pricier: boolean;
 };
 
 type FieldKind = "title" | "variant" | "keyword" | "code";
@@ -167,6 +171,19 @@ export function cheapestBuyable<T extends SearchVariantRow>(variants: T[]): T | 
   return best;
 }
 
+/**
+ * "A partir de": true quando o preço exibido é o da variação comprável mais barata e existe outra
+ * variação comprável mais cara (inclusive kit). Com uma única opção de preço, não há "a partir de".
+ */
+export function hasPricierBuyable<T extends SearchVariantRow>(variants: T[]): boolean {
+  const best = cheapestBuyable(variants);
+  if (!best) return false;
+  const parentIds = parentIdsOf(variants);
+  return variants.some(
+    (v) => isBuyableVariant(v, parentIds) && Number(v.price_cents) > Number(best.price_cents),
+  );
+}
+
 /** Texto curto para indicar o motivo do resultado, ex.: "Linha: Toalha Collore" ou "Variação: Azul". */
 export function matchedLabel(hit: {
   matchedVariant: string | null;
@@ -257,6 +274,7 @@ export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
       slug: p.slug,
       thumbnailPath: images[0]?.storage_path ?? null,
       priceCents: Number(best.price_cents),
+      pricier: hasPricierBuyable(variants),
       fields,
       candidates: [...lines, ...leaves].filter((c) => c.words.length > 0),
       titleNorm: normalizeText(p.title),
@@ -318,6 +336,7 @@ export function searchProducts(index: SearchEntry[], query: string): SearchHit[]
         matchedVariantId,
         matchedImagePath,
         matchedPriceCents,
+        pricier: entry.pricier,
       },
       order,
       exact,
