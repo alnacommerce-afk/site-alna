@@ -38,6 +38,18 @@ async function main() {
     process.exit(0);
   }
 
+  // Categorias (/loja/<slug>): sem elas o sitemap perde as páginas de categoria a cada regeneração.
+  const { data: categories, error: catError } = await supabase.from("categories").select("slug");
+  if (catError) {
+    console.error("[generate-sitemap] Falha ao consultar categorias — mantendo o sitemap.xml existente.", catError);
+    process.exit(0);
+  }
+  const categoryUrls = (categories ?? []).map((c) => ({
+    loc: `${SITE_URL}/loja/${c.slug}`,
+    changefreq: "weekly",
+    priority: "0.9",
+  }));
+
   const productUrls = (products ?? []).map((p) => ({
     loc: `${SITE_URL}/produto/${p.slug}`,
     lastmod: p.updated_at ? new Date(p.updated_at).toISOString().slice(0, 10) : undefined,
@@ -45,7 +57,7 @@ async function main() {
     priority: "0.8",
   }));
 
-  const allUrls = [...staticUrls, ...productUrls];
+  const allUrls = [...staticUrls, ...categoryUrls, ...productUrls];
   const body = allUrls
     .map(
       (u) =>

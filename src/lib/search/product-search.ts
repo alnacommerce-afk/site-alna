@@ -27,6 +27,8 @@ export type SearchVariantRow = {
   stock_quantity: number | null;
   /** Foto própria da variação (caminho no bucket product-media). Vazio = usa a foto do produto. */
   cover_image_path?: string | null;
+  /** Kit (várias unidades da variação base): não é motivo de busca nem tem foto própria. */
+  kit_of_variant_id?: string | null;
 };
 
 export type SearchProductRow = {
@@ -215,9 +217,9 @@ export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
     for (const k of keywords) add("keyword", k);
     for (const v of variants) {
       const isParent = parentIds.has(v.id);
-      const buyable = isBuyableVariant(v, parentIds);
+      const buyable = isBuyableVariant(v, parentIds) && !v.kit_of_variant_id;
       if (isParent || buyable) add("variant", v.name);
-      if (isParent || buyable) add("code", v.sku);
+      if ((isParent || buyable) && v.sku) add("code", v.sku);
     }
 
     // Linha (primária) vem antes das variações: "collore" indica a linha, não uma cor com SKU TOA_COLLORE_*.
@@ -235,7 +237,8 @@ export function buildSearchIndex(rows: SearchProductRow[]): SearchEntry[] {
           coverPath: null,
           priceCents: null,
         });
-      } else if (isBuyableVariant(v, parentIds)) {
+      } else if (isBuyableVariant(v, parentIds) && !v.kit_of_variant_id) {
+        // Kit fica de fora: a cor "Rosa" deve mostrar a foto e o preço da unidade, não de "Rosa · 5 unid".
         leaves.push({
           id: v.id,
           name,

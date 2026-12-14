@@ -634,3 +634,13 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Motivo:** a tela só atualizava a linha editada, então o kit mostrava valor antigo até recarregar; e o campo do kit aceitava número digitado à mão, contrariando o cálculo `floor(base ÷ unidades)`.
 - **Código:** `src/routes/admin/estoque/index.tsx`. Recarrega a lista depois de cada salvamento, ao voltar o foco da janela e a cada 30 s. Kits são lidos de `kit_of_variant_id` / `kit_units`. O banco (trigger `sync_kit_stock`, migração `20261210000000_variacao_com_kit.sql`) não mudou.
 - **Verificação:** tsc sem erros novos; build passa. Não testei a tela logada (admin exige login).
+
+## 14/12/2026 — Lote de ajustes na alna.sale (parcial, sem publicar)
+- **Busca por cor (item 1):** kits não entram mais como motivo do resultado (`src/lib/search/product-search.ts`, `search-index.ts`). "Rosa" passa a mostrar a foto e o preço da unidade (R$ 34,97), não do kit "Rosa · 5 unid". Teste novo em `product-search.test.ts` (21 passam).
+- **"cabos" e "pedreiro" (item 1):** não existe no banco produto "Cabos de Madeira para Colher de Pedreiro". Existe só "Cabo para Espeto de Churrasco". Nada a indexar até o produto ser cadastrado ou o nome exato ser informado.
+- **Bandeja (item 2):** não reproduzida. Em desenvolvimento e em produção, abre com "Bandeja 1unid" marcada e total R$ 21,73. Falta o passo exato que gerou R$ 0,00 (carrinho, link com ?variante=, CEP ou outra ação).
+- **Sitemap (item 10):** `scripts/generate-sitemap.mjs` passa a incluir as categorias da tabela `categories` (cozinha, toalhas, roupas, ferramentas). Antes, a regeneração as tirava do arquivo.
+- **Cookies (item 4):** já conforme. Marketing começa desmarcado (`cookie-consent-banner.tsx`) e o pixel só carrega com consentimento.
+- **Rodapé com CNPJ e razão social (item 8):** já vem da configuração (`site_settings`: CNPJ 57.135.009/0001-27, ALNA COMMERCE LTDA).
+- **Parcelas (item 9):** a Asaas soma exatamente o total. O valor mostrado (arredondado para cima) pode não bater com a soma dos valores exibidos, como já registrado.
+- **Pendentes:** checkout desktop com total na primeira dobra (3), kits com preço por unidade e economia (5), preço "a partir de" (6), WhatsApp discreto (7).

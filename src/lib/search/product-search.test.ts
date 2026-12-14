@@ -284,3 +284,24 @@ test("busca só pelo título não traz variação nem foto de variação", () =>
   assert.equal(hit.matchedVariantId, null);
   assert.equal(hit.matchedImagePath, null);
 });
+
+test("busca por cor mostra a unidade (foto e preço), nunca o kit daquela cor", () => {
+  const index = buildSearchIndex([
+    {
+      id: "toalha",
+      title: "Toalha de Banho Banhão 500g 100% Algodão Gigante 80x150",
+      slug: "toalha-colore-500g-80x150",
+      product_images: [{ storage_path: "principal.jpg", position: 0 }],
+      product_variants: [
+        { id: "pai", name: "Toalha Collore", sku: null, parent_variant_id: null, price_cents: 3476, cost_cents: 1890, stock_quantity: 100 },
+        { id: "rosa", name: "Rosa", sku: "TOA_COLLORE_1_ROSA", parent_variant_id: "pai", price_cents: 3497, cost_cents: 1890, stock_quantity: 100, cover_image_path: "rosa.jpg" },
+        { id: "rosa-kit", name: "Rosa · 5 unid", sku: null, parent_variant_id: "pai", price_cents: 17135, cost_cents: 9450, stock_quantity: 20, kit_of_variant_id: "rosa" },
+      ],
+    },
+  ]);
+  const [hit] = searchProducts(index, "rosa");
+  assert.ok(hit);
+  assert.equal(hit.matchedVariantId, "rosa");
+  assert.equal(hit.matchedPriceCents, 3497);
+  assert.equal(hit.matchedImagePath, "rosa.jpg");
+});
