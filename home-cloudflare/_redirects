@@ -16,3 +16,4 @@
 /termos-de-uso https://store.alna.sale/termos-de-uso 301
 /admin https://store.alna.sale/admin 301
 /admin/* https://store.alna.sale/admin/:splat 301
+/orcamento https://store.alna.sale/orcamento 301

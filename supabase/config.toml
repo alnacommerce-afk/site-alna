@@ -32,6 +32,10 @@ verify_jwt = false
 [functions.send-test-email]
 verify_jwt = true
 
+# Public: pedido de orçamento (/orcamento). Honeypot + limite por IP/e-mail dentro da função.
+[functions.submit-quote]
+verify_jwt = false
+
 # Public read-only product feed for Meta Commerce Manager (only what the storefront already shows).
 [functions.meta-catalog-feed]
 verify_jwt = false

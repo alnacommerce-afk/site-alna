@@ -1,5 +1,11 @@
 # Mudanças de banco aplicadas direto no Supabase (fora de `supabase/migrations/`)
 
+## 14/12/2026 — Tabela `orcamentos` + função `submit-quote` (página /orcamento)
+- **Migração `orcamentos_pedido_site`:** tabela `public.orcamentos` (id, created_at, status `novo|em_contato|concluido|arquivado`, nome, telefone, email, cidade, uf, cep, observacoes, itens jsonb, consentimento_at, ip_hash, email_status `pendente|enviado|falhou`, email_error, email_sent_at). RLS ligado: sem política para anônimo; admin lê, atualiza e apaga (`has_role(auth.uid(),'admin')`). Índices em created_at, (ip_hash, created_at) e (email, created_at).
+- **Função `submit-quote` v1** (verify_jwt false, em `supabase/config.toml`): valida, confere honeypot e limites, grava, envia o e-mail e registra o resultado. Usa `_shared/send-email.ts`, que ganhou o parâmetro opcional `replyTo` (os outros e-mails continuam com contato@alna.sale).
+- **Testes feitos sem gravar nada:** telefone inválido (400), honeypot (200 sem gravar), produto inexistente (400). Linhas gravadas após os testes: 0.
+- **Reversão:** `drop table public.orcamentos;` e excluir a função `submit-quote` no painel do Supabase. A mudança em `send-email.ts` é inofensiva (sem `replyTo` vale o padrão).
+
 ## 08/12/2026 — Pedido 79a722c7 marcado como tratado
 `update orders set review_request_sent_at = now()` no pedido 79a722c7, sem enviar e-mail: o dono decidiu não disparar para compras antigas. Desfazer: `update orders set review_request_sent_at = null where id = '79a722c7-ea3b-40e9-bca5-fc60581b9750'`.
 

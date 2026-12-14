@@ -13,6 +13,8 @@ type SendParams = {
   html: string;
   /** `email_templates.id` this message was rendered from, when there is one. */
   template?: string;
+  /** Quando omitido, a resposta vai para contato@alna.sale (padrão de todos os e-mails da loja). */
+  replyTo?: string;
 };
 
 type LogEntry = {
@@ -58,7 +60,7 @@ export async function sendEmail(resendKey: string | null, params: SendParams): P
       body: JSON.stringify({
         from: FROM_ADDRESS,
         // noreply@ has no inbox; replies go to the support address (forwarded by Cloudflare Email Routing).
-        reply_to: REPLY_TO_ADDRESS,
+        reply_to: params.replyTo || REPLY_TO_ADDRESS,
         to: params.to,
         subject: params.subject,
         html: params.html,

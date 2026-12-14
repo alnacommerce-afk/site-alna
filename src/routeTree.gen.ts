@@ -15,6 +15,7 @@ import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as LojaRouteImport } from './routes/loja'
+import { Route as OrcamentoRouteImport } from './routes/orcamento'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as PoliticaDeTrocaEDevolucaoRouteImport } from './routes/politica-de-troca-e-devolucao'
 import { Route as SobreRouteImport } from './routes/sobre'
@@ -25,6 +26,7 @@ import { Route as AdminEmailsRouteImport } from './routes/admin/emails'
 import { Route as AdminListaNegraRouteImport } from './routes/admin/lista-negra'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminMetricasRouteImport } from './routes/admin/metricas'
+import { Route as AdminOrcamentosRouteImport } from './routes/admin/orcamentos'
 import { Route as AvaliarOrderIdRouteImport } from './routes/avaliar/$orderId'
 import { Route as ContaIndexRouteImport } from './routes/conta/index'
 import { Route as ContaAvaliacoesRouteImport } from './routes/conta/avaliacoes'
@@ -88,6 +90,11 @@ const LojaRoute = LojaRouteImport.update({
   path: '/loja',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrcamentoRoute = OrcamentoRouteImport.update({
+  id: '/orcamento',
+  path: '/orcamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   id: '/politica-de-privacidade',
   path: '/politica-de-privacidade',
@@ -137,6 +144,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 const AdminMetricasRoute = AdminMetricasRouteImport.update({
   id: '/admin/metricas',
   path: '/admin/metricas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminOrcamentosRoute = AdminOrcamentosRouteImport.update({
+  id: '/admin/orcamentos',
+  path: '/admin/orcamentos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AvaliarOrderIdRoute = AvaliarOrderIdRouteImport.update({
@@ -320,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/contato': typeof ContatoRoute
   '/loja': typeof LojaRoute
+  '/orcamento': typeof OrcamentoRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/politica-de-troca-e-devolucao': typeof PoliticaDeTrocaEDevolucaoRoute
   '/sobre': typeof SobreRoute
@@ -329,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/admin/lista-negra': typeof AdminListaNegraRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/metricas': typeof AdminMetricasRoute
+  '/admin/orcamentos': typeof AdminOrcamentosRoute
   '/avaliar/$orderId': typeof AvaliarOrderIdRoute
   '/conta/avaliacoes': typeof ContaAvaliacoesRoute
   '/conta/carrinho': typeof ContaCarrinhoRoute
@@ -370,6 +384,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/contato': typeof ContatoRoute
   '/loja': typeof LojaRoute
+  '/orcamento': typeof OrcamentoRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/politica-de-troca-e-devolucao': typeof PoliticaDeTrocaEDevolucaoRoute
   '/sobre': typeof SobreRoute
@@ -379,6 +394,7 @@ export interface FileRoutesByTo {
   '/admin/lista-negra': typeof AdminListaNegraRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/metricas': typeof AdminMetricasRoute
+  '/admin/orcamentos': typeof AdminOrcamentosRoute
   '/avaliar/$orderId': typeof AvaliarOrderIdRoute
   '/conta/avaliacoes': typeof ContaAvaliacoesRoute
   '/conta/carrinho': typeof ContaCarrinhoRoute
@@ -421,6 +437,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/contato': typeof ContatoRoute
   '/loja': typeof LojaRoute
+  '/orcamento': typeof OrcamentoRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/politica-de-troca-e-devolucao': typeof PoliticaDeTrocaEDevolucaoRoute
   '/sobre': typeof SobreRoute
@@ -430,6 +447,7 @@ export interface FileRoutesById {
   '/admin/lista-negra': typeof AdminListaNegraRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/metricas': typeof AdminMetricasRoute
+  '/admin/orcamentos': typeof AdminOrcamentosRoute
   '/avaliar/$orderId': typeof AvaliarOrderIdRoute
   '/conta/avaliacoes': typeof ContaAvaliacoesRoute
   '/conta/carrinho': typeof ContaCarrinhoRoute
@@ -473,6 +491,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contato'
     | '/loja'
+    | '/orcamento'
     | '/politica-de-privacidade'
     | '/politica-de-troca-e-devolucao'
     | '/sobre'
@@ -482,6 +501,7 @@ export interface FileRouteTypes {
     | '/admin/lista-negra'
     | '/admin/login'
     | '/admin/metricas'
+    | '/admin/orcamentos'
     | '/avaliar/$orderId'
     | '/conta/avaliacoes'
     | '/conta/carrinho'
@@ -523,6 +543,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contato'
     | '/loja'
+    | '/orcamento'
     | '/politica-de-privacidade'
     | '/politica-de-troca-e-devolucao'
     | '/sobre'
@@ -532,6 +553,7 @@ export interface FileRouteTypes {
     | '/admin/lista-negra'
     | '/admin/login'
     | '/admin/metricas'
+    | '/admin/orcamentos'
     | '/avaliar/$orderId'
     | '/conta/avaliacoes'
     | '/conta/carrinho'
@@ -573,6 +595,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contato'
     | '/loja'
+    | '/orcamento'
     | '/politica-de-privacidade'
     | '/politica-de-troca-e-devolucao'
     | '/sobre'
@@ -582,6 +605,7 @@ export interface FileRouteTypes {
     | '/admin/lista-negra'
     | '/admin/login'
     | '/admin/metricas'
+    | '/admin/orcamentos'
     | '/avaliar/$orderId'
     | '/conta/avaliacoes'
     | '/conta/carrinho'
@@ -624,6 +648,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ContatoRoute: typeof ContatoRoute
   LojaRoute: typeof LojaRoute
+  OrcamentoRoute: typeof OrcamentoRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   PoliticaDeTrocaEDevolucaoRoute: typeof PoliticaDeTrocaEDevolucaoRoute
   SobreRoute: typeof SobreRoute
@@ -633,6 +658,7 @@ export interface RootRouteChildren {
   AdminListaNegraRoute: typeof AdminListaNegraRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMetricasRoute: typeof AdminMetricasRoute
+  AdminOrcamentosRoute: typeof AdminOrcamentosRoute
   AvaliarOrderIdRoute: typeof AvaliarOrderIdRoute
   ContaAvaliacoesRoute: typeof ContaAvaliacoesRoute
   ContaCarrinhoRoute: typeof ContaCarrinhoRoute
@@ -712,6 +738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LojaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orcamento': {
+      id: '/orcamento'
+      path: '/orcamento'
+      fullPath: '/orcamento'
+      preLoaderRoute: typeof OrcamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/politica-de-privacidade': {
       id: '/politica-de-privacidade'
       path: '/politica-de-privacidade'
@@ -780,6 +813,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/metricas'
       fullPath: '/admin/metricas'
       preLoaderRoute: typeof AdminMetricasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/orcamentos': {
+      id: '/admin/orcamentos'
+      path: '/admin/orcamentos'
+      fullPath: '/admin/orcamentos'
+      preLoaderRoute: typeof AdminOrcamentosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/avaliar/$orderId': {
@@ -1016,6 +1056,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ContatoRoute: ContatoRoute,
   LojaRoute: LojaRoute,
+  OrcamentoRoute: OrcamentoRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   PoliticaDeTrocaEDevolucaoRoute: PoliticaDeTrocaEDevolucaoRoute,
   SobreRoute: SobreRoute,
@@ -1025,6 +1066,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminListaNegraRoute: AdminListaNegraRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminMetricasRoute: AdminMetricasRoute,
+  AdminOrcamentosRoute: AdminOrcamentosRoute,
   AvaliarOrderIdRoute: AvaliarOrderIdRoute,
   ContaAvaliacoesRoute: ContaAvaliacoesRoute,
   ContaCarrinhoRoute: ContaCarrinhoRoute,

@@ -17,7 +17,9 @@ const buildDescription = (freeShippingCents: number | null) =>
 
 // Link do WhatsApp do atacado: usa o número da configuração (Admin > Dados da loja).
 const whatsappAtacadoUrl = (base: string) =>
-  base ? `${base}?text=${encodeURIComponent("Olá! Quero comprar em quantidade na ALNA (atacado).")}` : undefined;
+  base
+    ? `${base}?text=${encodeURIComponent("Olá! Quero comprar em quantidade na ALNA (atacado).")}`
+    : undefined;
 
 const FEATURED_GROUPS = [
   {
@@ -77,7 +79,10 @@ export const Route = createFileRoute("/atacado")({
       { title: `${TITLE} | Alna` },
       { name: "description", content: buildDescription(loaderData?.freeShippingCents ?? null) },
       { property: "og:title", content: TITLE },
-      { property: "og:description", content: buildDescription(loaderData?.freeShippingCents ?? null) },
+      {
+        property: "og:description",
+        content: buildDescription(loaderData?.freeShippingCents ?? null),
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: PAGE_URL },
     ],
@@ -94,7 +99,9 @@ export const Route = createFileRoute("/atacado")({
           taxID: loaderData?.store.cnpj || undefined,
           url: PAGE_URL,
           email: loaderData?.store.email || undefined,
-          telephone: loaderData?.store.phone ? `+55 ${loaderData.store.phone.replace(/\D/g, "").slice(-11)}` : undefined,
+          telephone: loaderData?.store.phone
+            ? `+55 ${loaderData.store.phone.replace(/\D/g, "").slice(-11)}`
+            : undefined,
           address: {
             "@type": "PostalAddress",
             addressLocality: loaderData?.store.city || undefined,
@@ -219,7 +226,8 @@ function AtacadoPage() {
             carrinho.
           </li>
           <li>
-            Frete grátis e 5% OFF são condições separadas: o frete tem o próprio valor mínimo (informado acima) e o 5% OFF entra sozinho a partir de R$ 250,00.
+            Frete grátis e 5% OFF são condições separadas: o frete tem o próprio valor mínimo
+            (informado acima) e o 5% OFF entra sozinho a partir de R$ 250,00.
           </li>
           <li>Informe o CEP no carrinho para ver o frete e o prazo de entrega.</li>
           <li>Finalize com Pix ou cartão. Se precisar de nota fiscal, é só avisar.</li>
@@ -239,10 +247,21 @@ function AtacadoPage() {
         </p>
       </LegalSection>
 
+      <LegalSection heading="Orçamento para a sua compra">
+        <p>
+          Prefere receber uma proposta? Monte o seu pedido na página{" "}
+          <Link to="/orcamento" className="font-semibold text-[#15803d] hover:underline">
+            Orçamento
+          </Link>{" "}
+          (sem sair do site) e nosso time responde pelo telefone ou e-mail informado.
+        </p>
+      </LegalSection>
+
       <LegalSection heading="Quem somos">
         <p>
           A loja é operada pela <strong>{store.legalName}</strong>, CNPJ {store.cnpj}
-          {store.fullAddress ? `, com sede em ${store.fullAddress}` : ""}. Vendemos com nota fiscal e entregamos em todo o Brasil.
+          {store.fullAddress ? `, com sede em ${store.fullAddress}` : ""}. Vendemos com nota fiscal
+          e entregamos em todo o Brasil.
         </p>
         <p>
           Contato: WhatsApp{" "}
@@ -254,12 +273,40 @@ function AtacadoPage() {
           >
             {store.phone}
           </a>{" "}
-          · <a href={`mailto:${store.email}`} className="font-semibold text-[#15803d] hover:underline">{store.email}</a>.
-          Veja também <Link to="/sobre" className="font-semibold text-[#15803d] hover:underline">Sobre</Link>,{" "}
-          <Link to="/contato" className="font-semibold text-[#15803d] hover:underline">Contato</Link>,{" "}
-          <Link to="/politica-de-privacidade" className="font-semibold text-[#15803d] hover:underline">Política de Privacidade</Link>,{" "}
-          <Link to="/termos-de-uso" className="font-semibold text-[#15803d] hover:underline">Termos de Uso</Link> e{" "}
-          <Link to="/politica-de-troca-e-devolucao" className="font-semibold text-[#15803d] hover:underline">Troca e Devolução</Link>.
+          ·{" "}
+          <a
+            href={`mailto:${store.email}`}
+            className="font-semibold text-[#15803d] hover:underline"
+          >
+            {store.email}
+          </a>
+          . Veja também{" "}
+          <Link to="/sobre" className="font-semibold text-[#15803d] hover:underline">
+            Sobre
+          </Link>
+          ,{" "}
+          <Link to="/contato" className="font-semibold text-[#15803d] hover:underline">
+            Contato
+          </Link>
+          ,{" "}
+          <Link
+            to="/politica-de-privacidade"
+            className="font-semibold text-[#15803d] hover:underline"
+          >
+            Política de Privacidade
+          </Link>
+          ,{" "}
+          <Link to="/termos-de-uso" className="font-semibold text-[#15803d] hover:underline">
+            Termos de Uso
+          </Link>{" "}
+          e{" "}
+          <Link
+            to="/politica-de-troca-e-devolucao"
+            className="font-semibold text-[#15803d] hover:underline"
+          >
+            Troca e Devolução
+          </Link>
+          .
         </p>
       </LegalSection>
 
@@ -285,7 +332,10 @@ function AtacadoPage() {
         <div>
           <h3 className="font-semibold text-[#12294f]">Quais as formas de pagamento?</h3>
           <p>Pix ou cartão de crédito em até 12x no cartão.</p>
-          <p>Bandeiras de crédito aceitas: Visa, Mastercard, Elo, Diners Club, Discover, American Express e Hipercard.</p>
+          <p>
+            Bandeiras de crédito aceitas: Visa, Mastercard, Elo, Diners Club, Discover, American
+            Express e Hipercard.
+          </p>
         </div>
         <div>
           <h3 className="font-semibold text-[#12294f]">

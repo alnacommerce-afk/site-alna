@@ -339,3 +339,9 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito:** correção da Mesa Bandeja (seleção de variação ao trocar de produto); parcelas com total ao lado; checkout em duas colunas (total na primeira tela); kits com preço por unidade e economia; selos de frete e 5% por opção; "a partir de" onde há divergência; WhatsApp discreto (faixa verde do rodapé removida, cotação pelo WhatsApp removida).
 - **Verificado:** navegação Bandeja → Mesa no desenvolvimento (MESA marcada, R$ 21,73); checkout 1366x768 com total e botão na primeira tela; testes (44) e build.
 - **Não verificado:** cenários de R$ 150 e R$ 250 com CEP (frete e 5% dependem de CEP e carrinho); 1920x1080; visual em produção (não publicado).
+
+## 2026-12-14 — Computador HOME — página de orçamento /orcamento
+- **Feito:** página /orcamento (formulário com categorias do banco, popup de confirmação, sucesso/erro), tabela `orcamentos` (RLS: só admin lê), função `submit-quote` publicada, link "Orçamento" no cabeçalho, na Home e no atacado, Admin > Orçamentos, redirecionamento alna.sale/orcamento. Testes de validação, build e navegador (desktop e 375 px).
+- **Em andamento:** prova de recebimento real do e-mail em contato@alna.sale (aguarda autorização do dono para um pedido de teste); publicação no Lovable (aguarda autorização).
+- **Próximo passo:** o dono autorizar o pedido de teste e a publicação; depois registrar o resultado em `docs/PENDENCIAS.md`.
+- **Commits:** ver `git log --grep=orçamento`.

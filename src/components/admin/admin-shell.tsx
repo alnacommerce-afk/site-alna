@@ -45,7 +45,9 @@ function NavGroup({
   children: ReactNode;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const containsCurrentPage = paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const containsCurrentPage = paths.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
   const storageKey = `alna_admin_nav_${id}`;
   const [open, setOpen] = useState(() => {
     if (containsCurrentPage) return true;
@@ -79,7 +81,9 @@ function NavGroup({
         className="flex w-full items-center justify-between rounded-md px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-accent"
       >
         {title}
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "" : "-rotate-90"}`} />
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "" : "-rotate-90"}`}
+        />
       </button>
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
@@ -156,6 +160,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <NavItem to="/admin/pedidos">Pedidos</NavItem>
           <NavItem to="/admin/clientes">Clientes</NavItem>
           <NavItem to="/admin/lista-negra">Lista negra</NavItem>
+          <NavItem to="/admin/orcamentos">Orçamentos</NavItem>
 
           <NavGroup id="anuncio" title="Anúncio" paths={ANUNCIO_PATHS}>
             <NavItem to="/admin/catalogo">Catálogo</NavItem>
