@@ -710,3 +710,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Decisão:** a tela de unidade continua igual; a aba kit lista os kits publicados com unidades, preço da unidade, desconto (editável, mesmo campo do cadastro de kit), preço do kit, economia e custo. O preço do kit não usa a fórmula da unidade: é preço da unidade × unidades × (1 − desconto), como já faz o banco.
 - **Impacto:** só a tela do admin. Uma consulta a mais, só ao abrir a aba kit. Nada muda no preço nem no site público; sem impacto de velocidade nem de armazenamento.
 - **Estado:** código pronto, publicado no GitHub; falta a publicação no Lovable e a conferência com o dono (o painel admin exige login, então não foi testado ao vivo).
+
+## 16/12/2026 — Anúncio espelha a tabela de Precificação (aprovado pelo dono: "Sim, aplique")
+- **Problema:** a tabela recalcula ao vivo, mas o anúncio só mudava na sincronização (botão ou 06:00). Alterações feitas depois da última sincronização não apareciam no anúncio (ex.: TAB_CAN 21X35: anúncio R$ 10,02, tabela R$ 12,97).
+- **Decisão:** cada alteração de percentual ou de cartão, na aba unidade, dispara a sincronização logo em seguida (cerca de 1,5 s). Se já houver uma rodando, a próxima entra na fila. Mesma fórmula e mesmo histórico de preço do botão.
+- **Texto da tela:** removida a menção a "proposta que você aprova", que não vale desde 10/12.
+- **Alertas:** fechados SOCADOR_FEIJAO_1 e BATE_BIFE_1 (já calculam sem erro; sincronização testada em simulação, sem bloqueio).
+- **Ainda não aplicado:** `sync-skus` não exige login. Fechar isso exige mudar a forma como o agendamento diário chama a função; fica como decisão do dono.
+- **Impacto:** a tela espera a sincronização antes de atualizar a tabela (cerca de 2 s no total). Velocidade e armazenamento da loja não mudam.

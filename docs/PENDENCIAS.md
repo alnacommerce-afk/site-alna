@@ -367,3 +367,8 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 
 ## 16/12/2026 — Precificação: abas unidade e kit
 - Dono publicar no Lovable e conferir /admin/marketing/precificacao (abre em "Precificação unidade"; botão "Precificação kit" mostra os kits).
+
+## 16/12/2026 — Anúncio espelha a tabela
+- Dono publicar no Lovable e testar: alterar um % na aba unidade e conferir se o anúncio muda sem clicar em "Sincronizar custos".
+- Decidir: exigir login na função `sync-skus` (hoje qualquer um que conheça o endereço pode disparar a sincronização).
+- Atenção: "Sincronizar custos" aplica de uma vez todas as mudanças pendentes (na simulação de hoje, 44 produtos mudariam, alguns +29%).

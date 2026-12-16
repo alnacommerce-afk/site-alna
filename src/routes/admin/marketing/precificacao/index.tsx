@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
@@ -395,6 +395,8 @@ function PrecificacaoPage() {
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const syncBusy = useRef(false);
+  const syncQueued = useRef(false);
   const [bulkDrafts, setBulkDrafts] = useState<RowDraft>({
     tax: "",
     card: "",
@@ -468,7 +470,7 @@ function PrecificacaoPage() {
     loadSalesAverages(AVERAGE_WINDOW_DAYS).then(setAverages);
   }, []);
 
-  // Sem gravação automática: abrir esta tela não altera preço. Preços só mudam pela sincronização (propostas) e pela aprovação.
+  // Abrir esta tela não altera preço. Cada alteração de percentual ou de cartão grava e dispara a sincronização.
 
   // Cobertura da taxa do cartão em R$ (por unidade). Guardada em centavos.
   async function saveRowReais(rowId: string, rawValue: string) {
@@ -504,6 +506,7 @@ function PrecificacaoPage() {
       return;
     }
     setRows((prev) => prev.map((r) => ({ ...r, card_fee_fixed_cents: cents })));
+    void runSync(false);
     setRowDrafts((prev) => {
       const next = { ...prev };
       for (const id of ids)
@@ -528,6 +531,7 @@ function PrecificacaoPage() {
       return;
     }
     setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, [field]: parsed } : r)));
+    void runSync(false);
   }
 
   // Preenche o % de todos os anúncios de uma vez (campo do cabeçalho) — cada linha continua
@@ -545,6 +549,7 @@ function PrecificacaoPage() {
       return;
     }
     setRows((prev) => prev.map((r) => ({ ...r, [field]: parsed })));
+    void runSync(false);
     setRowDrafts((prev) => {
       const next = { ...prev };
       const formatted = formatDecimalToInput(parsed);
@@ -597,7 +602,15 @@ function PrecificacaoPage() {
     };
   }
 
-  async function syncCosts() {
+  // Grava no anúncio o preço calculado pela mesma fórmula desta tela (sync-skus). Usado pelo botão
+  // "Sincronizar custos" e automaticamente após cada alteração, para o anúncio espelhar a tabela.
+  // Se já houver uma sincronização rodando, a próxima fica na fila (o banco aceita só uma por vez).
+  async function runSync(manual: boolean): Promise<void> {
+    if (syncBusy.current) {
+      syncQueued.current = true;
+      return;
+    }
+    syncBusy.current = true;
     setSyncing(true);
     try {
       const resp = await fetch(`${FUNCTIONS_URL}/sync-skus`, {
@@ -612,17 +625,29 @@ function PrecificacaoPage() {
         unchanged: number;
       };
       if (!resp.ok || json.error) throw new Error(json.error ?? "Erro ao sincronizar custos.");
-      toast.success(
-        `Preços atualizados: ${json.applied} alterado(s), ${json.unchanged} já corretos` +
-          (json.blocked > 0 ? `, ${json.blocked} bloqueado(s) (veja os alertas)` : "") +
-          ".",
-      );
+      if (manual) {
+        toast.success(
+          `Preços atualizados: ${json.applied} alterado(s), ${json.unchanged} já corretos` +
+            (json.blocked > 0 ? `, ${json.blocked} bloqueado(s) (veja os alertas)` : "") +
+            ".",
+        );
+      }
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao sincronizar custos.");
+      const message = err instanceof Error ? err.message : "Erro ao sincronizar custos.";
+      toast.error(manual ? message : `Alteração salva, mas o anúncio não atualizou: ${message}`);
     } finally {
+      syncBusy.current = false;
       setSyncing(false);
+      if (syncQueued.current) {
+        syncQueued.current = false;
+        void runSync(false);
+      }
     }
+  }
+
+  function syncCosts() {
+    return runSync(true);
   }
 
   function setDraft(rowId: string, base: RowDraft, key: PctDraftKey, value: string) {
@@ -717,7 +742,7 @@ function PrecificacaoPage() {
             Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, média em cupom,
             custo do frete, margem p/ promo e desconto no anúncio por SKU. O preço normal sobe com a
             margem p/ promo; o desconto no anúncio desce o preço cobrado e mostra o normal riscado.
-            Nada é gravado sozinho: cada mudança de preço vira uma proposta que você aprova abaixo.
+            Cada alteração aqui atualiza o preço do anúncio logo em seguida (mesma conta da sincronização).
             Cupom, frete, margem p/ promo e desconto começam em 0%: preencha à mão ou use a média
             real das vendas (últimos {AVERAGE_WINDOW_DAYS} dias).
           </p>
