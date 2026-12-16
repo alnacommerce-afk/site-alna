@@ -691,3 +691,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Pedido do dono:** sem selo; só deixar o nome da variação mais em evidência.
 - **Código:** `src/routes/produto/$slug.tsx`. Nome em negrito, tamanho base e cor azul da marca, na primeira linha e sem quebra.
 - **Verificação:** em desenvolvimento (localhost), página "Cabo para Espeto 13cm": nome em negrito e uma linha. Não publicado ainda.
+
+## 16/12/2026 — produto: nome da variação dentro da caixa
+- **Pedido do dono:** o nome em negrito estava passando para fora da caixa. Deve quebrar dentro da caixa.
+- **Código:** `src/routes/produto/$slug.tsx`. Trocado `whitespace-nowrap` por `min-w-0 break-words`: o nome fica dentro da caixa e quebra só quando não cabe.
+- **Verificação:** em desenvolvimento, "Socador de Feijão X 80 unid" dentro da caixa. Não publicado ainda.
