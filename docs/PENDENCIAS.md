@@ -1,5 +1,13 @@
 # Pendências e ponto de retomada — loja ALNA
 
+**16/12/2026 — Revisão de privilégios públicos do banco (só leitura; nada alterado):**
+- A chave pública (anon) tem privilégio de INSERT, UPDATE, DELETE e TRUNCATE em 27 tabelas públicas (padrão do Supabase). A RLS bloqueia quase tudo para anon, porque as políticas de escrita exigem `has_role(auth.uid(), 'admin')` (função SECURITY DEFINER; para anon retorna falso).
+- Exceções reais de escrita pública pela RLS: `data_requests` (INSERT, formulário LGPD, com status "recebido") e `restock_notifications` (INSERT com user_id nulo, aviso de reposição). `referral_codes` exige auth.uid = user_id, então anon não escreve.
+- TRUNCATE ignora a RLS. Não é exposto pela API REST, mas o privilégio não deveria existir.
+- Leitura pública intencional: categorias, produtos publicados, variações, site_settings (só colunas com SELECT para anon; e-mail de aviso e endereço de origem não são lidos por anon).
+- **Pendente de ok do dono:** revogar INSERT/UPDATE/DELETE/TRUNCATE de anon em todas as tabelas públicas, mantendo INSERT só em `data_requests` e `restock_notifications`. Sem impacto esperado no site, porque nenhuma escrita pública além dessas duas existe no código.
+- **Pendente:** `product_reviews` tem leitura pública com `true` (avaliações escondidas também ficam legíveis). Corrigir junto.
+
 **14/12/2026 (fim da tarde) — Página de orçamento publicada (autorização do dono).** Detalhes em `DECISOES.md` (mesma data, "PUBLICADO").
 - **Verificado ao vivo:** `alna.sale/orcamento` 200, sem redirecionamento; `alna.sale/atacado` 200; `store.alna.sale/atacado` 200; `store.alna.sale/orcamento` 200; botões "Pedir orçamento" do atacado (loja) apontam para `https://alna.sale/orcamento`. Teste de envio aceito (tela de agradecimento) e e-mail enviado pelo Resend com CEP e telefone formatados. Lead gravado em `orcamentos` (status "novo") e depois arquivado como teste.
 - **Medições (14/12, ao vivo, 5x cada):** desktop: FCP 144–296 ms, carregamento 104–283 ms; celular emulado no navegador: FCP 120–232 ms, carregamento 105–199 ms. **Limite:** a emulação não reduz CPU nem rede do celular; a meta de 0,5 s no celular está provavelmente atendida, mas o teste real num aparelho ainda falta. Peso da página: HTML ~5,6 KB transferido; o catálogo só baixa quando a seção do formulário aparece.
