@@ -686,3 +686,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Não muda:** seleção (a primeira opção continua pré-marcada), preço e regra de uma opção por vez.
 - **Verificação:** ao vivo em desenvolvimento (localhost), página de "Cabo para Espeto 13cm": nome em uma linha. Não publicado ainda.
 - **Pendente:** destaque visual do kit (o dono pediu mais evidência; ainda não definido).
+
+## 16/12/2026 — produto: nome da variação em destaque
+- **Pedido do dono:** sem selo; só deixar o nome da variação mais em evidência.
+- **Código:** `src/routes/produto/$slug.tsx`. Nome em negrito, tamanho base e cor azul da marca, na primeira linha e sem quebra.
+- **Verificação:** em desenvolvimento (localhost), página "Cabo para Espeto 13cm": nome em negrito e uma linha. Não publicado ainda.

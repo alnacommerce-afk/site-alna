@@ -1157,7 +1157,7 @@ function ProdutoPageContent() {
                       {/* Nome sempre na primeira linha, sem quebra, para não confundir a leitura (ex.: "Cabo espeto . 80 unid"). */}
                       <span className="flex items-center gap-2">
                         <Checkbox checked={checked} onCheckedChange={() => toggleVariant(v.id)} />
-                        <span className="whitespace-nowrap font-medium">{v.name}</span>
+                        <span className="whitespace-nowrap text-base font-bold text-[#12294f]">{v.name}</span>
                       </span>
                       <span className="flex items-start justify-between gap-3 text-xs text-muted-foreground">
                         <span className="flex flex-col gap-1">
