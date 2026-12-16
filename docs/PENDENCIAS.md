@@ -355,3 +355,7 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Não verificado logado:** edição de unidades e nome na tela de kit do admin (exige login do dono).
 - **Pendente:** como o carrinho trata o preço de kit quando o desconto ou as unidades mudam com o kit já no carrinho; se pedidos antigos mantêm o preço da compra.
 - **Pendente:** renomear o kit (ex.: "40 unid" → "20 unid") quando as unidades mudam.
+
+## 16/12/2026 (13:33) — nome da variação publicado
+- **Publicado no Lovable e confirmado ao vivo** (store.alna.sale, página do socador): nome da variação em negrito, dentro da caixa (commit 988f250). Pendência de publicação do nome em destaque resolvida.
+- **Observação:** no mesmo dia o desconto do kit do socador (80 unid) aparece em 33% (preço R$ 214,40), antes 40% (R$ 192,00). Não foi feito por mim nesta conversa; confirmar se foi ajuste do dono.
