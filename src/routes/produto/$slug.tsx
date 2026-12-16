@@ -1150,18 +1150,25 @@ function ProdutoPageContent() {
                   return (
                     <label
                       key={v.id}
-                      className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${
+                      className={`flex cursor-pointer flex-col gap-2 rounded-md border p-3 text-sm ${
                         checked ? "border-[#15803d] bg-[#15803d]/5" : "border-[#12294f]/15"
                       } ${outOfStock ? "opacity-50" : ""}`}
                     >
-                      <Checkbox checked={checked} onCheckedChange={() => toggleVariant(v.id)} />
-                      <span className="flex-1">{v.name}</span>
-                      <span className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
-                        {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
-                        <KitLines variant={v} variants={variants} />
-                        <span className="flex flex-wrap justify-end gap-1">
-                          {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
-                          {v.price_cents >= QUANTITY_COUPON_MIN_CENTS ? <AutoOffChip /> : null}
+                      {/* Nome sempre na primeira linha, sem quebra, para não confundir a leitura (ex.: "Cabo espeto . 80 unid"). */}
+                      <span className="flex items-center gap-2">
+                        <Checkbox checked={checked} onCheckedChange={() => toggleVariant(v.id)} />
+                        <span className="whitespace-nowrap font-medium">{v.name}</span>
+                      </span>
+                      <span className="flex items-start justify-between gap-3 text-xs text-muted-foreground">
+                        <span className="flex flex-col gap-1">
+                          <KitLines variant={v} variants={variants} />
+                          <span className="flex flex-wrap gap-1">
+                            {freeShippingOnVariant(v.price_cents) ? <FreeShippingChip /> : null}
+                            {v.price_cents >= QUANTITY_COUPON_MIN_CENTS ? <AutoOffChip /> : null}
+                          </span>
+                        </span>
+                        <span className="whitespace-nowrap font-medium text-[#12294f]">
+                          {outOfStock ? "sem estoque" : formatCentsToBRL(v.price_cents)}
                         </span>
                       </span>
                     </label>

@@ -679,3 +679,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Regra nova:** não muda as unidades de um kit que tenha pedido **pendente de pagamento** (o débito de estoque usaria a nova quantidade e o cliente pagou o preço antigo). A mensagem aparece no admin. Depois de pago ou cancelado, libera.
 - **Verificação:** teste no banco com transação desfeita (rollback) em um kit real: 250 da base ÷ 3 = 83 de estoque; preço 400 × 3 com 2% = 1.176 centavos. Confirmado depois que o kit continuou com 35 unid.
 - **Pendente:** o nome não é trocado sozinho quando as unidades mudam; o dono (ou quem cadastra) renomeia junto.
+
+## 16/12/2026 — produto: nome da variação em uma linha
+- **Pedido do dono:** o nome da variação (ex.: "Cabo Espeto . 80 unid") fica na primeira linha, sem quebra, para não gerar erro de leitura.
+- **Código:** `src/routes/produto/$slug.tsx`, opções de variação simples. O nome fica numa linha própria (`whitespace-nowrap`); preço, economia do kit e selos vão abaixo.
+- **Não muda:** seleção (a primeira opção continua pré-marcada), preço e regra de uma opção por vez.
+- **Verificação:** ao vivo em desenvolvimento (localhost), página de "Cabo para Espeto 13cm": nome em uma linha. Não publicado ainda.
+- **Pendente:** destaque visual do kit (o dono pediu mais evidência; ainda não definido).
