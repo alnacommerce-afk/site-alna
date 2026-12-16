@@ -351,3 +351,10 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Feito:** página /avaliar, aprovação de avaliações pelo admin, e-mail review_request aprovado pelo dono, funções review-order e send-review-requests publicadas.
 - **Não agendado:** send-review-requests não tem agendamento automático; nenhum e-mail foi enviado.
 - **Commit:** 51e79a3 (main).
+
+## 16/12/2026 — Kit: desconto, unidades e nome; nome da variação em destaque
+- **Feito:** edição do kit no admin (lápis: desconto, unidades e nome); migração que recalcula estoque, custo, frete e peso ao mudar as unidades; bloqueio de mudança de unidades com pedido pendente; nome da variação em negrito e em uma linha na página do produto.
+- **Commits:** 618b38c (desconto), 9d72660 (unidades), bffa8f8 e 09b45af (nome da variação).
+- **Verificado:** desconto publicado (prints do dono); migração testada em transação desfeita. Nome da variação em desenvolvimento.
+- **Não verificado:** publicação no Lovable do nome da variação (store.alna.sale ainda com layout antigo às 12:45); edição de unidades no admin logado.
+- **Pendente:** dono publica no Lovable; carrinho e pedidos antigos com kit editado; renomear kit quando mudam as unidades.

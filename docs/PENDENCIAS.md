@@ -346,3 +346,12 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Purchase:** confirmar no primeiro pedido pago real (Gerenciador de Eventos). Não foi testado ao vivo.
 - **Cupom ALNA10%OFF (decisão do dono):** existe no banco como cupom manual ativo: 10%, sem valor mínimo, não exibido no site, 8 de 14 usos. Usado em 6 pedidos desde setembro, a maioria com subtotal de R$ 10 a R$ 17 (indício de teste). O cupom automático oficial é 5% a partir de R$ 250. Opções: desativar o ALNA10%OFF ou manter com condição mínima. Nada foi alterado.
 
+
+## 16/12/2026 — kit e nome da variação (aguardando publicação no Lovable)
+- **Kit, desconto:** lápis ao lado da lixeira edita desconto, unidades e nome do kit (commit 618b38c, publicado e confirmado pelos prints do dono).
+- **Kit, unidades:** commit 9d72660 + migração `20261216120000_kit_editar_unidades` aplicada no banco. Mudar unidades recalcula estoque, custo, frete e peso. Bloqueia se houver pedido pendente de pagamento com o kit. Nome não muda sozinho: renomear junto.
+- **Nome da variação em destaque:** commit bffa8f8 (uma linha) e 09b45af (negrito, azul da marca), em `src/routes/produto/$slug.tsx`.
+- **Ao vivo:** em 16/12 (12:45), store.alna.sale ainda mostra o layout antigo do nome do kit. **Não publicado no Lovable** até essa data. O dono confirma a publicação; depois conferir o nome em negrito de "Cabo Espeto . 100 unid" em store.alna.sale/produto/cabo-para-espeto-de-churrasco-em-madeira-13cm.
+- **Não verificado logado:** edição de unidades e nome na tela de kit do admin (exige login do dono).
+- **Pendente:** como o carrinho trata o preço de kit quando o desconto ou as unidades mudam com o kit já no carrinho; se pedidos antigos mantêm o preço da compra.
+- **Pendente:** renomear o kit (ex.: "40 unid" → "20 unid") quando as unidades mudam.
