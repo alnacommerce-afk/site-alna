@@ -671,3 +671,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Não muda:** nome, unidades e estoque do kit continuam sem edição. Loja e Home não mudam.
 - **Verificação:** tsc sem erros novos neste arquivo (os 3 avisos já existiam). Não testei a tela logada (admin exige login).
 - **Pendente:** confirmar como o carrinho guarda o preço de um kit quando o desconto muda com o kit já no carrinho. Confirmar também que pedidos antigos mantêm o preço da compra.
+
+## 16/12/2026 — admin/catalogo: editar unidades e nome do kit
+- **Pedido do dono:** deixar editar a quantidade do kit (ex.: "40 unid" para 20), além do desconto. Dono aprovou ("Sim, aplique") depois da avaliação do impacto.
+- **Código:** `src/components/admin/kit-variant-dialog.tsx`. Na edição do kit: nome, unidades e desconto. Salvar atualiza os três.
+- **Banco:** migração `20261216120000_kit_editar_unidades.sql` (aplicada como `kit_editar_unidades`). Ao mudar as unidades, recalcula estoque (base ÷ unidades), custo, extras, frete e peso (base × unidades). Preço segue pela trigger já existente.
+- **Regra nova:** não muda as unidades de um kit que tenha pedido **pendente de pagamento** (o débito de estoque usaria a nova quantidade e o cliente pagou o preço antigo). A mensagem aparece no admin. Depois de pago ou cancelado, libera.
+- **Verificação:** teste no banco com transação desfeita (rollback) em um kit real: 250 da base ÷ 3 = 83 de estoque; preço 400 × 3 com 2% = 1.176 centavos. Confirmado depois que o kit continuou com 35 unid.
+- **Pendente:** o nome não é trocado sozinho quando as unidades mudam; o dono (ou quem cadastra) renomeia junto.

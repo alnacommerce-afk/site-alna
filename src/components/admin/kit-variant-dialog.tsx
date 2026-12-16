@@ -65,6 +65,8 @@ export function KitVariantDialog({
   // Edição do desconto de um kit já criado (o preço é recalculado pelo banco ao salvar).
   const [editingKitId, setEditingKitId] = useState<string | null>(null);
   const [editDiscount, setEditDiscount] = useState("");
+  const [editUnits, setEditUnits] = useState("");
+  const [editName, setEditName] = useState("");
 
   async function load() {
     const { data: rows, error } = await supabase
@@ -148,23 +150,37 @@ export function KitVariantDialog({
   function startEditKit(kit: KitRow) {
     setEditingKitId(kit.id);
     setEditDiscount(String(kit.kit_discount_pct));
+    setEditUnits(String(kit.kit_units));
+    setEditName(kit.name);
   }
 
-  async function saveKitDiscount(kit: KitRow) {
+  async function saveKit(kit: KitRow) {
     const pct = Number(editDiscount.replace(",", ".")) || 0;
     if (!Number.isFinite(pct) || pct < 0 || pct >= 100) {
       toast.error("O desconto deve ser entre 0% e 99%.");
       return;
     }
-    setBusy(true);
-    // O banco recalcula o preço do kit ao mudar o desconto (trigger kit_recalc_price_on_change).
-    const { error } = await supabase.from("product_variants").update({ kit_discount_pct: pct }).eq("id", kit.id);
-    setBusy(false);
-    if (error) {
-      toast.error("Não foi possível salvar o desconto do kit.");
+    const n = Number(editUnits);
+    if (!Number.isInteger(n) || n < 2) {
+      toast.error("Informe quantas unidades o kit tem (2 ou mais).");
       return;
     }
-    toast.success("Desconto do kit atualizado.");
+    if (!editName.trim()) {
+      toast.error("Dê um nome ao kit (ex.: 15 unid).");
+      return;
+    }
+    setBusy(true);
+    // O banco recalcula preço, estoque, custo e peso quando as unidades mudam (trigger kit_recalc_price_on_change e product_variants_kit_units_recalc).
+    const { error } = await supabase
+      .from("product_variants")
+      .update({ kit_discount_pct: pct, kit_units: n, name: editName.trim() })
+      .eq("id", kit.id);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message.includes("pedidos aguardando pagamento") ? "Este kit tem pedidos aguardando pagamento. Altere as unidades depois que forem pagos ou cancelados." : "Não foi possível salvar o kit.");
+      return;
+    }
+    toast.success("Kit atualizado.");
     setEditingKitId(null);
     load();
   }
@@ -187,7 +203,21 @@ export function KitVariantDialog({
               <div key={kit.id} className="flex items-center justify-between gap-3 rounded-md border p-2 text-sm">
                 {editingKitId === kit.id ? (
                   <div className="flex flex-1 flex-wrap items-center gap-2">
-                    <span>{kit.name} · desconto (%)</span>
+                    <Input
+                      className="h-8 w-40"
+                      aria-label={`Nome do kit ${kit.name}`}
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                    />
+                    <span>unid.</span>
+                    <Input
+                      className="h-8 w-16"
+                      inputMode="numeric"
+                      aria-label={`Unidades do kit ${kit.name}`}
+                      value={editUnits}
+                      onChange={(e) => setEditUnits(e.target.value.replace(/\D/g, ""))}
+                    />
+                    <span>desconto (%)</span>
                     <Input
                       className="h-8 w-20"
                       inputMode="decimal"
@@ -195,7 +225,7 @@ export function KitVariantDialog({
                       value={editDiscount}
                       onChange={(e) => setEditDiscount(e.target.value.replace(/[^0-9.,]/g, ""))}
                     />
-                    <Button type="button" size="sm" disabled={busy} onClick={() => saveKitDiscount(kit)}>
+                    <Button type="button" size="sm" disabled={busy} onClick={() => saveKit(kit)}>
                       Salvar
                     </Button>
                     <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setEditingKitId(null)}>
@@ -210,7 +240,7 @@ export function KitVariantDialog({
                 )}
                 {editingKitId === kit.id ? null : (
                   <div className="flex shrink-0 items-center">
-                    <Button type="button" variant="ghost" size="icon" disabled={busy} onClick={() => startEditKit(kit)} aria-label={`Editar desconto do kit ${kit.name}`}>
+                    <Button type="button" variant="ghost" size="icon" disabled={busy} onClick={() => startEditKit(kit)} aria-label={`Editar kit ${kit.name}`}>
                       <Pencil className="h-4 w-4" />
                     </Button>
                     <Button type="button" variant="ghost" size="icon" disabled={busy} onClick={() => removeKit(kit)} aria-label={`Apagar kit ${kit.name}`}>

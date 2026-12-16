@@ -518,3 +518,7 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Um pedido enviado por `submit-quote` com nome "TESTE Orcamento Claude" (id de6fa9b2-377a-44b5-98aa-f292c487001c). O Resend aceitou o e-mail para contato@alna.sale (provider 01a27563-92f2-7b2b-91e4-418c1cc7042f). Recebimento na caixa: ainda não confirmado pelo dono.
 - Linha marcada como `arquivado`. Para apagar: `delete from orcamentos where id = 'de6fa9b2-377a-44b5-98aa-f292c487001c';` (só após o dono confirmar).
 - **Confirmado pelo dono em 14/12/2026:** o e-mail de teste chegou em contato@alna.sale (recebimento real provado).
+
+## 16/12/2026 — kit: unidades editáveis (projeto ogxsdptftgxrujkfscvi)
+- Migração `20261216120000_kit_editar_unidades.sql` aplicada: nova função `kit_recalc_on_units_change` e trigger `product_variants_kit_units_recalc` (BEFORE UPDATE OF kit_units, só em kits). Recalcula estoque, custo, extras, frete e peso; bloqueia se houver pedido com status `pending` contendo o kit.
+- Teste com rollback em kit real; nenhum dado de produção foi alterado.
