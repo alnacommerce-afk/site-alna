@@ -364,3 +364,6 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - Publicar no Supabase as funções calculate-shipping, checkout-create, generate-shipping-label e get-order-shipment-info (usam `_shared/kit-pack.ts`). Até publicar, o frete e a etiqueta dos kits continuam com a regra antiga.
 - Dono: confirmar nomes × unidades (COLHER 50CM X 40 UNID; Toalha de capivara · 20 unid).
 - Depois de publicar: cotar frete de um kit grande pelo site (sem comprar) e comparar com o valor esperado.
+
+## 16/12/2026 — Precificação: abas unidade e kit
+- Dono publicar no Lovable e conferir /admin/marketing/precificacao (abre em "Precificação unidade"; botão "Precificação kit" mostra os kits).

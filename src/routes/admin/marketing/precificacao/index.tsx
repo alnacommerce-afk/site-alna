@@ -219,7 +219,179 @@ function ReaisCell({
   );
 }
 
+type KitRow = {
+  id: string;
+  sku: string | null;
+  name: string;
+  productTitle: string;
+  units: number;
+  discountPct: number;
+  kitPriceCents: number;
+  kitCostCents: number | null;
+  unitPriceCents: number;
+};
+
+// Aba "Precificação kit". O preço do kit não usa a fórmula da unidade: ele deriva do preço da
+// unidade base (preço da unidade × unidades × (1 − desconto)). Aqui só se edita o desconto.
+function KitTable() {
+  const [rows, setRows] = useState<KitRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  async function loadKits() {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("product_variants")
+      .select(
+        "id, sku, name, kit_of_variant_id, kit_units, kit_discount_pct, price_cents, cost_cents, products!inner(title, status)",
+      )
+      .eq("products.status", "published")
+      .not("kit_of_variant_id", "is", null)
+      .order("sku");
+    if (error) {
+      toast.error("Não foi possível carregar os kits.");
+      setLoading(false);
+      return;
+    }
+    const kits = data ?? [];
+    const baseIds = [
+      ...new Set(kits.map((k) => k.kit_of_variant_id).filter((id): id is string => Boolean(id))),
+    ];
+    const basePrice = new Map<string, number>();
+    if (baseIds.length > 0) {
+      const { data: bases, error: baseError } = await supabase
+        .from("product_variants")
+        .select("id, price_cents")
+        .in("id", baseIds);
+      if (baseError) {
+        toast.error("Não foi possível carregar o preço das unidades.");
+        setLoading(false);
+        return;
+      }
+      for (const b of bases ?? []) basePrice.set(b.id, b.price_cents);
+    }
+    const kitRows: KitRow[] = kits.map((k) => ({
+      id: k.id,
+      sku: k.sku,
+      name: k.name,
+      productTitle: (k.products as { title: string } | null)?.title ?? "",
+      units: k.kit_units ?? 1,
+      discountPct: Number(k.kit_discount_pct ?? 0),
+      kitPriceCents: k.price_cents,
+      kitCostCents: k.cost_cents,
+      unitPriceCents: basePrice.get(k.kit_of_variant_id ?? "") ?? 0,
+    }));
+    setRows(kitRows);
+    setDrafts(
+      Object.fromEntries(kitRows.map((r) => [r.id, formatDecimalToInput(r.discountPct)])),
+    );
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadKits();
+  }, []);
+
+  async function saveDiscount(row: KitRow) {
+    const parsed = parseDecimalInput(drafts[row.id] ?? "");
+    if (parsed == null || parsed < 0 || parsed >= 100) {
+      toast.error("Informe um desconto entre 0 e 99%.");
+      setDrafts((prev) => ({ ...prev, [row.id]: formatDecimalToInput(row.discountPct) }));
+      return;
+    }
+    if (parsed === row.discountPct) return;
+    const { error } = await supabase
+      .from("product_variants")
+      .update({ kit_discount_pct: parsed })
+      .eq("id", row.id);
+    if (error) {
+      toast.error("Não foi possível salvar o desconto.");
+      setDrafts((prev) => ({ ...prev, [row.id]: formatDecimalToInput(row.discountPct) }));
+      return;
+    }
+    toast.success("Desconto do kit salvo.");
+    loadKits();
+  }
+
+  if (loading) return <p className="text-sm text-muted-foreground">Carregando...</p>;
+  if (rows.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
+        Nenhum kit cadastrado ainda.
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-hidden">
+      <Table className="table-fixed text-xs">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[22%]">Kit</TableHead>
+            <TableHead className="w-[10%]">Unidades</TableHead>
+            <TableHead className="w-[14%]">Preço da unidade</TableHead>
+            <TableHead className="w-[14%]">Desconto no kit (%)</TableHead>
+            <TableHead className="w-[14%]">Preço do kit</TableHead>
+            <TableHead className="w-[14%]">Economia</TableHead>
+            <TableHead className="w-[12%]">Custo do kit</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => {
+            const fullPrice = row.unitPriceCents * row.units;
+            const saving = fullPrice - row.kitPriceCents;
+            return (
+              <TableRow key={row.id}>
+                <TableCell className="truncate">
+                  <p className="truncate font-mono font-semibold">{row.sku ?? "—"}</p>
+                  <p className="truncate text-muted-foreground">
+                    {row.productTitle}
+                    {row.name ? ` — ${row.name}` : ""}
+                  </p>
+                </TableCell>
+                <TableCell>{row.units} un.</TableCell>
+                <TableCell>{formatCentsToBRL(row.unitPriceCents)}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    <Input
+                      className="h-6 w-14 text-xs"
+                      inputMode="decimal"
+                      value={drafts[row.id] ?? ""}
+                      onChange={(e) =>
+                        setDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))
+                      }
+                      onBlur={() => saveDiscount(row)}
+                      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                    />
+                    <span>%</span>
+                  </div>
+                </TableCell>
+                <TableCell className="font-semibold text-[#12294f]">
+                  {formatCentsToBRL(row.kitPriceCents)}
+                </TableCell>
+                <TableCell>{saving > 0 ? formatCentsToBRL(saving) : "—"}</TableCell>
+                <TableCell>
+                  {row.kitCostCents != null ? (
+                    formatCentsToBRL(row.kitCostCents)
+                  ) : (
+                    <span className="text-muted-foreground">não sincronizado</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Preço do kit = preço da unidade × unidades × (1 − desconto). Imposto, margem, cupom e frete
+        são definidos na aba Precificação unidade, na unidade base.
+      </p>
+    </div>
+  );
+}
+
 function PrecificacaoPage() {
+  const [aba, setAba] = useState<"unidade" | "kit">("unidade");
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -513,9 +685,34 @@ function PrecificacaoPage() {
 
   return (
     <AdminShell>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant={aba === "unidade" ? "default" : "outline"}
+          onClick={() => setAba("unidade")}
+        >
+          Precificação unidade
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={aba === "kit" ? "default" : "outline"}
+          onClick={() => setAba("kit")}
+        >
+          Precificação kit
+        </Button>
+      </div>
+
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold">Precificação</h1>
+          {aba === "kit" ? (
+            <p className="text-sm text-muted-foreground">
+              Kits (variações com várias unidades). O preço vem da unidade base; aqui você vê o
+              cálculo e ajusta o desconto de cada kit.
+            </p>
+          ) : (
           <p className="text-sm text-muted-foreground">
             Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, média em cupom,
             custo do frete, margem p/ promo e desconto no anúncio por SKU. O preço normal sobe com a
@@ -524,14 +721,19 @@ function PrecificacaoPage() {
             Cupom, frete, margem p/ promo e desconto começam em 0%: preencha à mão ou use a média
             real das vendas (últimos {AVERAGE_WINDOW_DAYS} dias).
           </p>
+          )}
         </div>
-        <Button type="button" variant="outline" size="sm" disabled={syncing} onClick={syncCosts}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
-          {syncing ? "Sincronizando..." : "Sincronizar custos"}
-        </Button>
+        {aba === "unidade" ? (
+          <Button type="button" variant="outline" size="sm" disabled={syncing} onClick={syncCosts}>
+            <RefreshCw className={`mr-2 h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
+            {syncing ? "Sincronizando..." : "Sincronizar custos"}
+          </Button>
+        ) : null}
       </div>
 
-      {loading ? (
+      {aba === "kit" ? (
+        <KitTable />
+      ) : loading ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : rows.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">

@@ -704,3 +704,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Pendente de decisão:** nomes que não batem com as unidades cadastradas (COLHER 50CM X 40 UNID com 45 un.; Toalha de capivara · 20 unid com 10). O cálculo segue o número cadastrado.
 - **Impacto:** frete de kits grandes sobe (caixa realista). Sem impacto de velocidade nem de armazenamento.
 - **Estado:** código e tela alterados; as 4 funções ainda NÃO foram publicadas no Supabase (ver PENDENCIAS).
+
+## 16/12/2026 — Precificação em duas abas: unidade e kit
+- **Pedido do dono:** em /admin/marketing/precificacao, dois botões no topo: "Precificação unidade" e "Precificação kit". Ao clicar no menu Precificação, abrir a aba unidade.
+- **Decisão:** a tela de unidade continua igual; a aba kit lista os kits publicados com unidades, preço da unidade, desconto (editável, mesmo campo do cadastro de kit), preço do kit, economia e custo. O preço do kit não usa a fórmula da unidade: é preço da unidade × unidades × (1 − desconto), como já faz o banco.
+- **Impacto:** só a tela do admin. Uma consulta a mais, só ao abrir a aba kit. Nada muda no preço nem no site público; sem impacto de velocidade nem de armazenamento.
+- **Estado:** código pronto, publicado no GitHub; falta a publicação no Lovable e a conferência com o dono (o painel admin exige login, então não foi testado ao vivo).
