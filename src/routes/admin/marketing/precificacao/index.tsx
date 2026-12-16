@@ -54,8 +54,56 @@ type VariantRow = {
   shipping_cost_pct: number;
   margem_promo_pct: number;
   discount_pct: number;
+  package_height_cm: number | null;
+  package_width_cm: number | null;
+  package_length_cm: number | null;
+  package_weight_kg: number | null;
   productTitle: string;
 };
+
+// Estado → CEP de referência (capital). O Melhor Envio cota por CEP, então o valor por estado é uma
+// estimativa para a capital. Cada CEP foi conferido na BrasilAPI (pertence à capital do estado).
+const UF_REFERENCIA: { uf: string; nome: string; cep: string }[] = [
+  { uf: "AC", nome: "Acre", cep: "69900060" },
+  { uf: "AL", nome: "Alagoas", cep: "57010000" },
+  { uf: "AP", nome: "Amapá", cep: "68900010" },
+  { uf: "AM", nome: "Amazonas", cep: "69005000" },
+  { uf: "BA", nome: "Bahia", cep: "40020000" },
+  { uf: "CE", nome: "Ceará", cep: "60010000" },
+  { uf: "DF", nome: "Distrito Federal", cep: "70040010" },
+  { uf: "ES", nome: "Espírito Santo", cep: "29010010" },
+  { uf: "GO", nome: "Goiás", cep: "74010010" },
+  { uf: "MA", nome: "Maranhão", cep: "65010000" },
+  { uf: "MT", nome: "Mato Grosso", cep: "78005000" },
+  { uf: "MS", nome: "Mato Grosso do Sul", cep: "79002000" },
+  { uf: "MG", nome: "Minas Gerais", cep: "30110000" },
+  { uf: "PA", nome: "Pará", cep: "66010000" },
+  { uf: "PB", nome: "Paraíba", cep: "58010000" },
+  { uf: "PR", nome: "Paraná", cep: "80010000" },
+  { uf: "PE", nome: "Pernambuco", cep: "50010000" },
+  { uf: "PI", nome: "Piauí", cep: "64000010" },
+  { uf: "RJ", nome: "Rio de Janeiro", cep: "20010000" },
+  { uf: "RN", nome: "Rio Grande do Norte", cep: "59010000" },
+  { uf: "RS", nome: "Rio Grande do Sul", cep: "90010000" },
+  { uf: "RO", nome: "Rondônia", cep: "76801000" },
+  { uf: "RR", nome: "Roraima", cep: "69301000" },
+  { uf: "SC", nome: "Santa Catarina", cep: "88010000" },
+  { uf: "SP", nome: "São Paulo", cep: "01001000" },
+  { uf: "SE", nome: "Sergipe", cep: "49010000" },
+  { uf: "TO", nome: "Tocantins", cep: "77001002" },
+];
+
+type FreightQuote =
+  | { status: "loading" }
+  | { status: "ok"; priceCents: number; days: number | null }
+  | { status: "error"; message: string };
+
+// Sem as 4 medidas do pacote (altura, largura, comprimento e peso) a cotação não é confiável.
+function semMedidas(row: VariantRow) {
+  return [row.package_height_cm, row.package_width_cm, row.package_length_cm, row.package_weight_kg].some(
+    (v) => v == null || !(Number(v) > 0),
+  );
+}
 
 type PctField =
   | "tax_rate_pct"
@@ -409,12 +457,63 @@ function PrecificacaoPage() {
   const [rowDrafts, setRowDrafts] = useState<Record<string, RowDraft>>({});
   const [averages, setAverages] = useState<SalesAverages | null>(null);
   const [pendingBulk, setPendingBulk] = useState<{ field: PctField; value: number } | null>(null);
+  // Frete por estado (simulação): estado escolhido por linha e cotações já feitas (cache por SKU+estado).
+  const [freightUf, setFreightUf] = useState<Record<string, string>>({});
+  const [freightQuotes, setFreightQuotes] = useState<Record<string, FreightQuote>>({});
+
+  // Cota o frete do SKU para o CEP de referência do estado, pelo mesmo cálculo do carrinho
+  // (calculate-shipping): mesmas medidas, mesma origem de Configurações > Envio/Frete.
+  async function quoteFreight(row: VariantRow, uf: string) {
+    const key = `${row.id}:${uf}`;
+    const destino = UF_REFERENCIA.find((u) => u.uf === uf);
+    if (!destino) return;
+    setFreightQuotes((prev) => ({ ...prev, [key]: { status: "loading" } }));
+    try {
+      const resp = await fetch(`${FUNCTIONS_URL}/calculate-shipping`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          destinationZip: destino.cep,
+          items: [{ variantId: row.id, quantity: 1 }],
+        }),
+      });
+      const json = (await resp.json()) as {
+        error?: string;
+        originalPriceCents?: number;
+        deliveryTimeDays?: number | string | null;
+      };
+      if (!resp.ok || json.error || typeof json.originalPriceCents !== "number") {
+        throw new Error(json.error ?? "Sem cotação para esse estado.");
+      }
+      const days = json.deliveryTimeDays == null ? null : Number(json.deliveryTimeDays);
+      setFreightQuotes((prev) => ({
+        ...prev,
+        [key]: { status: "ok", priceCents: json.originalPriceCents as number, days },
+      }));
+    } catch (err) {
+      setFreightQuotes((prev) => ({
+        ...prev,
+        [key]: {
+          status: "error",
+          message: err instanceof Error ? err.message : "Não foi possível cotar o frete.",
+        },
+      }));
+    }
+  }
+
+  function selectFreightUf(row: VariantRow, uf: string) {
+    setFreightUf((prev) => ({ ...prev, [row.id]: uf }));
+    if (!uf || semMedidas(row)) return;
+    const key = `${row.id}:${uf}`;
+    if (freightQuotes[key]) return;
+    void quoteFreight(row, uf);
+  }
 
   async function load() {
     const { data, error } = await supabase
       .from("product_variants")
       .select(
-        "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, products!inner(title, status)",
+        "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, package_height_cm, package_width_cm, package_length_cm, package_weight_kg, products!inner(title, status)",
       )
       .eq("products.status", "published")
       // Kits seguem a variação base (preço = base × unidades): não aparecem para editar aqui.
@@ -443,6 +542,10 @@ function PrecificacaoPage() {
       shipping_cost_pct: v.shipping_cost_pct,
       margem_promo_pct: v.margem_promo_pct,
       discount_pct: v.discount_pct,
+      package_height_cm: v.package_height_cm,
+      package_width_cm: v.package_width_cm,
+      package_length_cm: v.package_length_cm,
+      package_weight_kg: v.package_weight_kg,
       productTitle: (v.products as { title: string } | null)?.title ?? "",
     }));
     setRows(variantRows);
@@ -832,6 +935,12 @@ function PrecificacaoPage() {
                   })}
                 </TableHead>
                 <TableHead className="w-[12%]">Preço no anúncio</TableHead>
+                <TableHead className="w-[14%]">
+                  <span>Frete (simulação por estado)</span>
+                  <span className="block font-normal text-muted-foreground">
+                    capital do estado; origem em Configurações
+                  </span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -917,6 +1026,41 @@ function PrecificacaoPage() {
                       ) : (
                         "—"
                       )}
+                    </TableCell>
+                    <TableCell>
+                      {semMedidas(row) ? (
+                        <p className="mb-1 text-amber-700">sem medidas preenchidas (ver Medidas)</p>
+                      ) : null}
+                      <select
+                        className="h-6 w-full rounded border bg-background px-1 text-xs"
+                        value={freightUf[row.id] ?? ""}
+                        onChange={(e) => selectFreightUf(row, e.target.value)}
+                        disabled={semMedidas(row)}
+                      >
+                        <option value="">Escolher estado</option>
+                        {UF_REFERENCIA.map((u) => (
+                          <option key={u.uf} value={u.uf}>
+                            {u.nome}
+                          </option>
+                        ))}
+                      </select>
+                      {freightUf[row.id] && !semMedidas(row) ? (() => {
+                        const q = freightQuotes[`${row.id}:${freightUf[row.id]}`];
+                        if (!q || q.status === "loading") {
+                          return <p className="mt-1 text-muted-foreground">calculando...</p>;
+                        }
+                        if (q.status === "error") {
+                          return <p className="mt-1 text-destructive">{q.message}</p>;
+                        }
+                        return (
+                          <p className="mt-1 font-semibold text-[#12294f]">
+                            {formatCentsToBRL(q.priceCents)}
+                            <span className="ml-1 font-normal text-muted-foreground">
+                              J&T{q.days != null ? ` · ${q.days} dias` : ""}
+                            </span>
+                          </p>
+                        );
+                      })() : null}
                     </TableCell>
                   </TableRow>
                 );

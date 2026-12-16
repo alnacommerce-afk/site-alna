@@ -718,3 +718,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Alertas:** fechados SOCADOR_FEIJAO_1 e BATE_BIFE_1 (já calculam sem erro; sincronização testada em simulação, sem bloqueio).
 - **Ainda não aplicado:** `sync-skus` não exige login. Fechar isso exige mudar a forma como o agendamento diário chama a função; fica como decisão do dono.
 - **Impacto:** a tela espera a sincronização antes de atualizar a tabela (cerca de 2 s no total). Velocidade e armazenamento da loja não mudam.
+
+## 16/12/2026 — Frete por estado na Precificação unidade (aprovado pelo dono: "Sim, use a capital")
+- **Pedido do dono:** coluna "Frete" na aba unidade, com seletor de estado (nome completo) e o valor logo abaixo; medidas de /admin/medidas; aviso "sem medidas preenchidas" quando faltar; cotação pelo Melhor Envio com a origem de Configurações > Envio/Frete.
+- **Decisão:** o Melhor Envio cota por CEP. Cada estado usa o CEP da capital (conferido na BrasilAPI). Para o interior o valor real pode ser outro; a coluna mostra "capital do estado".
+- **Como cota:** reaproveita a função `calculate-shipping` do carrinho (mesma caixa, mesma origem, mesma transportadora J&T). Uma cotação por SKU e estado, guardada na tela.
+- **Impacto:** só a tela do admin. Não altera preço nem o que o cliente paga. Cotação do Melhor Envio: a API é gratuita segundo o blog oficial (https://melhorenvio.com.br/blog/frete-e-logistica/api-de-frete/); limite de uso não confirmado.
+- **Testado:** TAB_CAN 21X35 → SP R$ 46,20 (6 dias); PA R$ 56,98 (12 dias).

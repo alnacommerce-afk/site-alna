@@ -372,3 +372,7 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - Dono publicar no Lovable e testar: alterar um % na aba unidade e conferir se o anúncio muda sem clicar em "Sincronizar custos".
 - Decidir: exigir login na função `sync-skus` (hoje qualquer um que conheça o endereço pode disparar a sincronização).
 - Atenção: "Sincronizar custos" aplica de uma vez todas as mudanças pendentes (na simulação de hoje, 44 produtos mudariam, alguns +29%).
+
+## 16/12/2026 — Frete por estado
+- Dono conferir a coluna Frete ao vivo (depois de publicar no Lovable).
+- Dono conferir medidas do TAB_CAN 21X35 (frete de R$ 46,20 para SP é alto para um produto de R$ 10,02).
