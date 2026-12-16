@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -62,6 +62,9 @@ export function KitVariantDialog({
   const [name, setName] = useState("");
   const [discount, setDiscount] = useState("");
   const [busy, setBusy] = useState(false);
+  // Edição do desconto de um kit já criado (o preço é recalculado pelo banco ao salvar).
+  const [editingKitId, setEditingKitId] = useState<string | null>(null);
+  const [editDiscount, setEditDiscount] = useState("");
 
   async function load() {
     const { data: rows, error } = await supabase
@@ -142,6 +145,30 @@ export function KitVariantDialog({
     load();
   }
 
+  function startEditKit(kit: KitRow) {
+    setEditingKitId(kit.id);
+    setEditDiscount(String(kit.kit_discount_pct));
+  }
+
+  async function saveKitDiscount(kit: KitRow) {
+    const pct = Number(editDiscount.replace(",", ".")) || 0;
+    if (!Number.isFinite(pct) || pct < 0 || pct >= 100) {
+      toast.error("O desconto deve ser entre 0% e 99%.");
+      return;
+    }
+    setBusy(true);
+    // O banco recalcula o preço do kit ao mudar o desconto (trigger kit_recalc_price_on_change).
+    const { error } = await supabase.from("product_variants").update({ kit_discount_pct: pct }).eq("id", kit.id);
+    setBusy(false);
+    if (error) {
+      toast.error("Não foi possível salvar o desconto do kit.");
+      return;
+    }
+    toast.success("Desconto do kit atualizado.");
+    setEditingKitId(null);
+    load();
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -158,13 +185,39 @@ export function KitVariantDialog({
             <p className="text-sm font-medium">Kits deste produto</p>
             {kits.map((kit) => (
               <div key={kit.id} className="flex items-center justify-between gap-3 rounded-md border p-2 text-sm">
-                <span>
-                  {kit.name} · {kit.kit_units} un. da base{kit.kit_discount_pct > 0 ? ` · desconto ${kit.kit_discount_pct}%` : ""} · {formatCentsToBRL(kit.price_cents)} · disponível:{" "}
-                  {kit.stock_quantity}
-                </span>
-                <Button type="button" variant="ghost" size="icon" disabled={busy} onClick={() => removeKit(kit)} aria-label={`Apagar kit ${kit.name}`}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {editingKitId === kit.id ? (
+                  <div className="flex flex-1 flex-wrap items-center gap-2">
+                    <span>{kit.name} · desconto (%)</span>
+                    <Input
+                      className="h-8 w-20"
+                      inputMode="decimal"
+                      aria-label={`Novo desconto do kit ${kit.name}`}
+                      value={editDiscount}
+                      onChange={(e) => setEditDiscount(e.target.value.replace(/[^0-9.,]/g, ""))}
+                    />
+                    <Button type="button" size="sm" disabled={busy} onClick={() => saveKitDiscount(kit)}>
+                      Salvar
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setEditingKitId(null)}>
+                      Cancelar
+                    </Button>
+                  </div>
+                ) : (
+                  <span>
+                    {kit.name} · {kit.kit_units} un. da base{kit.kit_discount_pct > 0 ? ` · desconto ${kit.kit_discount_pct}%` : ""} · {formatCentsToBRL(kit.price_cents)} · disponível:{" "}
+                    {kit.stock_quantity}
+                  </span>
+                )}
+                {editingKitId === kit.id ? null : (
+                  <div className="flex shrink-0 items-center">
+                    <Button type="button" variant="ghost" size="icon" disabled={busy} onClick={() => startEditKit(kit)} aria-label={`Editar desconto do kit ${kit.name}`}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" disabled={busy} onClick={() => removeKit(kit)} aria-label={`Apagar kit ${kit.name}`}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

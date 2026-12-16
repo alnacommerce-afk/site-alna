@@ -663,3 +663,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **WhatsApp (item 7):** removida a faixa verde do rodapé (aparecia em todas as páginas da loja); o telefone do rodapé virou link discreto para o WhatsApp da configuração. Removido o botão "Cotar no WhatsApp" das opções de quantidade. Cabeçalho da home: botão verde sólido virou botão branco discreto. Botão flutuante continua fora.
 - **Testes:** 44 unitários passam (inclui 5 novos de kit e "a partir de"); build passa; `tsc` com os mesmos 25 erros de antes, nenhum nos arquivos alterados.
 - **Não feito / para o dono decidir:** (a) página de atacado ainda tem texto "Fale pelo WhatsApp e informe o produto e a quantidade" e botão verde; não mexi porque o pedido era a loja. (b) "Cabos de Madeira para Colher de Pedreiro" continua sem produto no banco.
+
+## 16/12/2026 — admin/catalogo: editar o desconto de kit já criado
+- **Pedido do dono:** a tela "Variação com kit" precisava de uma forma de ajustar o desconto. Ao lado da lixeira deve haver um ícone de editar.
+- **Código:** `src/components/admin/kit-variant-dialog.tsx`. Ícone de lápis em cada kit abre a edição inline do desconto (Salvar / Cancelar). Validação de 0% a 99%, igual à criação.
+- **Preço:** não é digitado. Ao salvar, o banco recalcula o preço do kit pela trigger `kit_recalc_price_on_change` (migração `20261210020000_kit_desconto.sql`), que não mudou.
+- **Não muda:** nome, unidades e estoque do kit continuam sem edição. Loja e Home não mudam.
+- **Verificação:** tsc sem erros novos neste arquivo (os 3 avisos já existiam). Não testei a tela logada (admin exige login).
+- **Pendente:** confirmar como o carrinho guarda o preço de um kit quando o desconto muda com o kit já no carrinho. Confirmar também que pedidos antigos mantêm o preço da compra.
