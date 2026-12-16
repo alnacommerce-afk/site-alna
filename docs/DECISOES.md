@@ -696,3 +696,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Pedido do dono:** o nome em negrito estava passando para fora da caixa. Deve quebrar dentro da caixa.
 - **Código:** `src/routes/produto/$slug.tsx`. Trocado `whitespace-nowrap` por `min-w-0 break-words`: o nome fica dentro da caixa e quebra só quando não cabe.
 - **Verificação:** em desenvolvimento, "Socador de Feijão X 80 unid" dentro da caixa. Não publicado ainda.
+
+## 16/12/2026 — Kit com a mesma regra de caixa do carrinho (aprovado pelo dono: "Sim, aplique")
+- **Motivo (palavras do dono):** em /admin/medidas, os kits deveriam seguir a mesma lógica do carrinho com várias unidades. Antes, o kit copiava as medidas de UMA unidade e o frete tratava como 1 caixa, com o peso de N unidades (ex.: Socador X 80 = caixa 25×4×4 com 16 kg).
+- **Decisão:** cada kit é expandido em base × unidades antes de montar a caixa (`_shared/kit-pack.ts`, usado por calculate-shipping, checkout-create, generate-shipping-label e get-order-shipment-info). Medidas e peso vêm sempre da variação base.
+- **Medidas (/admin/medidas):** linhas de kit mostram "automático" (não editável).
+- **Pendente de decisão:** nomes que não batem com as unidades cadastradas (COLHER 50CM X 40 UNID com 45 un.; Toalha de capivara · 20 unid com 10). O cálculo segue o número cadastrado.
+- **Impacto:** frete de kits grandes sobe (caixa realista). Sem impacto de velocidade nem de armazenamento.
+- **Estado:** código e tela alterados; as 4 funções ainda NÃO foram publicadas no Supabase (ver PENDENCIAS).

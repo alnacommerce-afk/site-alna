@@ -3,7 +3,7 @@
 // The Melhor Envio token lives in Supabase Vault (Admin > Conexões de API, id "melhor_envio").
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-import { packOrder } from "../_shared/package-dimensions.ts";
+import { packKitAwareOrder } from "../_shared/kit-pack.ts";
 import { qualifiesForFreeShipping, readFreeShippingThresholdCents } from "../_shared/free-shipping.ts";
 
 const corsHeaders = {
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
           .maybeSingle(),
         adminClient
           .from("product_variants")
-          .select("id, price_cents, package_height_cm, package_length_cm, package_weight_kg, package_width_cm")
+          .select("id, price_cents, package_height_cm, package_length_cm, package_weight_kg, package_width_cm, kit_of_variant_id, kit_units")
           .in(
             "id",
             body.items.map((i) => i.variantId),
@@ -88,17 +88,12 @@ Deno.serve(async (req) => {
     }
 
     // The whole order goes as ONE parcel built from the products' own measures (no box/envelope).
-    const parcel = packOrder(
+    const parcel = await packKitAwareOrder(
+      adminClient,
       body.items.map((item) => {
         const variant = (variants ?? []).find((v) => v.id === item.variantId);
         if (!variant) throw new Error(`Variante ${item.variantId} não encontrada.`);
-        return {
-          quantity: item.quantity,
-          height_cm: variant.package_height_cm,
-          width_cm: variant.package_width_cm,
-          length_cm: variant.package_length_cm,
-          weight_kg: variant.package_weight_kg,
-        };
+        return { variant, quantity: item.quantity };
       }),
     );
     const products = [

@@ -6,7 +6,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 import { notifyOrderPrepared } from "../_shared/notify-order-status.ts";
-import { packOrder } from "../_shared/package-dimensions.ts";
+import { packKitAwareOrder, type PackableVariant } from "../_shared/kit-pack.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
     const { data: items, error: itemsError } = await admin
       .from("order_items")
       .select(
-        "product_title, quantity, unit_price_cents, product_variants(package_height_cm, package_length_cm, package_weight_kg, package_width_cm)",
+        "product_title, quantity, unit_price_cents, product_variants(package_height_cm, package_length_cm, package_weight_kg, package_width_cm, kit_of_variant_id, kit_units)",
       )
       .eq("order_id", orderId);
     if (itemsError || !items?.length)
@@ -121,22 +121,12 @@ Deno.serve(async (req) => {
 
     // One parcel for the whole order, packed from the products' own measures — exactly the same
     // packing calculate-shipping / checkout-create used to quote and charge the freight.
-    const parcel = packOrder(
-      items.map((item) => {
-        const variant = item.product_variants as unknown as {
-          package_width_cm: number | null;
-          package_height_cm: number | null;
-          package_length_cm: number | null;
-          package_weight_kg: number | null;
-        } | null;
-        return {
-          quantity: item.quantity,
-          height_cm: variant?.package_height_cm ?? null,
-          width_cm: variant?.package_width_cm ?? null,
-          length_cm: variant?.package_length_cm ?? null,
-          weight_kg: variant?.package_weight_kg ?? null,
-        };
-      }),
+    const parcel = await packKitAwareOrder(
+      admin,
+      items.map((item) => ({
+        variant: item.product_variants as unknown as PackableVariant | null,
+        quantity: item.quantity,
+      })),
     );
     const volumes = [
       { width: parcel.width, height: parcel.height, length: parcel.length, weight: parcel.weight },

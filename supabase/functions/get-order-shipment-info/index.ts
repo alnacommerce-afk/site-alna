@@ -17,7 +17,7 @@
 //     it's a quote, not a purchase, and could change.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-import { packOrder } from "../_shared/package-dimensions.ts";
+import { packKitAwareOrder, type PackableVariant } from "../_shared/kit-pack.ts";
 
 const ME_API = "https://melhorenvio.com.br/api/v2";
 const JT_EXPRESS_SERVICE_ID = 33;
@@ -50,12 +50,7 @@ type PendingOrderRow = {
   order_items: { quantity: number; product_variants: PendingVariant | null }[];
 };
 
-type PendingVariant = {
-  package_height_cm: number | null;
-  package_length_cm: number | null;
-  package_weight_kg: number | null;
-  package_width_cm: number | null;
-};
+type PendingVariant = PackableVariant;
 
 type ShipmentResult = {
   status: string | null;
@@ -93,7 +88,7 @@ Deno.serve(async (req) => {
     const { data: pending, error: pendingError } = await admin
       .from("orders")
       .select(
-        "id, shipping_address, order_items(quantity, product_variants(package_height_cm, package_length_cm, package_weight_kg, package_width_cm))",
+        "id, shipping_address, order_items(quantity, product_variants(package_height_cm, package_length_cm, package_weight_kg, package_width_cm, kit_of_variant_id, kit_units))",
       )
       .eq("status", "paid")
       .is("melhor_envio_shipment_id", null);
@@ -211,13 +206,11 @@ Deno.serve(async (req) => {
           const destinationZip = onlyDigits(order.shipping_address?.zip);
           if (originZip.length !== 8 || destinationZip.length !== 8) continue;
 
-          const parcel = packOrder(
+          const parcel = await packKitAwareOrder(
+            admin,
             order.order_items.map((item) => ({
+              variant: item.product_variants,
               quantity: item.quantity,
-              height_cm: item.product_variants?.package_height_cm ?? null,
-              width_cm: item.product_variants?.package_width_cm ?? null,
-              length_cm: item.product_variants?.package_length_cm ?? null,
-              weight_kg: item.product_variants?.package_weight_kg ?? null,
             })),
           );
 

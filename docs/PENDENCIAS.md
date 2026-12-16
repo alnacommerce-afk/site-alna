@@ -359,3 +359,8 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 ## 16/12/2026 (13:33) — nome da variação publicado
 - **Publicado no Lovable e confirmado ao vivo** (store.alna.sale, página do socador): nome da variação em negrito, dentro da caixa (commit 988f250). Pendência de publicação do nome em destaque resolvida.
 - **Observação:** no mesmo dia o desconto do kit do socador (80 unid) aparece em 33% (preço R$ 214,40), antes 40% (R$ 192,00). Não foi feito por mim nesta conversa; confirmar se foi ajuste do dono.
+
+## 16/12/2026 — Kit: caixa por unidades (código pronto, falta publicar)
+- Publicar no Supabase as funções calculate-shipping, checkout-create, generate-shipping-label e get-order-shipment-info (usam `_shared/kit-pack.ts`). Até publicar, o frete e a etiqueta dos kits continuam com a regra antiga.
+- Dono: confirmar nomes × unidades (COLHER 50CM X 40 UNID; Toalha de capivara · 20 unid).
+- Depois de publicar: cotar frete de um kit grande pelo site (sem comprar) e comparar com o valor esperado.

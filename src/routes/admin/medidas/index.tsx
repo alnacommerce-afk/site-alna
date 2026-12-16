@@ -30,6 +30,7 @@ type MeasureRow = {
   width_cm: number | null;
   length_cm: number | null;
   weight_g: number | null; // shown in grams, stored in kg
+  kitUnits: number | null; // kit: medidas vêm da base × unidades (somente leitura)
 };
 
 type Drafts = Record<string, Record<Field, string>>;
@@ -74,7 +75,7 @@ function MedidasPage() {
       const { data, error } = await supabase
         .from("product_variants")
         .select(
-          "id, sku, name, package_height_cm, package_width_cm, package_length_cm, package_weight_kg, products(title)",
+          "id, sku, name, package_height_cm, package_width_cm, package_length_cm, package_weight_kg, kit_of_variant_id, kit_units, products(title)",
         )
         .order("sku");
 
@@ -93,6 +94,7 @@ function MedidasPage() {
         width_cm: v.package_width_cm,
         length_cm: v.package_length_cm,
         weight_g: v.package_weight_kg == null ? null : kgToGrams(v.package_weight_kg),
+        kitUnits: v.kit_of_variant_id ? (v.kit_units ?? null) : null,
       }));
       setRows(measureRows);
       setDrafts(
@@ -201,9 +203,17 @@ function MedidasPage() {
                     {row.productTitle}
                     {row.name ? ` — ${row.name}` : ""}
                   </p>
+                  {row.kitUnits != null && (
+                    <p className="text-xs text-muted-foreground">
+                      Kit de {row.kitUnits} un.: medidas e peso vêm da base × unidades (automático)
+                    </p>
+                  )}
                 </TableCell>
                 {FIELDS.map((f) => (
                   <TableCell key={f.field}>
+                    {row.kitUnits != null ? (
+                      <span className="text-xs text-muted-foreground">automático</span>
+                    ) : (
                     <Input
                       className={`w-24 ${
                         currentValue(row, f.field) == null ? "border-amber-400" : ""
@@ -216,6 +226,7 @@ function MedidasPage() {
                       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                       disabled={savingFor === `${row.id}:${f.field}`}
                     />
+                    )}
                   </TableCell>
                 ))}
               </TableRow>

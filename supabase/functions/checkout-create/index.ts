@@ -11,7 +11,7 @@ import { randomPassword } from "../_shared/random-password.ts";
 import { sendEmail } from "../_shared/send-email.ts";
 import { renderEmailTemplate } from "../_shared/render-template.ts";
 import { notifyPaymentConfirmed } from "../_shared/notify-payment-confirmed.ts";
-import { packOrder } from "../_shared/package-dimensions.ts";
+import { packKitAwareOrder } from "../_shared/kit-pack.ts";
 import { reportPaymentProblem } from "../_shared/payment-alert.ts";
 import { qualifiesForFreeShipping, readFreeShippingThresholdCents } from "../_shared/free-shipping.ts";
 import { getAccountRates, type AccountRates } from "../_shared/asaas-fees.ts";
@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
     const { data: variants, error: variantsError } = await admin
       .from("product_variants")
       .select(
-        "id, name, sku, parent_variant_id, price_cents, stock_quantity, product_id, products(title), package_height_cm, package_length_cm, package_weight_kg, package_width_cm, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, discount_pct, compare_at_price_cents",
+        "id, name, sku, parent_variant_id, price_cents, stock_quantity, product_id, products(title), package_height_cm, package_length_cm, package_weight_kg, package_width_cm, kit_of_variant_id, kit_units, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, discount_pct, compare_at_price_cents",
       )
       .in("id", body.items.map((i) => i.variantId));
     if (variantsError) throw variantsError;
@@ -322,16 +322,11 @@ Deno.serve(async (req) => {
     let carrierShippingCents = 0;
     if (originZip.length === 8 && destinationZip.length === 8 && meToken) {
       // Same single-parcel packing as calculate-shipping, so the charged freight matches the quote.
-      const parcel = packOrder(
+      const parcel = await packKitAwareOrder(
+        admin,
         body.items.map((item) => {
           const variant = variants.find((v) => v.id === item.variantId)!;
-          return {
-            quantity: item.quantity,
-            height_cm: variant.package_height_cm,
-            width_cm: variant.package_width_cm,
-            length_cm: variant.package_length_cm,
-            weight_kg: variant.package_weight_kg,
-          };
+          return { variant, quantity: item.quantity };
         }),
       );
       const meProducts = [
