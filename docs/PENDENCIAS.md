@@ -399,3 +399,7 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Dono:** criar o webhook no Discord (Configurações do servidor → Integrações → Webhooks → Novo webhook) e colar a URL em /admin/configuracoes/conexoes, linha "Discord — avisos do frete dos kits".
 - **Dono:** conferir o campo "Range do frete (%)" em /admin/configuracoes/envio-frete (padrão 10).
 - **Depois do commit:** testar com o range muito baixo (ex.: 0,1) para forçar um aviso e conferir se chega no Discord.
+
+## 16/12/2026 (23:45) — Discord do frete dos kits: conectado e testado
+- Webhook colado pelo dono em /admin/configuracoes/conexoes. Teste enviado pelo banco: HTTP 204 e mensagem recebida no canal (print do dono).
+- Falta: só o aviso real, quando a cotação de um kit passar do range (padrão 10%) na atualização das 06:15.
