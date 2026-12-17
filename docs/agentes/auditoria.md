@@ -215,3 +215,9 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Dead code:** o texto "Usar média real" e "Média em cupom" continua no arquivo publicado, mas as colunas não são mais desenhadas (print do dono confirma a tela sem elas). Sem efeito visível; limpar depois.
 - **Ficou sem prova:** ordem alfabética e o filtro da lupa funcionando (exige ver a tela logada).
 - **Veredito:** FEITO para rotas, lupa e botão Apagar kit no código publicado; PARCIAL para a ordem e o filtro (só prova visual).
+
+## 16/12/2026 (23:05) — publicação de dc8cf64 (só leitura, sem login)
+- **Rotas:** /admin/marketing/precificacao/unid, /kit, /admin/estoque e /admin/catalogo respondem 200.
+- **Código publicado:** lupa "Buscar SKU", "Apagar kit", "Frete (estado)", "Aplicar a todos" e "Sincronizados" aparecem na precificação.
+- **Estoque:** a caixa "SKUs (n)" (f938337) não apareceu no código publicado; "Estoque (calculado)" aparece. Provavelmente a publicação é anterior a f938337.
+- **Veredito:** PARCIAL. Precificação ok; estoque com caixas ainda não confirmado. Login não verificado.
