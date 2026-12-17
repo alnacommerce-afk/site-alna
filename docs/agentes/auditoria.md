@@ -204,3 +204,8 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Resultado:** a publicação ainda não chegou. `/admin/marketing/precificacao/unid` e `/kit` seguem 404. O menu publicado ainda aponta para `/admin/marketing/precificacao` (a mudança de link é do commit 0a46ef2).
 - **Ficou sem prova:** a tela de precificação em si não apareceu nos arquivos baixados desta vez (a parte do admin carrega sob demanda). Não dá para dizer se as versões de 95558db e e5aa231 estão lá.
 - **Veredito:** NÃO FEITO para o que depende da publicação. Verificar logado depois.
+
+## 16/12/2026 (22:22) — publicação chegou (print do dono)
+- **Veredito:** FEITO para a tela `/admin/marketing/precificacao/unid` (print do dono): abas, "Sincronizados (47)", coluna Frete com "Aplicar a todos", sem "Média em cupom"/"Custo do frete".
+- **Tempo de sincronização:** simulação de sync-skus leva 0,7 s a 4,2 s. A demora que o dono sente vem da publicação no Lovable até o site, não da sincronização.
+- **Ainda sem prova:** kit (`/kit`) e o salvar sem recarregar; conferir na próxima publicação ou com login.
