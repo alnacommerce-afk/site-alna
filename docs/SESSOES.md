@@ -372,3 +372,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Estoque:** ordem por estoque, menor no topo (895d414); SKUs e kits em caixas separadas (f938337).
 - **Banco:** preço do kit com frete, nome automático, frete diário às 06:15 (ver db-changes-applied-by-claude.md).
 - **Pendente:** publicar no Lovable e conferir ao vivo (ver PENDENCIAS.md).
+
+## 16/12/2026 (23:10) — Estoque em caixas, auditoria e aviso do frete
+- **Estoque:** ordenado por estoque (menor no topo) e em duas caixas, SKUs em cima e kits embaixo (895d414, f938337).
+- **Auditoria ao vivo (dc356d9):** precificação publicada; estoque com caixas ainda não (provável publicação anterior).
+- **Aviso do frete dos kits:** range em Configurações > Envio / Frete (padrão 10%), aviso no Discord (ed9a4d4). Pendente: o dono criar o webhook e colar em conexoes.

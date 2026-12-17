@@ -530,3 +530,8 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - Edge function `refresh-kit-freight` publicada (versão 2, verify_jwt desligado). Testada: resposta `{kits:0}`.
 - Cron `refresh-kit-freight-daily` criado: `15 9 * * *` (06:15 de Brasília), `net.http_post` sem autenticação, mesmo padrão do `sync-skus-daily`.
 - `src/integrations/supabase/types.ts`: incluídas as três colunas novas (tipos do cliente).
+
+## 16/12/2026 (23:10) — Range do frete e integração Discord
+- **Migração `shipping_alert_range_pct`:** coluna `site_settings.shipping_alert_range_pct` (numeric, padrão 10, entre 0 e 100). Aplicada no banco.
+- **Linha `integration_connections` `discord_kit_frete`:** "Discord — avisos do frete dos kits", status pending. Aplicada no banco. A URL do webhook fica no Vault, colada pelo dono em /admin/configuracoes/conexoes.
+- **Função `refresh-kit-freight` (versão 3):** compara a cotação com a anterior e avisa no Discord quando passa do range. Publicada no Supabase. Nenhum kit foi recalculado manualmente.
