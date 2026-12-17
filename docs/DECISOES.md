@@ -794,3 +794,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Mantido:** aviso ao apagar uma variação secundária que tem kits (apagar a variação apaga os kits dela).
 - **Adicionado na planilha:** botão "Apagar kit" por linha (pede confirmação). Antes, só o diálogo do catálogo apagava kit; sem isso o kit não teria como ser apagado.
 - **Não muda:** preço, estoque e regras dos kits existentes.
+
+## 16/12/2026 — SKU em ordem alfabética e lupa de busca (pedido do dono)
+- **Ordem:** SKUs em ordem alfabética nas duas abas (números em ordem natural: COLHER_8 antes de COLHER_10). Kits ordenados pelo SKU da base e depois pelas unidades.
+- **Lupa:** campo "Buscar SKU" nas duas abas. Filtra a lista pelo que foi digitado (sem diferenciar maiúsculas) e sugere SKUs enquanto digita.
+- **Não muda:** preços, cálculos e gravações.

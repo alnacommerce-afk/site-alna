@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +37,42 @@ export const Route = createFileRoute("/admin/marketing/precificacao/")({
 });
 
 const FUNCTIONS_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
+
+// Ordem alfabética dos SKUs (números em ordem natural: COLHER_8 antes de COLHER_10).
+function comparaSku(a: string | null, b: string | null) {
+  return (a ?? "").localeCompare(b ?? "", "pt-BR", { numeric: true, sensitivity: "base" });
+}
+
+// Lupa: filtra pelo que foi digitado (não diferencia maiúsculas) e sugere SKUs enquanto digita.
+function BuscaSku({
+  value,
+  onChange,
+  skus,
+  listId,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  skus: string[];
+  listId: string;
+}) {
+  return (
+    <div className="relative mb-3 max-w-xs">
+      <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        className="h-8 pl-8 text-xs"
+        placeholder="Buscar SKU (digite o começo)"
+        list={listId}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <datalist id={listId}>
+        {skus.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+    </div>
+  );
+}
 
 type VariantRow = {
   id: string;
@@ -400,6 +436,7 @@ function KitTable() {
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [novo, setNovo] = useState<NovoKit | null>(null);
+  const [busca, setBusca] = useState("");
 
   // Recarrega sem apagar a tela: o "Carregando" só aparece na primeira abertura (loading começa true).
   async function loadKits() {
@@ -665,6 +702,15 @@ function KitTable() {
 
   if (loading) return <p className="text-sm text-muted-foreground">Carregando...</p>;
 
+  // Kits em ordem alfabética do SKU da base (depois por unidades) e filtrados pela lupa.
+  const kitsOrdenados = [...rows].sort(
+    (a, b) => comparaSku(a.baseSku, b.baseSku) || a.units - b.units,
+  );
+  const rowsExibidas = kitsOrdenados.filter(
+    (r) => !busca || r.baseSku.toLowerCase().includes(busca.trim().toLowerCase()),
+  );
+  const skusKitOrdenados = [...new Set(kitsOrdenados.map((r) => r.baseSku).filter((s) => s !== "—"))];
+
   const baseNovo = novo ? bases.find((b) => b.id === novo.baseId) : undefined;
   const novoValorKit = baseNovo && novoValido ? baseNovo.priceCents * novoUnits : null;
   const novoSoma = novoValorKit != null ? novoValorKit + (novo?.freightCents ?? 0) : null;
@@ -676,7 +722,13 @@ function KitTable() {
 
   return (
     <div className="overflow-x-hidden">
-      <div className="mb-3 flex justify-end">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <BuscaSku
+          value={busca}
+          onChange={setBusca}
+          skus={skusKitOrdenados}
+          listId="skus-kit"
+        />
         <Button
           size="sm"
           onClick={() =>
@@ -790,7 +842,7 @@ function KitTable() {
               </TableCell>
             </TableRow>
           ) : null}
-          {rows.map((row) => {
+          {rowsExibidas.map((row) => {
             const valorKit = row.unitPriceCents * row.units;
             const soma = valorKit + (row.freightCents ?? 0);
             return (
@@ -860,6 +912,7 @@ export function PrecificacaoPage({ aba }: { aba: "unidade" | "kit" }) {
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [busca, setBusca] = useState("");
   const syncBusy = useRef(false);
   const syncQueued = useRef(false);
   const [bulkDrafts, setBulkDrafts] = useState<RowDraft>({
@@ -1259,8 +1312,11 @@ export function PrecificacaoPage({ aba }: { aba: "unidade" | "kit" }) {
   const preview = pendingBulk ? previewBulk(pendingBulk.field, pendingBulk.value) : null;
 
   // Caixa de cima: SKU já sincronizado (tem data de sincronização). Caixa de baixo: ainda não sincronizado.
-  const syncedRows = rows.filter((r) => r.cost_synced_at);
-  const pendingRows = rows.filter((r) => !r.cost_synced_at);
+  const skusOrdenados = [...rows].sort((a, b) => comparaSku(a.sku, b.sku));
+  const casaBuscaUnid = (r: VariantRow) =>
+    !busca || (r.sku ?? "").toLowerCase().includes(busca.trim().toLowerCase());
+  const syncedRows = skusOrdenados.filter((r) => r.cost_synced_at && casaBuscaUnid(r));
+  const pendingRows = skusOrdenados.filter((r) => !r.cost_synced_at && casaBuscaUnid(r));
   const grupos = [
     { key: "sincronizados", titulo: "Sincronizados", list: syncedRows },
     { key: "pendentes", titulo: "Sem sincronização", list: pendingRows },
@@ -1313,6 +1369,12 @@ export function PrecificacaoPage({ aba }: { aba: "unidade" | "kit" }) {
         </div>
       ) : (
         <div className="space-y-4">
+        <BuscaSku
+          value={busca}
+          onChange={setBusca}
+          skus={skusOrdenados.map((r) => r.sku ?? "").filter(Boolean)}
+          listId="skus-unidade"
+        />
         {grupos.map((grupo, indice) => (
         <div key={grupo.key}>
           {indice > 0 ? <hr className="mb-4 border-t-2 border-[#12294f]" /> : null}
