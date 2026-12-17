@@ -287,6 +287,24 @@ function ReaisCell({
   );
 }
 
+// Último estado escolhido na linha "Criar kit", guardado neste navegador (como a unidade).
+const KIT_NOVO_UF_KEY = "precificacao.kit-novo-uf";
+function lerKitNovoUf(): string {
+  try {
+    const uf = localStorage.getItem(KIT_NOVO_UF_KEY) ?? "";
+    return UF_REFERENCIA.some((u) => u.uf === uf) ? uf : "";
+  } catch {
+    return "";
+  }
+}
+function salvarKitNovoUf(uf: string) {
+  try {
+    localStorage.setItem(KIT_NOVO_UF_KEY, uf);
+  } catch {
+    // Sem armazenamento disponível: a tela segue, só não lembra.
+  }
+}
+
 type KitBase = {
   id: string;
   sku: string;
@@ -646,7 +664,7 @@ function KitTable() {
         <Button
           size="sm"
           onClick={() =>
-            setNovo({ baseId: "", units: "", discount: "", uf: "", freightCents: null, quoting: false, error: null })
+            setNovo({ baseId: "", units: "", discount: "", uf: lerKitNovoUf(), freightCents: null, quoting: false, error: null })
           }
           disabled={novo !== null}
         >
@@ -709,7 +727,13 @@ function KitTable() {
               </TableCell>
               <TableCell>{novoValorKit != null ? formatCentsToBRL(novoValorKit) : "—"}</TableCell>
               <TableCell>
-                <FreteSelect value={novo.uf} onChange={(uf) => setNovo({ ...novo, uf })} />
+                <FreteSelect
+                  value={novo.uf}
+                  onChange={(uf) => {
+                    salvarKitNovoUf(uf);
+                    setNovo({ ...novo, uf });
+                  }}
+                />
                 {novo.quoting ? <p className="mt-1 text-muted-foreground">calculando...</p> : null}
                 {novo.error ? <p className="mt-1 text-destructive">{novo.error}</p> : null}
                 {novo.freightCents != null && !novo.quoting ? (

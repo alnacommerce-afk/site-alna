@@ -772,3 +772,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Links separados para Precificação unidade e kit (pedido do dono)
 - **Decisão:** unidade em `/admin/marketing/precificacao/unid` e kit em `/admin/marketing/precificacao/kit`. `/admin/marketing/precificacao` redireciona para `/unid`. O menu "Precificação" aponta para `/unid`.
 - **Como:** as abas viraram links; a página é a mesma, com a aba vinda da rota. Nada de preço mudou.
+
+## 16/12/2026 — Estado do frete no kit fica salvo (pedido do dono)
+- **Linhas de kit existentes:** o estado já é gravado no kit (`kit_state_uf`, banco), então continua após recarregar e vale em qualquer computador.
+- **Linha "Criar kit":** o último estado escolhido fica guardado neste navegador (`precificacao.kit-novo-uf`), igual à unidade.
+- **Observação:** o "Aplicar a todos" com CE foi gravado nos kits em 16/12 22:08. Alguns kits com o mesmo número de unidades têm frete muito diferente (ex.: 10 un. de R$ 44,69 a R$ 385,05), o que pode indicar medidas da base faltando ou erradas. A conferir em /admin/medidas.
