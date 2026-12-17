@@ -91,6 +91,25 @@ const UF_REFERENCIA: { uf: string; nome: string; cep: string }[] = [
   { uf: "TO", nome: "Tocantins", cep: "77001002" },
 ];
 
+// Última simulação de estado por SKU, guardada neste navegador (não vai para o banco).
+const FRETE_UF_STORAGE_KEY = "precificacao.frete-uf";
+function lerFreteUfSalvo(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(FRETE_UF_STORAGE_KEY);
+    const valor: unknown = raw ? JSON.parse(raw) : {};
+    return valor && typeof valor === "object" ? (valor as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+function salvarFreteUf(valor: Record<string, string>) {
+  try {
+    localStorage.setItem(FRETE_UF_STORAGE_KEY, JSON.stringify(valor));
+  } catch {
+    // Navegador sem armazenamento disponível: a tela continua, só não lembra a simulação.
+  }
+}
+
 type FreightQuote =
   | { status: "loading" }
   | { status: "ok"; priceCents: number; days: number | null }
@@ -502,15 +521,12 @@ function PrecificacaoPage() {
   // Cota em lotes de 6 para não sobrecarregar a cotação; SKU sem medidas recebe o estado mas não cota.
   async function applyFreightUfToAll(uf: string) {
     if (!uf || rows.length === 0) return;
-    setFreightUf((prev) => {
-      const next = { ...prev };
-      for (const r of rows) next[r.id] = uf;
-      return next;
-    });
+    const proximo = { ...freightUf };
+    for (const r of rows) proximo[r.id] = uf;
+    setFreightUf(proximo);
+    salvarFreteUf(proximo);
     const alvo = rows.filter((r) => !semMedidas(r) && !freightQuotes[`${r.id}:${uf}`]);
-    for (let i = 0; i < alvo.length; i += 6) {
-      await Promise.all(alvo.slice(i, i + 6).map((r) => quoteFreight(r, uf)));
-    }
+    await cotarEmLotes(alvo.map((r) => [r, uf] as [VariantRow, string]));
     const semMedida = rows.length - rows.filter((r) => !semMedidas(r)).length;
     toast.success(
       `Frete de ${UF_REFERENCIA.find((u) => u.uf === uf)?.nome ?? uf} aplicado a ${alvo.length} SKU(s)` +
@@ -518,8 +534,17 @@ function PrecificacaoPage() {
     );
   }
 
+  // Cota em lotes de 6 para não sobrecarregar a cotação.
+  async function cotarEmLotes(pares: [VariantRow, string][]) {
+    for (let i = 0; i < pares.length; i += 6) {
+      await Promise.all(pares.slice(i, i + 6).map(([r, uf]) => quoteFreight(r, uf)));
+    }
+  }
+
   function selectFreightUf(row: VariantRow, uf: string) {
-    setFreightUf((prev) => ({ ...prev, [row.id]: uf }));
+    const proximo = { ...freightUf, [row.id]: uf };
+    setFreightUf(proximo);
+    salvarFreteUf(proximo);
     if (!uf || semMedidas(row)) return;
     const key = `${row.id}:${uf}`;
     if (freightQuotes[key]) return;
@@ -589,6 +614,24 @@ function PrecificacaoPage() {
   useEffect(() => {
     load();
   }, []);
+
+  // Ao abrir a tela, restaura a última simulação de estado salva neste navegador e recalcula o frete.
+  const freteRestaurado = useRef(false);
+  useEffect(() => {
+    if (loading || freteRestaurado.current || rows.length === 0) return;
+    freteRestaurado.current = true;
+    const salvo = lerFreteUfSalvo();
+    const validos: Record<string, string> = {};
+    const pares: [VariantRow, string][] = [];
+    for (const r of rows) {
+      const uf = salvo[r.id];
+      if (!uf || !UF_REFERENCIA.some((u) => u.uf === uf)) continue;
+      validos[r.id] = uf;
+      if (!semMedidas(r)) pares.push([r, uf]);
+    }
+    setFreightUf(validos);
+    void cotarEmLotes(pares);
+  }, [loading, rows]);
 
   // Abrir esta tela não altera preço. Cada alteração de percentual ou de cartão grava e dispara a sincronização.
 

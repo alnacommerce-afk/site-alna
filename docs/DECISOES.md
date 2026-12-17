@@ -739,3 +739,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Decisão:** tiradas as colunas e os botões "Usar média real" (que dependiam da média de vendas). A conta do preço (`_shared/price-formula.ts`) não foi alterada, então esses dois percentuais continuam existindo no banco e na fórmula, sem tela.
 - **Risco residual:** se alguém gravar um valor diferente de 0 nesses campos, pelo banco, o preço muda sem aparecer na tela. Hoje não há tela para isso. Decidir depois se zera no banco e remove da fórmula.
 - **Impacto:** a tela carrega uma consulta a menos (média de vendas).
+
+## 16/12/2026 — Última simulação de estado do frete fica salva (pedido do dono: "pode ficar salvo")
+- **Decisão:** o estado escolhido por SKU na coluna Frete é guardado neste navegador (localStorage, chave `precificacao.frete-uf`). Ao reabrir a tela, o estado volta e o frete é recalculado.
+- **Não vai para o banco:** outro computador ou outro navegador não enxerga a simulação salva.
+- **Impacto:** nenhum preço muda; sem consulta extra ao banco. Ao reabrir, a tela cota de novo cada SKU com estado salvo (em lotes de 6).
