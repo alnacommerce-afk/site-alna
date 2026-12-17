@@ -782,3 +782,15 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Problema:** ao salvar no kit, a tabela sumia ("Carregando") e voltava; na unidade, o recarregamento trocava os campos digitados pelos valores do banco. Parecia um F5 e o dono perdia a linha em edição.
 - **Decisão:** salvar grava no banco e a tela atualiza só quando a gravação termina, sem sumir. O que está sendo digitado em outras linhas é mantido. O seletor de frete deixou de ser recriado a cada atualização.
 - **Não muda:** preços e regras; só a forma de atualizar a tela.
+
+## 16/12/2026 — Kit só se cria e edita em Precificação kit (pedido do dono)
+- **Removido do /admin/catalogo:** botões "+ Variação com kit" (da variação padrão e da secundária) e o diálogo de kit (`kit-variant-dialog.tsx`, apagado). Kits passam a ser criados só na planilha de Precificação kit.
+- **Mantido:** aviso ao apagar uma variação secundária que tem kits (apagar a variação apaga os kits dela).
+- **Adicionado na planilha:** botão "Apagar kit" por linha (pede confirmação). Antes, só o diálogo do catálogo apagava kit; sem isso o kit não teria como ser apagado.
+- **Não muda:** preço, estoque e regras dos kits existentes.
+
+## 16/12/2026 — Kit só se cria e edita em Precificação kit (pedido do dono)
+- **Removido do /admin/catalogo:** botões "+ Variação com kit" (da variação padrão e da secundária) e o diálogo de kit (`kit-variant-dialog.tsx`, apagado). Kits passam a ser criados só na planilha de Precificação kit.
+- **Mantido:** aviso ao apagar uma variação secundária que tem kits (apagar a variação apaga os kits dela).
+- **Adicionado na planilha:** botão "Apagar kit" por linha (pede confirmação). Antes, só o diálogo do catálogo apagava kit; sem isso o kit não teria como ser apagado.
+- **Não muda:** preço, estoque e regras dos kits existentes.

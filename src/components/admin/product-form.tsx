@@ -22,7 +22,6 @@ import {
   type ProductDraftImage,
 } from "@/lib/admin/product-draft-store";
 import { CategorySelect } from "@/components/admin/category-select";
-import { KitVariantDialog } from "@/components/admin/kit-variant-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,9 +118,6 @@ export function ProductForm({ productId }: { productId?: string }) {
   const [images, setImages] = useState<ImageItem[]>(initialDraft?.images ?? []);
   const [originalImages, setOriginalImages] = useState<ExistingImage[]>([]);
   const [originalVariantIds, setOriginalVariantIds] = useState<string[]>([]);
-  const [kitOpen, setKitOpen] = useState(false);
-  // Variação (secundária) cujo cartão pediu o kit; vazio = kit do produto, com a base escolhida no diálogo.
-  const [kitBaseKey, setKitBaseKey] = useState<string | null>(null);
   // Ids (do banco) das variações já salvas e quantos kits cada uma tem. Kit só é criado em variação salva.
   const [savedVariantIds, setSavedVariantIds] = useState<Set<string>>(new Set());
   const [kitCountByBase, setKitCountByBase] = useState<Record<string, number>>({});
@@ -1212,32 +1208,6 @@ export function ProductForm({ productId }: { productId?: string }) {
             <Button type="button" variant="outline" onClick={appendPrimary}>
               + Adicionar variação
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!productId}
-              title={productId ? undefined : "Salve o produto antes de criar kits"}
-              onClick={() => {
-                setKitBaseKey(null);
-                setKitOpen(true);
-              }}
-            >
-              + Variação com kit
-            </Button>
-            {productId ? (
-              <KitVariantDialog
-                open={kitOpen}
-                onOpenChange={(open) => {
-                  setKitOpen(open);
-                  if (!open) {
-                    setKitBaseKey(null);
-                    refreshKitCounts(productId);
-                  }
-                }}
-                productId={productId}
-                presetBaseId={kitBaseKey}
-              />
-            ) : null}
             <div className="space-y-3 border-t pt-4">
               <div>
                 <p className="text-sm font-medium text-[#12294f]">Este produto tem variação secundária?</p>
@@ -1366,23 +1336,6 @@ export function ProductForm({ productId }: { productId?: string }) {
                             />
                           </div>
                           <div className="flex flex-col items-end gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              disabled={!productId || !savedVariantIds.has(field.localKey ?? "")}
-                              title={
-                                !productId || !savedVariantIds.has(field.localKey ?? "")
-                                  ? "Salve o produto antes de criar o kit desta variação"
-                                  : undefined
-                              }
-                              onClick={() => {
-                                setKitBaseKey(field.localKey ?? null);
-                                setKitOpen(true);
-                              }}
-                            >
-                              + Variação com kit
-                            </Button>
                             <Button
                               type="button"
                               variant="ghost"

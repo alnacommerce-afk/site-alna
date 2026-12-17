@@ -610,6 +610,17 @@ function KitTable() {
     loadKits();
   }
 
+  async function removeKit(row: KitRow) {
+    if (!window.confirm(`Apagar este kit de ${row.units} unidades? Não apaga a unidade base nem o estoque.`)) return;
+    const { error } = await supabase.from("product_variants").delete().eq("id", row.id);
+    if (error) {
+      toast.error("Não foi possível apagar o kit.");
+      return;
+    }
+    toast.success("Kit apagado.");
+    loadKits();
+  }
+
   async function saveNovo() {
     if (!novo) return;
     const base = bases.find((b) => b.id === novo.baseId);
@@ -821,6 +832,16 @@ function KitTable() {
                 </TableCell>
                 <TableCell className="font-semibold text-[#12294f]">
                   {formatCentsToBRL(row.kitPriceCents)}
+                  <div className="mt-1">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 text-xs text-destructive"
+                      onClick={() => removeKit(row)}
+                    >
+                      Apagar kit
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             );
