@@ -193,3 +193,9 @@ Computador: HOME. Só leitura (curl, consultas SELECT no banco, logs). Nada alte
 2. Usar a fórmula da sincronização. Socador fica R$ 3,31; a Precificação deixa de gravar sozinha.
 
 Depois: histórico de preço por variação, fila de aprovação para variação acima de 5%, alerta ao dono e trava contra preço zero com estoque.
+
+## 16/12/2026 (22:15) — publicação no Lovable (conferência só leitura, sem login)
+- **Método:** baixei o HTML e os arquivos JS publicados em store.alna.sale e procurei textos de cada commit. Não entrei no admin (exige login).
+- **Chegou:** planilha da aba kit (ef8540d: "Criar kit", "Salvar kit", "Valor final", "Frete (estado)", mensagem de kit duplicado); seletor de estado por unidade com memória (3661d5d).
+- **Não chegou:** links `/admin/marketing/precificacao/unid` e `/kit` (HTTP 404; commit 0a46ef2); "Aplicar a todos" do kit (d73cfac); estado da linha "Criar kit" lembrado (896d6fe); salvar sem recarregar (95558db); remoção das colunas "Média em cupom" e "Usar média real" (7a8a3a3) — ainda aparecem.
+- **Veredito:** PARCIAL. Publicação anterior à d73cfac. Falta nova publicação no Lovable do HEAD e5aa231. Login do admin não verificado.
