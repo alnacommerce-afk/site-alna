@@ -744,3 +744,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Decisão:** o estado escolhido por SKU na coluna Frete é guardado neste navegador (localStorage, chave `precificacao.frete-uf`). Ao reabrir a tela, o estado volta e o frete é recalculado.
 - **Não vai para o banco:** outro computador ou outro navegador não enxerga a simulação salva.
 - **Impacto:** nenhum preço muda; sem consulta extra ao banco. Ao reabrir, a tela cota de novo cada SKU com estado salvo (em lotes de 6).
+
+## 16/12/2026 — Preço do kit inclui o frete do estado (pedido do dono)
+- **Decisão:** preço do kit = (valor da unidade × unidades + frete do estado escolhido) × (1 − desconto). O frete entra de propósito para o kit passar de R$ 150 (frete grátis) e o custo do frete fica embutido no preço.
+- **Nome do kit no anúncio:** "NOME DA VARIAÇÃO X N UNID" (ex.: TABUA CANELADA X 15 UNID). O dono vai remover "X 1 UND" das variações em /admin/catalogo; o nome do kit acompanha a base pelo gatilho `product_variants_sync_kit_names`.
+- **Um kit por SKU e quantidade:** índice único `product_variants_kit_base_units_key`.
+- **Banco aplicado:** migração `20261216150000_kit_frete_preco_nome` (colunas `kit_state_uf`, `kit_freight_cents`, `kit_freight_checked_at`; função `kit_price_cents`). Kits já existentes ficam sem frete (0), então o preço deles não muda agora.
+- **Pendente:** função diária `refresh-kit-freight` (06:15) ainda não publicada nem agendada; planilha da aba Precificação kit ainda não construída.

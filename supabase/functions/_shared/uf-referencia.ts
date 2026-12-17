@@ -1,0 +1,32 @@
+// Estado → CEP de referência (capital). O Melhor Envio cota por CEP, então o frete por estado é uma
+// estimativa para a capital. Cada CEP foi conferido na BrasilAPI (pertence à capital do estado).
+// Usado pela tela Admin > Precificação e pela atualização diária do frete dos kits.
+export const UF_REFERENCIA: { uf: string; nome: string; cep: string }[] = [
+  { uf: "AC", nome: "Acre", cep: "69900060" },
+  { uf: "AL", nome: "Alagoas", cep: "57010000" },
+  { uf: "AP", nome: "Amapá", cep: "68900010" },
+  { uf: "AM", nome: "Amazonas", cep: "69005000" },
+  { uf: "BA", nome: "Bahia", cep: "40020000" },
+  { uf: "CE", nome: "Ceará", cep: "60010000" },
+  { uf: "DF", nome: "Distrito Federal", cep: "70040010" },
+  { uf: "ES", nome: "Espírito Santo", cep: "29010010" },
+  { uf: "GO", nome: "Goiás", cep: "74010010" },
+  { uf: "MA", nome: "Maranhão", cep: "65010000" },
+  { uf: "MT", nome: "Mato Grosso", cep: "78005000" },
+  { uf: "MS", nome: "Mato Grosso do Sul", cep: "79002000" },
+  { uf: "MG", nome: "Minas Gerais", cep: "30110000" },
+  { uf: "PA", nome: "Pará", cep: "66010000" },
+  { uf: "PB", nome: "Paraíba", cep: "58010000" },
+  { uf: "PR", nome: "Paraná", cep: "80010000" },
+  { uf: "PE", nome: "Pernambuco", cep: "50010000" },
+  { uf: "PI", nome: "Piauí", cep: "64000010" },
+  { uf: "RJ", nome: "Rio de Janeiro", cep: "20010000" },
+  { uf: "RN", nome: "Rio Grande do Norte", cep: "59010000" },
+  { uf: "RS", nome: "Rio Grande do Sul", cep: "90010000" },
+  { uf: "RO", nome: "Rondônia", cep: "76801000" },
+  { uf: "RR", nome: "Roraima", cep: "69301000" },
+  { uf: "SC", nome: "Santa Catarina", cep: "88010000" },
+  { uf: "SP", nome: "São Paulo", cep: "01001000" },
+  { uf: "SE", nome: "Sergipe", cep: "49010000" },
+  { uf: "TO", nome: "Tocantins", cep: "77001002" },
+];
