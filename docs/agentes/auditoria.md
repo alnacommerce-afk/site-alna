@@ -199,3 +199,8 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Chegou:** planilha da aba kit (ef8540d: "Criar kit", "Salvar kit", "Valor final", "Frete (estado)", mensagem de kit duplicado); seletor de estado por unidade com memória (3661d5d).
 - **Não chegou:** links `/admin/marketing/precificacao/unid` e `/kit` (HTTP 404; commit 0a46ef2); "Aplicar a todos" do kit (d73cfac); estado da linha "Criar kit" lembrado (896d6fe); salvar sem recarregar (95558db); remoção das colunas "Média em cupom" e "Usar média real" (7a8a3a3) — ainda aparecem.
 - **Veredito:** PARCIAL. Publicação anterior à d73cfac. Falta nova publicação no Lovable do HEAD e5aa231. Login do admin não verificado.
+
+## 16/12/2026 (22:20) — nova publicação no Lovable (só leitura, sem login)
+- **Resultado:** a publicação ainda não chegou. `/admin/marketing/precificacao/unid` e `/kit` seguem 404. O menu publicado ainda aponta para `/admin/marketing/precificacao` (a mudança de link é do commit 0a46ef2).
+- **Ficou sem prova:** a tela de precificação em si não apareceu nos arquivos baixados desta vez (a parte do admin carrega sob demanda). Não dá para dizer se as versões de 95558db e e5aa231 estão lá.
+- **Veredito:** NÃO FEITO para o que depende da publicação. Verificar logado depois.
