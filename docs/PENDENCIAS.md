@@ -376,3 +376,12 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 ## 16/12/2026 — Frete por estado
 - Dono conferir a coluna Frete ao vivo (depois de publicar no Lovable).
 - Dono conferir medidas do TAB_CAN 21X35 (frete de R$ 46,20 para SP é alto para um produto de R$ 10,02).
+
+## 16/12/2026 (22:14) — Precificação unidade e kit: o que falta
+- **Dono publicar no Lovable** para valer: links `/admin/marketing/precificacao/unid` e `/kit`; planilha da aba kit (criar kit, estado, frete, valor final); "Aplicar a todos" do frete no kit; estado da linha "Criar kit" lembrado; salvar sem a tela sumir.
+- **Depois da publicação, conferir ao vivo** (admin pede login; eu não entro). Conferir que o nome do kit no anúncio sai como "NOME X N UNID" e que o valor final aparece no anúncio.
+- **Dono remover "X 1 UND" dos nomes** em /admin/catalogo, para o anúncio do kit ficar certo.
+- **Frete alto em alguns kits:** ex.: 10 un. com R$ 385,05 em um kit e R$ 44,69 em outro. Conferir medidas da base em /admin/medidas.
+- **Publicar as 4 funções** (calculate-shipping, checkout-create, generate-shipping-label, get-order-shipment-info) que usam `_shared/kit-pack.ts`: ainda com a regra antiga para kit no carrinho/etiqueta.
+- **Decidir:** exigir login na função `sync-skus` e na `refresh-kit-freight` (hoje abertas, sem autenticação, por causa do cron).
+- **Acompanhar** o cron `refresh-kit-freight-daily` no dia seguinte (06:15): ver em price_history a origem `frete_kit_diario`.

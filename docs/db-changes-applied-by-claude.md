@@ -522,3 +522,11 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 ## 16/12/2026 — kit: unidades editáveis (projeto ogxsdptftgxrujkfscvi)
 - Migração `20261216120000_kit_editar_unidades.sql` aplicada: nova função `kit_recalc_on_units_change` e trigger `product_variants_kit_units_recalc` (BEFORE UPDATE OF kit_units, só em kits). Recalcula estoque, custo, extras, frete e peso; bloqueia se houver pedido com status `pending` contendo o kit.
 - Teste com rollback em kit real; nenhum dado de produção foi alterado.
+
+## 16/12/2026 — Kit: preço inclui frete do estado, nome automático, frete diário (projeto ogxsdptftgxrujkfscvi)
+- Migração `20261216150000_kit_frete_preco_nome.sql` aplicada: colunas `kit_state_uf`, `kit_freight_cents`, `kit_freight_checked_at` em `product_variants`; índice único `product_variants_kit_base_units_key` (um kit por base e quantidade); função `kit_price_cents` = round((base × unidades + frete) × (1 − desconto)/100).
+- Funções reescritas: `kit_initial_stock` (insert: preço com frete e nome "NOME X N UNID"), `kit_recalc_price_on_change` (desconto, unidades ou frete), `kit_recalc_on_units_change` (também atualiza o nome), `sync_kit_prices` (usa o frete guardado). Nova: `sync_kit_names` + trigger `product_variants_sync_kit_names` (renomear a base renomeia os kits).
+- Efeito imediato: nenhum kit existente muda de preço (frete ainda nulo = 0).
+- Edge function `refresh-kit-freight` publicada (versão 2, verify_jwt desligado). Testada: resposta `{kits:0}`.
+- Cron `refresh-kit-freight-daily` criado: `15 9 * * *` (06:15 de Brasília), `net.http_post` sem autenticação, mesmo padrão do `sync-skus-daily`.
+- `src/integrations/supabase/types.ts`: incluídas as três colunas novas (tipos do cliente).
