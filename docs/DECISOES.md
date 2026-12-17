@@ -777,3 +777,8 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Linhas de kit existentes:** o estado já é gravado no kit (`kit_state_uf`, banco), então continua após recarregar e vale em qualquer computador.
 - **Linha "Criar kit":** o último estado escolhido fica guardado neste navegador (`precificacao.kit-novo-uf`), igual à unidade.
 - **Observação:** o "Aplicar a todos" com CE foi gravado nos kits em 16/12 22:08. Alguns kits com o mesmo número de unidades têm frete muito diferente (ex.: 10 un. de R$ 44,69 a R$ 385,05), o que pode indicar medidas da base faltando ou erradas. A conferir em /admin/medidas.
+
+## 16/12/2026 — Alterações salvam sem apagar a tela (pedido do dono)
+- **Problema:** ao salvar no kit, a tabela sumia ("Carregando") e voltava; na unidade, o recarregamento trocava os campos digitados pelos valores do banco. Parecia um F5 e o dono perdia a linha em edição.
+- **Decisão:** salvar grava no banco e a tela atualiza só quando a gravação termina, sem sumir. O que está sendo digitado em outras linhas é mantido. O seletor de frete deixou de ser recriado a cada atualização.
+- **Não muda:** preços e regras; só a forma de atualizar a tela.

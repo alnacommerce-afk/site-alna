@@ -374,6 +374,24 @@ async function cotarKitFrete(
   }
 }
 
+function FreteSelect({ value, onChange, disabled }: { value: string; onChange: (uf: string) => void; disabled?: boolean }) {
+  return (
+    <select
+      className="h-6 w-full rounded border bg-background px-1 text-xs"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={disabled}
+    >
+      <option value="">Escolher estado</option>
+      {UF_REFERENCIA.map((u) => (
+        <option key={u.uf} value={u.uf}>
+          {u.nome}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 // Aba "Precificação kit": planilha. Valor final = (valor do SKU × unidades + frete do estado) × (1 − desconto).
 // Cada alteração grava no kit; o banco recalcula o preço e o anúncio acompanha.
 function KitTable() {
@@ -383,8 +401,8 @@ function KitTable() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [novo, setNovo] = useState<NovoKit | null>(null);
 
+  // Recarrega sem apagar a tela: o "Carregando" só aparece na primeira abertura (loading começa true).
   async function loadKits() {
-    setLoading(true);
     const { data, error } = await supabase
       .from("product_variants")
       .select(
@@ -438,7 +456,11 @@ function KitTable() {
         };
       });
     setRows(kitRows);
-    setDrafts(Object.fromEntries(kitRows.map((r) => [r.id, formatDecimalToInput(r.discountPct)])));
+    // Mantém o que está sendo digitado em outras linhas.
+    setDrafts((prev) => ({
+      ...Object.fromEntries(kitRows.map((r) => [r.id, formatDecimalToInput(r.discountPct)])),
+      ...prev,
+    }));
     setLoading(false);
   }
 
@@ -640,23 +662,6 @@ function KitTable() {
       ? valorFinalCents(baseNovo.priceCents, novoUnits, novo.freightCents, parseDecimalInput(novo.discount) ?? 0)
       : null;
 
-  function FreteSelect({ value, onChange, disabled }: { value: string; onChange: (uf: string) => void; disabled?: boolean }) {
-    return (
-      <select
-        className="h-6 w-full rounded border bg-background px-1 text-xs"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-      >
-        <option value="">Escolher estado</option>
-        {UF_REFERENCIA.map((u) => (
-          <option key={u.uf} value={u.uf}>
-            {u.nome}
-          </option>
-        ))}
-      </select>
-    );
-  }
 
   return (
     <div className="overflow-x-hidden">
@@ -966,8 +971,9 @@ export function PrecificacaoPage({ aba }: { aba: "unidade" | "kit" }) {
       productTitle: (v.products as { title: string } | null)?.title ?? "",
     }));
     setRows(variantRows);
-    setRowDrafts(
-      Object.fromEntries(
+    // Atualiza sem apagar o que está sendo digitado: o valor de cada campo editado é mantido.
+    setRowDrafts((prev) => ({
+      ...Object.fromEntries(
         variantRows.map((v) => [
           v.id,
           {
@@ -981,7 +987,8 @@ export function PrecificacaoPage({ aba }: { aba: "unidade" | "kit" }) {
           },
         ]),
       ),
-    );
+      ...prev,
+    }));
     setLoading(false);
   }
 
