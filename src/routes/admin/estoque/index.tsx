@@ -115,8 +115,12 @@ function EstoquePage() {
     await load();
   }
 
-  const bases = rows.filter((r) => r.kitOfVariantId === null);
-  const kits = rows.filter((r) => r.kitOfVariantId !== null);
+  // Ordem por estoque: menos estoque no topo, mais no fim. Empate: SKU em ordem alfabética.
+  const porEstoque = (a: StockRow, b: StockRow) =>
+    a.stock_quantity - b.stock_quantity ||
+    (a.sku ?? "").localeCompare(b.sku ?? "", "pt-BR", { numeric: true, sensitivity: "base" });
+  const bases = rows.filter((r) => r.kitOfVariantId === null).sort(porEstoque);
+  const kits = rows.filter((r) => r.kitOfVariantId !== null).sort(porEstoque);
   const baseSkuById = new Map(bases.map((b) => [b.id, b.sku]));
   const lowCount = rows.filter((r) => r.stock_quantity < LOW_STOCK_THRESHOLD).length;
 

@@ -803,3 +803,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Apagar kit com lixeira e confirmação (pedido do dono)
 - **Mudança:** o texto "Apagar kit" virou um ícone de lixeira ao lado do valor final. Ao clicar, abre um pop-up pedindo confirmação. Só apaga se o dono confirmar.
 - **Não muda:** o que é apagado (só o kit; a unidade base e o estoque ficam).
+
+## 16/12/2026 — Estoque ordenado pelo estoque (pedido do dono)
+- **Decisão:** em /admin/estoque, os produtos são listados do que tem menos estoque para o que tem mais. Conforme vende, sobe a lista; conforme repõe, desce. Empate: SKU em ordem alfabética. Kits seguem a mesma regra no próprio bloco.
+- **Não muda:** o estoque em si, as gravações e os alertas.
