@@ -817,3 +817,14 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Por que Discord e não e-mail:** o dono pediu o Discord.
 - **Onde está no código:** `supabase/functions/refresh-kit-freight/index.ts` (compara com `kit_freight_cents` antes de gravar; um aviso por execução, com as linhas que passaram do range); campo em `src/components/admin/configuracoes-form.tsx`; coluna `site_settings.shipping_alert_range_pct`; integração `discord_kit_frete` em `conexoes.tsx`.
 - **Pendente:** o dono precisa criar o webhook no Discord e colar em /admin/configuracoes/conexoes (linha "Discord — avisos do frete dos kits"). Sem isso, o aviso só fica no log.
+
+## 16/12/2026 — O que fica salvo no banco × só neste navegador (pergunta do dono)
+- **Decisão:** o frete por estado da Precificação unidade continua **só neste navegador** e **não compõe o preço**. A cotação é refeita ao abrir a tela. Não foi para o banco.
+- **Kit:** o estado e o valor do frete **são gravados no banco** (`product_variants.kit_state_uf`, `kit_freight_cents`) e compõem o preço do kit. Atualizam sozinhos todo dia às 06:15.
+- **"Criar kit":** o estado do rascunho fica só neste navegador até o kit ser salvo; aí passa para o banco.
+- **Motivo:** o dono confirmou que o frete da unidade não entra no preço, então não precisa estar no banco. O kit precisa.
+- **Mudanças automáticas de preço:** só a sincronização do FinMarket HUB (06:00) e a cotação diária do frete dos kits (06:15), além das edições feitas na tela.
+
+## 16/12/2026 — Discord do aviso de frete conectado e testado (pedido do dono)
+- **Decisão:** o aviso vai para um canal do Discord (não e-mail). Webhook colado pelo dono em /admin/configuracoes/conexoes, guardado no Vault.
+- **Teste:** envio pelo banco, resposta HTTP 204 e mensagem recebida no canal (print do dono). Nenhuma URL foi exibida no chat.

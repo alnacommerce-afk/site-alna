@@ -377,3 +377,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Estoque:** ordenado por estoque (menor no topo) e em duas caixas, SKUs em cima e kits embaixo (895d414, f938337).
 - **Auditoria ao vivo (dc356d9):** precificação publicada; estoque com caixas ainda não (provável publicação anterior).
 - **Aviso do frete dos kits:** range em Configurações > Envio / Frete (padrão 10%), aviso no Discord (ed9a4d4). Pendente: o dono criar o webhook e colar em conexoes.
+
+## 16/12/2026 (23:50) — fechamento: Discord conectado e documentação
+- **Aviso do frete:** range padrão 10% em Envio / Frete; webhook do Discord colado em Conexões; teste enviado (HTTP 204) e recebido no canal (commits ed9a4d4, 4e12c3e, 265913c).
+- **Decisão confirmada:** frete por estado da unidade não entra no preço e fica só neste navegador; kit grava estado e frete no banco.
+- **Pendente:** publicar o estoque em caixas no Lovable e conferir; aviso real aguardando alguma variação de frete de kit.

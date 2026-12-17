@@ -35,3 +35,9 @@ Histórico anterior: o Escrivão continua registrando em `docs/agentes/escrivao.
 - **Executado:** commit `51e79a3` (main) com a página `/avaliar`, filtro de aprovação na vitrine, migration `20261207010000`, tipos do banco, funções `review-order` e `send-review-requests`, e docs (DECISOES, db-changes, PENDENCIAS, SESSOES).
 - **Registrado em:** `docs/SESSOES.md` (mesma data) e `docs/DECISOES.md` (aprovação do texto do e-mail pelo dono).
 - **Pendente:** ok do dono para enviar ao cliente único da lista (3 pedidos entregues, nenhum enviado) e para ativar o envio automático; decidir o e-mail de NPS; conferir `/avaliar` no navegador.
+
+## 16/12/2026 (23:50) — registro do dia (Precificação, catálogo, estoque e aviso do frete)
+- **Executor:** Claude, Computador HOME. Commits de hoje no `main`: 895d414, f938337, dc8cf64, dc356d9, ed9a4d4, 4e12c3e, 265913c.
+- **Arquivos:** `src/routes/admin/estoque/index.tsx`, `src/routes/admin/configuracoes/envio-frete` (via `configuracoes-form.tsx`), `src/routes/admin/configuracoes/conexoes.tsx`, `src/integrations/supabase/types.ts`, `supabase/functions/refresh-kit-freight/index.ts`.
+- **Banco (aplicado):** coluna `site_settings.shipping_alert_range_pct` e linha `integration_connections.discord_kit_frete`. Ver `docs/db-changes-applied-by-claude.md`.
+- **Pendente:** o aviso real só sai se algum kit passar do range na atualização das 06:15. Publicação no Lovable da tela de estoque (caixas) ainda não confirmada.
