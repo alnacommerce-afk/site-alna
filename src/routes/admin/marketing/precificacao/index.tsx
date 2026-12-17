@@ -502,6 +502,26 @@ function PrecificacaoPage() {
     }
   }
 
+  // Seletor do cabeçalho: escolhe o estado para todos os SKUs de uma vez (como os campos "Aplicar a todos").
+  // Cota em lotes de 6 para não sobrecarregar a cotação; SKU sem medidas recebe o estado mas não cota.
+  async function applyFreightUfToAll(uf: string) {
+    if (!uf || rows.length === 0) return;
+    setFreightUf((prev) => {
+      const next = { ...prev };
+      for (const r of rows) next[r.id] = uf;
+      return next;
+    });
+    const alvo = rows.filter((r) => !semMedidas(r) && !freightQuotes[`${r.id}:${uf}`]);
+    for (let i = 0; i < alvo.length; i += 6) {
+      await Promise.all(alvo.slice(i, i + 6).map((r) => quoteFreight(r, uf)));
+    }
+    const semMedida = rows.length - rows.filter((r) => !semMedidas(r)).length;
+    toast.success(
+      `Frete de ${UF_REFERENCIA.find((u) => u.uf === uf)?.nome ?? uf} aplicado a ${alvo.length} SKU(s)` +
+        (semMedida > 0 ? `. ${semMedida} sem medidas ficaram de fora.` : "."),
+    );
+  }
+
   function selectFreightUf(row: VariantRow, uf: string) {
     setFreightUf((prev) => ({ ...prev, [row.id]: uf }));
     if (!uf || semMedidas(row)) return;
@@ -960,6 +980,18 @@ function PrecificacaoPage() {
                   <span className="block font-normal text-muted-foreground">
                     capital do estado; origem em Configurações
                   </span>
+                  <select
+                    className="mt-1 h-6 w-full rounded border bg-background px-1 text-xs font-normal"
+                    value=""
+                    onChange={(e) => void applyFreightUfToAll(e.target.value)}
+                  >
+                    <option value="">Aplicar a todos</option>
+                    {UF_REFERENCIA.map((u) => (
+                      <option key={u.uf} value={u.uf}>
+                        {u.nome}
+                      </option>
+                    ))}
+                  </select>
                 </TableHead>
               </TableRow>
             </TableHeader>

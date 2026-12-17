@@ -729,3 +729,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Precificação unidade em duas caixas: sincronizados e sem sincronização (pedido do dono)
 - **Decisão:** a tabela da aba unidade fica em duas caixas, separadas por uma linha. Em cima, os SKUs com data de sincronização (`cost_synced_at`). Embaixo, os que ainda não sincronizaram. Quando uma sincronização passar a gravar o SKU, ele sobe para a caixa de cima sozinho.
 - **Impacto:** só a tela do admin. Nenhum preço muda.
+
+## 16/12/2026 — Seletor "Aplicar a todos" no Frete por estado (pedido do dono)
+- **Decisão:** no cabeçalho da coluna Frete, um seletor de estado preenche todos os SKUs e cota o frete de cada um (em lotes de 6). SKU sem medidas recebe o estado mas não cota, e a tela avisa quantos ficaram de fora.
+- **Impacto:** só a tela do admin. Nenhum preço muda.
