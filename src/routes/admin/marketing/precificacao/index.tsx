@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Search } from "lucide-react";
+import { RefreshCw, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -437,6 +437,7 @@ function KitTable() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [novo, setNovo] = useState<NovoKit | null>(null);
   const [busca, setBusca] = useState("");
+  const [kitParaApagar, setKitParaApagar] = useState<KitRow | null>(null);
 
   // Recarrega sem apagar a tela: o "Carregando" só aparece na primeira abertura (loading começa true).
   async function loadKits() {
@@ -647,8 +648,11 @@ function KitTable() {
     loadKits();
   }
 
-  async function removeKit(row: KitRow) {
-    if (!window.confirm(`Apagar este kit de ${row.units} unidades? Não apaga a unidade base nem o estoque.`)) return;
+  // Só apaga depois que o dono confirma no pop-up (ver AlertDialog no fim da tabela).
+  async function confirmarApagarKit() {
+    const row = kitParaApagar;
+    if (!row) return;
+    setKitParaApagar(null);
     const { error } = await supabase.from("product_variants").delete().eq("id", row.id);
     if (error) {
       toast.error("Não foi possível apagar o kit.");
@@ -883,15 +887,18 @@ function KitTable() {
                   </div>
                 </TableCell>
                 <TableCell className="font-semibold text-[#12294f]">
-                  {formatCentsToBRL(row.kitPriceCents)}
-                  <div className="mt-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span>{formatCentsToBRL(row.kitPriceCents)}</span>
                     <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 px-2 text-xs text-destructive"
-                      onClick={() => removeKit(row)}
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="h-6 w-6 shrink-0 text-destructive"
+                      title="Apagar kit"
+                      aria-label="Apagar kit"
+                      onClick={() => setKitParaApagar(row)}
                     >
-                      Apagar kit
+                      <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </TableCell>
@@ -900,6 +907,26 @@ function KitTable() {
           })}
         </TableBody>
       </Table>
+      <AlertDialog
+        open={kitParaApagar !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setKitParaApagar(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apagar este kit?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Kit de {kitParaApagar?.units} unidades de {kitParaApagar?.baseSku}. Não apaga a unidade base
+              nem o estoque, e não dá para desfazer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmarApagarKit}>Apagar kit</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <p className="mt-3 text-xs text-muted-foreground">
         Valor final = (valor do SKU × unidades + frete do estado) × (1 − desconto). O frete é recalculado
         todo dia às 06:15 e o valor final vai para o anúncio do kit. O nome do kit vira "NOME X N UNID".

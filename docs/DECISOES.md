@@ -799,3 +799,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Ordem:** SKUs em ordem alfabética nas duas abas (números em ordem natural: COLHER_8 antes de COLHER_10). Kits ordenados pelo SKU da base e depois pelas unidades.
 - **Lupa:** campo "Buscar SKU" nas duas abas. Filtra a lista pelo que foi digitado (sem diferenciar maiúsculas) e sugere SKUs enquanto digita.
 - **Não muda:** preços, cálculos e gravações.
+
+## 16/12/2026 — Apagar kit com lixeira e confirmação (pedido do dono)
+- **Mudança:** o texto "Apagar kit" virou um ícone de lixeira ao lado do valor final. Ao clicar, abre um pop-up pedindo confirmação. Só apaga se o dono confirmar.
+- **Não muda:** o que é apagado (só o kit; a unidade base e o estoque ficam).
