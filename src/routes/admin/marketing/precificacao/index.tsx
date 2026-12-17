@@ -534,6 +534,39 @@ function KitTable() {
     loadKits();
   }
 
+  // "Aplicar a todos": define o estado de todos os kits e cota o frete de cada um (em lotes de 6).
+  async function applyStateToAll(uf: string) {
+    if (!uf || rows.length === 0) return;
+    const alvo = [...rows];
+    let ok = 0;
+    let falhas = 0;
+    for (let i = 0; i < alvo.length; i += 6) {
+      await Promise.all(
+        alvo.slice(i, i + 6).map(async (row) => {
+          const q = await cotarKitFrete(row.baseId, row.units, uf);
+          if (!q.ok) {
+            falhas++;
+            return;
+          }
+          const { error } = await supabase
+            .from("product_variants")
+            .update({
+              kit_state_uf: uf,
+              kit_freight_cents: q.priceCents,
+              kit_freight_checked_at: new Date().toISOString(),
+            })
+            .eq("id", row.id);
+          if (error) falhas++;
+          else ok++;
+        }),
+      );
+    }
+    const nome = UF_REFERENCIA.find((u) => u.uf === uf)?.nome ?? uf;
+    if (falhas === 0) toast.success(`Frete de ${nome} aplicado a ${ok} kit(s).`);
+    else toast.error(`${ok} kit(s) atualizados; ${falhas} sem cotação ou com erro.`);
+    loadKits();
+  }
+
   async function saveNovo() {
     if (!novo) return;
     const base = bases.find((b) => b.id === novo.baseId);
@@ -624,7 +657,22 @@ function KitTable() {
             <TableHead className="w-[10%]">Valor SKU</TableHead>
             <TableHead className="w-[10%]">Unidades do kit</TableHead>
             <TableHead className="w-[11%]">Valor do kit</TableHead>
-            <TableHead className="w-[19%]">Frete (estado)</TableHead>
+            <TableHead className="w-[19%]">
+              <span>Frete (estado)</span>
+              <select
+                className="mt-1 h-6 w-full rounded border bg-background px-1 text-xs font-normal"
+                value=""
+                onChange={(e) => void applyStateToAll(e.target.value)}
+                disabled={rows.length === 0}
+              >
+                <option value="">Aplicar a todos</option>
+                {UF_REFERENCIA.map((u) => (
+                  <option key={u.uf} value={u.uf}>
+                    {u.nome}
+                  </option>
+                ))}
+              </select>
+            </TableHead>
             <TableHead className="w-[12%]">Soma</TableHead>
             <TableHead className="w-[10%]">Desconto (%)</TableHead>
             <TableHead className="w-[16%]">Valor final</TableHead>

@@ -764,3 +764,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Edição:** unidades, desconto e estado gravam no kit; o banco recalcula o preço (valor final) e o anúncio acompanha. Trocar unidades recota o frete do estado escolhido.
 - **Um kit por SKU e quantidade:** duplicado é recusado (índice único).
 - **Pendente:** conferência ao vivo depois da publicação no Lovable (admin pede login).
+
+## 16/12/2026 — "Aplicar a todos" no frete da planilha kit (pedido do dono)
+- **Decisão:** o cabeçalho da coluna Frete tem um seletor de estado que aplica o mesmo estado a todos os kits. Cada linha continua com seletor próprio, editável.
+- **Como:** cota o frete de cada kit (N unidades da base) e grava estado + frete; em lotes de 6. Nenhum preço muda fora do frete.
