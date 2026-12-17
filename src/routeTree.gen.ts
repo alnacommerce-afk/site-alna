@@ -59,6 +59,8 @@ import { Route as AdminMarketingGastoFreteIndexRouteImport } from './routes/admi
 import { Route as AdminMarketingIdeiasPostIndexRouteImport } from './routes/admin/marketing/ideias-post/index'
 import { Route as AdminMarketingNpsIndexRouteImport } from './routes/admin/marketing/nps/index'
 import { Route as AdminMarketingPrecificacaoIndexRouteImport } from './routes/admin/marketing/precificacao/index'
+import { Route as AdminMarketingPrecificacaoKitRouteImport } from './routes/admin/marketing/precificacao/kit'
+import { Route as AdminMarketingPrecificacaoUnidRouteImport } from './routes/admin/marketing/precificacao/unid'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -324,6 +326,18 @@ const AdminMarketingPrecificacaoIndexRoute =
     path: '/admin/marketing/precificacao/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminMarketingPrecificacaoKitRoute =
+  AdminMarketingPrecificacaoKitRouteImport.update({
+    id: '/admin/marketing/precificacao/kit',
+    path: '/admin/marketing/precificacao/kit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AdminMarketingPrecificacaoUnidRoute =
+  AdminMarketingPrecificacaoUnidRouteImport.update({
+    id: '/admin/marketing/precificacao/unid',
+    path: '/admin/marketing/precificacao/unid',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -366,6 +380,8 @@ export interface FileRoutesByFullPath {
   '/admin/medidas/': typeof AdminMedidasIndexRoute
   '/admin/pedidos/': typeof AdminPedidosIndexRoute
   '/admin/catalogo/$id/editar': typeof AdminCatalogoIdEditarRoute
+  '/admin/marketing/precificacao/kit': typeof AdminMarketingPrecificacaoKitRoute
+  '/admin/marketing/precificacao/unid': typeof AdminMarketingPrecificacaoUnidRoute
   '/admin/marketing/avaliacoes/': typeof AdminMarketingAvaliacoesIndexRoute
   '/admin/marketing/campanhas/': typeof AdminMarketingCampanhasIndexRoute
   '/admin/marketing/carrinhos/': typeof AdminMarketingCarrinhosIndexRoute
@@ -418,6 +434,8 @@ export interface FileRoutesByTo {
   '/admin/medidas': typeof AdminMedidasIndexRoute
   '/admin/pedidos': typeof AdminPedidosIndexRoute
   '/admin/catalogo/$id/editar': typeof AdminCatalogoIdEditarRoute
+  '/admin/marketing/precificacao/kit': typeof AdminMarketingPrecificacaoKitRoute
+  '/admin/marketing/precificacao/unid': typeof AdminMarketingPrecificacaoUnidRoute
   '/admin/marketing/avaliacoes': typeof AdminMarketingAvaliacoesIndexRoute
   '/admin/marketing/campanhas': typeof AdminMarketingCampanhasIndexRoute
   '/admin/marketing/carrinhos': typeof AdminMarketingCarrinhosIndexRoute
@@ -471,6 +489,8 @@ export interface FileRoutesById {
   '/admin/medidas/': typeof AdminMedidasIndexRoute
   '/admin/pedidos/': typeof AdminPedidosIndexRoute
   '/admin/catalogo/$id/editar': typeof AdminCatalogoIdEditarRoute
+  '/admin/marketing/precificacao/kit': typeof AdminMarketingPrecificacaoKitRoute
+  '/admin/marketing/precificacao/unid': typeof AdminMarketingPrecificacaoUnidRoute
   '/admin/marketing/avaliacoes/': typeof AdminMarketingAvaliacoesIndexRoute
   '/admin/marketing/campanhas/': typeof AdminMarketingCampanhasIndexRoute
   '/admin/marketing/carrinhos/': typeof AdminMarketingCarrinhosIndexRoute
@@ -525,6 +545,8 @@ export interface FileRouteTypes {
     | '/admin/medidas/'
     | '/admin/pedidos/'
     | '/admin/catalogo/$id/editar'
+    | '/admin/marketing/precificacao/kit'
+    | '/admin/marketing/precificacao/unid'
     | '/admin/marketing/avaliacoes/'
     | '/admin/marketing/campanhas/'
     | '/admin/marketing/carrinhos/'
@@ -577,6 +599,8 @@ export interface FileRouteTypes {
     | '/admin/medidas'
     | '/admin/pedidos'
     | '/admin/catalogo/$id/editar'
+    | '/admin/marketing/precificacao/kit'
+    | '/admin/marketing/precificacao/unid'
     | '/admin/marketing/avaliacoes'
     | '/admin/marketing/campanhas'
     | '/admin/marketing/carrinhos'
@@ -629,6 +653,8 @@ export interface FileRouteTypes {
     | '/admin/medidas/'
     | '/admin/pedidos/'
     | '/admin/catalogo/$id/editar'
+    | '/admin/marketing/precificacao/kit'
+    | '/admin/marketing/precificacao/unid'
     | '/admin/marketing/avaliacoes/'
     | '/admin/marketing/campanhas/'
     | '/admin/marketing/carrinhos/'
@@ -682,6 +708,8 @@ export interface RootRouteChildren {
   AdminMedidasIndexRoute: typeof AdminMedidasIndexRoute
   AdminPedidosIndexRoute: typeof AdminPedidosIndexRoute
   AdminCatalogoIdEditarRoute: typeof AdminCatalogoIdEditarRoute
+  AdminMarketingPrecificacaoKitRoute: typeof AdminMarketingPrecificacaoKitRoute
+  AdminMarketingPrecificacaoUnidRoute: typeof AdminMarketingPrecificacaoUnidRoute
   AdminMarketingAvaliacoesIndexRoute: typeof AdminMarketingAvaliacoesIndexRoute
   AdminMarketingCampanhasIndexRoute: typeof AdminMarketingCampanhasIndexRoute
   AdminMarketingCarrinhosIndexRoute: typeof AdminMarketingCarrinhosIndexRoute
@@ -1046,6 +1074,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMarketingPrecificacaoIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/marketing/precificacao/kit': {
+      id: '/admin/marketing/precificacao/kit'
+      path: '/admin/marketing/precificacao/kit'
+      fullPath: '/admin/marketing/precificacao/kit'
+      preLoaderRoute: typeof AdminMarketingPrecificacaoKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/marketing/precificacao/unid': {
+      id: '/admin/marketing/precificacao/unid'
+      path: '/admin/marketing/precificacao/unid'
+      fullPath: '/admin/marketing/precificacao/unid'
+      preLoaderRoute: typeof AdminMarketingPrecificacaoUnidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1090,6 +1132,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminMedidasIndexRoute: AdminMedidasIndexRoute,
   AdminPedidosIndexRoute: AdminPedidosIndexRoute,
   AdminCatalogoIdEditarRoute: AdminCatalogoIdEditarRoute,
+  AdminMarketingPrecificacaoKitRoute: AdminMarketingPrecificacaoKitRoute,
+  AdminMarketingPrecificacaoUnidRoute: AdminMarketingPrecificacaoUnidRoute,
   AdminMarketingAvaliacoesIndexRoute: AdminMarketingAvaliacoesIndexRoute,
   AdminMarketingCampanhasIndexRoute: AdminMarketingCampanhasIndexRoute,
   AdminMarketingCarrinhosIndexRoute: AdminMarketingCarrinhosIndexRoute,

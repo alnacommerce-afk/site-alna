@@ -164,7 +164,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
           <NavGroup id="anuncio" title="Anúncio" paths={ANUNCIO_PATHS}>
             <NavItem to="/admin/catalogo">Catálogo</NavItem>
-            <NavItem to="/admin/marketing/precificacao">Precificação</NavItem>
+            <NavItem to="/admin/marketing/precificacao/unid">Precificação</NavItem>
             <NavItem to="/admin/estoque" className="flex items-center gap-1.5">
               Estoque
               {lowStockCount > 0 && (

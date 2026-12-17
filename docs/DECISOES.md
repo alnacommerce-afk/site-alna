@@ -768,3 +768,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — "Aplicar a todos" no frete da planilha kit (pedido do dono)
 - **Decisão:** o cabeçalho da coluna Frete tem um seletor de estado que aplica o mesmo estado a todos os kits. Cada linha continua com seletor próprio, editável.
 - **Como:** cota o frete de cada kit (N unidades da base) e grava estado + frete; em lotes de 6. Nenhum preço muda fora do frete.
+
+## 16/12/2026 — Links separados para Precificação unidade e kit (pedido do dono)
+- **Decisão:** unidade em `/admin/marketing/precificacao/unid` e kit em `/admin/marketing/precificacao/kit`. `/admin/marketing/precificacao` redireciona para `/unid`. O menu "Precificação" aponta para `/unid`.
+- **Como:** as abas viraram links; a página é a mesma, com a aba vinda da rota. Nada de preço mudou.

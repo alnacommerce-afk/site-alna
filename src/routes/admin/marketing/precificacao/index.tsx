@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -28,9 +28,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+// /admin/marketing/precificacao abre a aba de unidade (cada aba tem o seu link próprio).
 export const Route = createFileRoute("/admin/marketing/precificacao/")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
-  component: PrecificacaoPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/admin/marketing/precificacao/unid" });
+  },
 });
 
 const FUNCTIONS_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
@@ -803,8 +806,7 @@ function KitTable() {
   );
 }
 
-function PrecificacaoPage() {
-  const [aba, setAba] = useState<"unidade" | "kit">("unidade");
+export function PrecificacaoPage({ aba }: { aba: "unidade" | "kit" }) {
   const [rows, setRows] = useState<VariantRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -1215,21 +1217,11 @@ function PrecificacaoPage() {
   return (
     <AdminShell>
       <div className="mb-4 flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant={aba === "unidade" ? "default" : "outline"}
-          onClick={() => setAba("unidade")}
-        >
-          Precificação unidade
+        <Button asChild size="sm" variant={aba === "unidade" ? "default" : "outline"}>
+          <Link to="/admin/marketing/precificacao/unid">Precificação unidade</Link>
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={aba === "kit" ? "default" : "outline"}
-          onClick={() => setAba("kit")}
-        >
-          Precificação kit
+        <Button asChild size="sm" variant={aba === "kit" ? "default" : "outline"}>
+          <Link to="/admin/marketing/precificacao/kit">Precificação kit</Link>
         </Button>
       </div>
 
