@@ -209,3 +209,9 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Veredito:** FEITO para a tela `/admin/marketing/precificacao/unid` (print do dono): abas, "Sincronizados (47)", coluna Frete com "Aplicar a todos", sem "Média em cupom"/"Custo do frete".
 - **Tempo de sincronização:** simulação de sync-skus leva 0,7 s a 4,2 s. A demora que o dono sente vem da publicação no Lovable até o site, não da sincronização.
 - **Ainda sem prova:** kit (`/kit`) e o salvar sem recarregar; conferir na próxima publicação ou com login.
+
+## 16/12/2026 (22:50) — publicação da lupa, ordem e rotas (só leitura, sem login)
+- **Chegou:** `/admin/marketing/precificacao/unid` e `/kit` respondem 200 (antes 404). Texto "Buscar SKU", "Apagar kit", "Frete (estado)" e menu com `/unid` aparecem no código publicado.
+- **Dead code:** o texto "Usar média real" e "Média em cupom" continua no arquivo publicado, mas as colunas não são mais desenhadas (print do dono confirma a tela sem elas). Sem efeito visível; limpar depois.
+- **Ficou sem prova:** ordem alfabética e o filtro da lupa funcionando (exige ver a tela logada).
+- **Veredito:** FEITO para rotas, lupa e botão Apagar kit no código publicado; PARCIAL para a ordem e o filtro (só prova visual).
