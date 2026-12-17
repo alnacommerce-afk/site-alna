@@ -733,3 +733,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Seletor "Aplicar a todos" no Frete por estado (pedido do dono)
 - **Decisão:** no cabeçalho da coluna Frete, um seletor de estado preenche todos os SKUs e cota o frete de cada um (em lotes de 6). SKU sem medidas recebe o estado mas não cota, e a tela avisa quantos ficaram de fora.
 - **Impacto:** só a tela do admin. Nenhum preço muda.
+
+## 16/12/2026 — Removidas as colunas "Média em cupom" e "Custo do frete" da Precificação unidade (pedido do dono)
+- **Verificação antes:** os 51 SKUs de unidade estavam com 0% nessas duas colunas. Remover a coluna não muda nenhum preço hoje.
+- **Decisão:** tiradas as colunas e os botões "Usar média real" (que dependiam da média de vendas). A conta do preço (`_shared/price-formula.ts`) não foi alterada, então esses dois percentuais continuam existindo no banco e na fórmula, sem tela.
+- **Risco residual:** se alguém gravar um valor diferente de 0 nesses campos, pelo banco, o preço muda sem aparecer na tela. Hoje não há tela para isso. Decidir depois se zera no banco e remove da fórmula.
+- **Impacto:** a tela carrega uma consulta a menos (média de vendas).

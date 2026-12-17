@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL, formatDecimalToInput, parseDecimalInput } from "@/lib/money";
-import { loadSalesAverages, type SalesAverages } from "@/lib/admin/sales-averages";
 import { calculatePriceByMargin } from "../../../../../supabase/functions/_shared/price-formula";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Button } from "@/components/ui/button";
@@ -35,8 +34,6 @@ export const Route = createFileRoute("/admin/marketing/precificacao/")({
 });
 
 const FUNCTIONS_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
-// Média usada pelos botões "Usar média real" de cupom e de frete.
-const AVERAGE_WINDOW_DAYS = 90;
 
 type VariantRow = {
   id: string;
@@ -456,7 +453,6 @@ function PrecificacaoPage() {
     discount: "",
   });
   const [rowDrafts, setRowDrafts] = useState<Record<string, RowDraft>>({});
-  const [averages, setAverages] = useState<SalesAverages | null>(null);
   const [pendingBulk, setPendingBulk] = useState<{ field: PctField; value: number } | null>(null);
   // Frete por estado (simulação): estado escolhido por linha e cotações já feitas (cache por SKU+estado).
   const [freightUf, setFreightUf] = useState<Record<string, string>>({});
@@ -592,7 +588,6 @@ function PrecificacaoPage() {
 
   useEffect(() => {
     load();
-    loadSalesAverages(AVERAGE_WINDOW_DAYS).then(setAverages);
   }, []);
 
   // Abrir esta tela não altera preço. Cada alteração de percentual ou de cartão grava e dispara a sincronização.
@@ -816,21 +811,6 @@ function PrecificacaoPage() {
     );
   }
 
-  const couponSuggestion =
-    averages && averages.grossCents > 0
-      ? {
-          value: Math.round(averages.couponPct * 10) / 10,
-          hint: `${averages.paidOrders} vendas em ${AVERAGE_WINDOW_DAYS} dias`,
-        }
-      : undefined;
-  const shippingSuggestion =
-    averages && averages.revenueCents > 0
-      ? {
-          value: Math.round(averages.shippingPct * 10) / 10,
-          hint: `${averages.paidOrders} vendas em ${AVERAGE_WINDOW_DAYS} dias`,
-        }
-      : undefined;
-
   const preview = pendingBulk ? previewBulk(pendingBulk.field, pendingBulk.value) : null;
 
   // Caixa de cima: SKU já sincronizado (tem data de sincronização). Caixa de baixo: ainda não sincronizado.
@@ -872,12 +852,11 @@ function PrecificacaoPage() {
             </p>
           ) : (
           <p className="text-sm text-muted-foreground">
-            Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, média em cupom,
-            custo do frete, margem p/ promo e desconto no anúncio por SKU. O preço normal sobe com a
+            Custo puxado do FinMarket HUB; imposto, cartão (R$ por unidade), margem, margem p/ promo e
+            desconto no anúncio por SKU. O preço normal sobe com a
             margem p/ promo; o desconto no anúncio desce o preço cobrado e mostra o normal riscado.
             Cada alteração aqui atualiza o preço do anúncio logo em seguida (mesma conta da sincronização).
-            Cupom, frete, margem p/ promo e desconto começam em 0%: preencha à mão ou use a média
-            real das vendas (últimos {AVERAGE_WINDOW_DAYS} dias).
+            Margem p/ promo e desconto começam em 0%: preencha à mão.
           </p>
           )}
         </div>
@@ -942,22 +921,6 @@ function PrecificacaoPage() {
                     field: "margin_pct",
                     draftKey: "margin",
                     title: "Margem (% + R$)",
-                  })}
-                </TableHead>
-                <TableHead className="w-[10%]">
-                  {renderBulkHeader({
-                    field: "coupon_avg_pct",
-                    draftKey: "coupon",
-                    title: "Média em cupom (% + R$)",
-                    suggestion: couponSuggestion,
-                  })}
-                </TableHead>
-                <TableHead className="w-[10%]">
-                  {renderBulkHeader({
-                    field: "shipping_cost_pct",
-                    draftKey: "shipping",
-                    title: "Custo do frete (% + R$)",
-                    suggestion: shippingSuggestion,
                   })}
                 </TableHead>
                 <TableHead className="w-[10%]">
@@ -1035,18 +998,6 @@ function PrecificacaoPage() {
                       reais={reais(calc.margemCents)}
                       onChange={(v) => setDraft(row.id, draft, "margin", v)}
                       onBlur={() => saveRowPct(row.id, "margin_pct", draft.margin)}
-                    />
-                    <PctCell
-                      value={draft.coupon}
-                      reais={reais(calc.cupomCents)}
-                      onChange={(v) => setDraft(row.id, draft, "coupon", v)}
-                      onBlur={() => saveRowPct(row.id, "coupon_avg_pct", draft.coupon)}
-                    />
-                    <PctCell
-                      value={draft.shipping}
-                      reais={reais(calc.freteCents)}
-                      onChange={(v) => setDraft(row.id, draft, "shipping", v)}
-                      onBlur={() => saveRowPct(row.id, "shipping_cost_pct", draft.shipping)}
                     />
                     <PctCell
                       value={draft.promo}
