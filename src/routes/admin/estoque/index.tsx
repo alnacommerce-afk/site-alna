@@ -144,6 +144,8 @@ function EstoquePage() {
         </div>
       ) : (
         <>
+          <div className="rounded-lg border p-2">
+          <p className="mb-2 px-1 text-xs font-semibold text-muted-foreground">SKUs ({bases.length})</p>
           <Table>
             <TableHeader>
               <TableRow>
@@ -191,11 +193,12 @@ function EstoquePage() {
               })}
             </TableBody>
           </Table>
+          </div>
 
           {kits.length > 0 ? (
-            <div className="mt-10">
-              <div className="mb-3 border-t-2 border-[#12294f]/20 pt-4">
-                <h2 className="text-sm font-semibold">Kits</h2>
+            <div className="mt-6 rounded-lg border p-2">
+              <div className="mb-3 border-t-2 border-[#12294f] pt-4">
+                <h2 className="text-sm font-semibold">Kits ({kits.length})</h2>
                 <p className="text-xs text-muted-foreground">
                   Estoque calculado automaticamente: unidades disponíveis da variação padrão ÷ unidades
                   do kit (arredondado para baixo). Para mudar, edite a variação padrão acima.

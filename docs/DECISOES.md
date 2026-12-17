@@ -807,3 +807,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Estoque ordenado pelo estoque (pedido do dono)
 - **Decisão:** em /admin/estoque, os produtos são listados do que tem menos estoque para o que tem mais. Conforme vende, sobe a lista; conforme repõe, desce. Empate: SKU em ordem alfabética. Kits seguem a mesma regra no próprio bloco.
 - **Não muda:** o estoque em si, as gravações e os alertas.
+
+## 16/12/2026 — Estoque: SKUs em caixa de cima e kits em caixa de baixo (pedido do dono)
+- **Decisão:** em /admin/estoque, a lista de SKUs fica numa caixa e a de kits numa caixa embaixo, separada por linha azul. A caixa de kits só aparece se houver kit. Cada caixa tem a contagem.
+- **Ordem:** continua por estoque (menor no topo) dentro de cada caixa.
