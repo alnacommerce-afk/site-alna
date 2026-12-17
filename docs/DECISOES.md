@@ -751,3 +751,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Um kit por SKU e quantidade:** índice único `product_variants_kit_base_units_key`.
 - **Banco aplicado:** migração `20261216150000_kit_frete_preco_nome` (colunas `kit_state_uf`, `kit_freight_cents`, `kit_freight_checked_at`; função `kit_price_cents`). Kits já existentes ficam sem frete (0), então o preço deles não muda agora.
 - **Pendente:** função diária `refresh-kit-freight` (06:15) ainda não publicada nem agendada; planilha da aba Precificação kit ainda não construída.
+
+## 16/12/2026 — Função diária do frete dos kits publicada e agendada (pedido do dono: "Sim, publique")
+- **Publicada:** `refresh-kit-freight` (versão 2, verify_jwt desligado, igual ao cron do sync-skus). Teste: resposta `{kits:0}`, pois nenhum kit tem estado escolhido ainda.
+- **Agendada:** cron `refresh-kit-freight-daily`, `15 9 * * *` UTC (06:15 de Brasília), 15 min depois do sync-skus (06:00), para cotar em cima dos preços já sincronizados.
+- **Anúncio:** preço da unidade já espelha a tabela (sync automático após cada alteração). Preço do kit é gravado em `price_cents` pelo banco (gatilhos de desconto, unidades e frete) e o frete diário recalcula esse mesmo campo.
+- **Pendente:** planilha da aba Precificação kit (criar kit, estado, frete, valor final).
