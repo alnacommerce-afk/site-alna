@@ -757,3 +757,10 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Agendada:** cron `refresh-kit-freight-daily`, `15 9 * * *` UTC (06:15 de Brasília), 15 min depois do sync-skus (06:00), para cotar em cima dos preços já sincronizados.
 - **Anúncio:** preço da unidade já espelha a tabela (sync automático após cada alteração). Preço do kit é gravado em `price_cents` pelo banco (gatilhos de desconto, unidades e frete) e o frete diário recalcula esse mesmo campo.
 - **Pendente:** planilha da aba Precificação kit (criar kit, estado, frete, valor final).
+
+## 16/12/2026 — Planilha da aba Precificação kit (pedido do dono: "sim, comece")
+- **Formato:** SKU (da unidade base) · Valor SKU · Unidades do kit (editável) · Valor do kit (SKU × unidades) · Frete (estado + valor) · Soma (valor do kit + frete) · Desconto (%) · Valor final = Soma × (1 − desconto).
+- **Criar kit:** botão no topo abre uma linha com seletor de SKU (unidade), unidades, desconto e estado; o frete é cotado pelo `calculate-shipping` com N unidades da base (mesma embalagem do kit). "Salvar kit" grava; o banco monta o nome "NOME X N UNID".
+- **Edição:** unidades, desconto e estado gravam no kit; o banco recalcula o preço (valor final) e o anúncio acompanha. Trocar unidades recota o frete do estado escolhido.
+- **Um kit por SKU e quantidade:** duplicado é recusado (índice único).
+- **Pendente:** conferência ao vivo depois da publicação no Lovable (admin pede login).

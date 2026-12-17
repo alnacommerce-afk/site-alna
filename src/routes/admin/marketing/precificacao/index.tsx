@@ -284,78 +284,234 @@ function ReaisCell({
   );
 }
 
-type KitRow = {
+type KitBase = {
   id: string;
-  sku: string | null;
-  name: string;
-  productTitle: string;
-  units: number;
-  discountPct: number;
-  kitPriceCents: number;
-  kitCostCents: number | null;
-  unitPriceCents: number;
+  sku: string;
+  title: string;
+  productId: string;
+  parentVariantId: string | null;
+  priceCents: number;
+  costCents: number | null;
+  weightKg: number | null;
+  lengthCm: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
 };
 
-// Aba "Precificação kit". O preço do kit não usa a fórmula da unidade: ele deriva do preço da
-// unidade base (preço da unidade × unidades × (1 − desconto)). Aqui só se edita o desconto.
+type KitRow = {
+  id: string;
+  baseId: string;
+  baseSku: string;
+  title: string;
+  units: number;
+  discountPct: number;
+  unitPriceCents: number;
+  stateUf: string | null;
+  freightCents: number | null;
+  kitPriceCents: number;
+};
+
+type NovoKit = {
+  baseId: string;
+  units: string;
+  discount: string;
+  uf: string;
+  freightCents: number | null;
+  quoting: boolean;
+  error: string | null;
+};
+
+// Mesma conta do banco (kit_price_cents): (valor SKU × unidades + frete) × (1 − desconto).
+function valorFinalCents(unitCents: number, units: number, freightCents: number | null, discountPct: number) {
+  return Math.round(((unitCents * units + (freightCents ?? 0)) * (100 - discountPct)) / 100);
+}
+
+// Frete do kit = frete de N unidades da base (mesma embalagem do carrinho, sem cupom).
+async function cotarKitFrete(
+  baseId: string,
+  units: number,
+  uf: string,
+): Promise<{ ok: true; priceCents: number } | { ok: false; message: string }> {
+  const destino = UF_REFERENCIA.find((u) => u.uf === uf);
+  if (!destino) return { ok: false, message: "Estado inválido." };
+  try {
+    const resp = await fetch(`${FUNCTIONS_URL}/calculate-shipping`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        destinationZip: destino.cep,
+        items: [{ variantId: baseId, quantity: units }],
+      }),
+    });
+    const json = (await resp.json()) as { error?: string; originalPriceCents?: number };
+    if (!resp.ok || json.error || typeof json.originalPriceCents !== "number") {
+      return { ok: false, message: json.error ?? "Sem cotação para esse estado." };
+    }
+    return { ok: true, priceCents: json.originalPriceCents };
+  } catch {
+    return { ok: false, message: "Falha ao calcular o frete." };
+  }
+}
+
+// Aba "Precificação kit": planilha. Valor final = (valor do SKU × unidades + frete do estado) × (1 − desconto).
+// Cada alteração grava no kit; o banco recalcula o preço e o anúncio acompanha.
 function KitTable() {
   const [rows, setRows] = useState<KitRow[]>([]);
+  const [bases, setBases] = useState<KitBase[]>([]);
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [novo, setNovo] = useState<NovoKit | null>(null);
 
   async function loadKits() {
     setLoading(true);
     const { data, error } = await supabase
       .from("product_variants")
       .select(
-        "id, sku, name, kit_of_variant_id, kit_units, kit_discount_pct, price_cents, cost_cents, products!inner(title, status)",
+        "id, sku, name, product_id, parent_variant_id, kit_of_variant_id, kit_units, kit_discount_pct, kit_state_uf, kit_freight_cents, price_cents, cost_cents, package_weight_kg, package_length_cm, package_width_cm, package_height_cm, products!inner(title, status)",
       )
       .eq("products.status", "published")
-      .not("kit_of_variant_id", "is", null)
       .order("sku");
     if (error) {
       toast.error("Não foi possível carregar os kits.");
       setLoading(false);
       return;
     }
-    const kits = data ?? [];
-    const baseIds = [
-      ...new Set(kits.map((k) => k.kit_of_variant_id).filter((id): id is string => Boolean(id))),
-    ];
-    const basePrice = new Map<string, number>();
-    if (baseIds.length > 0) {
-      const { data: bases, error: baseError } = await supabase
-        .from("product_variants")
-        .select("id, price_cents")
-        .in("id", baseIds);
-      if (baseError) {
-        toast.error("Não foi possível carregar o preço das unidades.");
-        setLoading(false);
-        return;
-      }
-      for (const b of bases ?? []) basePrice.set(b.id, b.price_cents);
-    }
-    const kitRows: KitRow[] = kits.map((k) => ({
-      id: k.id,
-      sku: k.sku,
-      name: k.name,
-      productTitle: (k.products as { title: string } | null)?.title ?? "",
-      units: k.kit_units ?? 1,
-      discountPct: Number(k.kit_discount_pct ?? 0),
-      kitPriceCents: k.price_cents,
-      kitCostCents: k.cost_cents,
-      unitPriceCents: basePrice.get(k.kit_of_variant_id ?? "") ?? 0,
-    }));
-    setRows(kitRows);
-    setDrafts(
-      Object.fromEntries(kitRows.map((r) => [r.id, formatDecimalToInput(r.discountPct)])),
+    const all = data ?? [];
+    const byId = new Map(all.map((v) => [v.id, v]));
+    const titleOf = (v: { name: string; products: unknown }) =>
+      (v.products as { title: string } | null)?.title ?? v.name;
+
+    setBases(
+      all
+        .filter((v) => !v.kit_of_variant_id && v.sku)
+        .map((v) => ({
+          id: v.id,
+          sku: v.sku as string,
+          title: titleOf(v),
+          productId: v.product_id,
+          parentVariantId: v.parent_variant_id,
+          priceCents: v.price_cents,
+          costCents: v.cost_cents,
+          weightKg: v.package_weight_kg,
+          lengthCm: v.package_length_cm,
+          widthCm: v.package_width_cm,
+          heightCm: v.package_height_cm,
+        })),
     );
+
+    const kitRows: KitRow[] = all
+      .filter((v) => v.kit_of_variant_id)
+      .map((k) => {
+        const base = byId.get(k.kit_of_variant_id as string);
+        return {
+          id: k.id,
+          baseId: k.kit_of_variant_id as string,
+          baseSku: base?.sku ?? "—",
+          title: base ? titleOf(base) : titleOf(k),
+          units: k.kit_units ?? 1,
+          discountPct: Number(k.kit_discount_pct ?? 0),
+          unitPriceCents: base?.price_cents ?? 0,
+          stateUf: k.kit_state_uf ?? null,
+          freightCents: k.kit_freight_cents ?? null,
+          kitPriceCents: k.price_cents,
+        };
+      });
+    setRows(kitRows);
+    setDrafts(Object.fromEntries(kitRows.map((r) => [r.id, formatDecimalToInput(r.discountPct)])));
     setLoading(false);
   }
 
   useEffect(() => {
     loadKits();
   }, []);
+
+  // Novo kit: calcula o frete sempre que SKU, unidades ou estado mudam.
+  const novoUnits = novo ? Number(novo.units) : NaN;
+  const novoValido = Boolean(novo?.baseId && novo?.uf && Number.isInteger(novoUnits) && novoUnits >= 2);
+  useEffect(() => {
+    if (!novo || !novoValido) return;
+    let cancelado = false;
+    setNovo((prev) => (prev ? { ...prev, quoting: true, error: null, freightCents: null } : prev));
+    cotarKitFrete(novo.baseId, novoUnits, novo.uf).then((q) => {
+      if (cancelado) return;
+      setNovo((prev) =>
+        prev && prev.baseId === novo.baseId && prev.uf === novo.uf && prev.units === novo.units
+          ? {
+              ...prev,
+              quoting: false,
+              freightCents: q.ok ? q.priceCents : null,
+              error: q.ok ? null : q.message,
+            }
+          : prev,
+      );
+    });
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [novo?.baseId, novo?.uf, novo?.units]);
+
+  async function saveUnits(row: KitRow, raw: string) {
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 2) {
+      toast.error("Informe 2 unidades ou mais.");
+      return;
+    }
+    if (n === row.units) return;
+    const patch: { kit_units: number; kit_freight_cents?: number; kit_freight_checked_at?: string } = {
+      kit_units: n,
+    };
+    if (row.stateUf) {
+      const q = await cotarKitFrete(row.baseId, n, row.stateUf);
+      if (!q.ok) {
+        toast.error(q.message);
+        return;
+      }
+      patch.kit_freight_cents = q.priceCents;
+      patch.kit_freight_checked_at = new Date().toISOString();
+    }
+    const { error } = await supabase.from("product_variants").update(patch).eq("id", row.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Unidades do kit salvas.");
+    loadKits();
+  }
+
+  async function saveState(row: KitRow, uf: string) {
+    if (!uf) {
+      const { error } = await supabase
+        .from("product_variants")
+        .update({ kit_state_uf: null, kit_freight_cents: null, kit_freight_checked_at: null })
+        .eq("id", row.id);
+      if (error) {
+        toast.error("Não foi possível salvar o estado.");
+        return;
+      }
+      loadKits();
+      return;
+    }
+    const q = await cotarKitFrete(row.baseId, row.units, uf);
+    if (!q.ok) {
+      toast.error(q.message);
+      return;
+    }
+    const { error } = await supabase
+      .from("product_variants")
+      .update({
+        kit_state_uf: uf,
+        kit_freight_cents: q.priceCents,
+        kit_freight_checked_at: new Date().toISOString(),
+      })
+      .eq("id", row.id);
+    if (error) {
+      toast.error("Não foi possível salvar o frete do kit.");
+      return;
+    }
+    toast.success("Frete do kit salvo.");
+    loadKits();
+  }
 
   async function saveDiscount(row: KitRow) {
     const parsed = parseDecimalInput(drafts[row.id] ?? "");
@@ -378,53 +534,205 @@ function KitTable() {
     loadKits();
   }
 
+  async function saveNovo() {
+    if (!novo) return;
+    const base = bases.find((b) => b.id === novo.baseId);
+    if (!base) { toast.error("Escolha o SKU."); return; }
+    if (!novoValido) { toast.error("Informe 2 unidades ou mais e escolha o estado."); return; }
+    if (novo.freightCents == null) { toast.error(novo.error ?? "Aguarde o cálculo do frete."); return; }
+    const disc = parseDecimalInput(novo.discount) ?? 0;
+    if (disc < 0 || disc >= 100) { toast.error("Desconto entre 0% e 99%."); return; }
+    const n = novoUnits;
+    const { error } = await supabase.from("product_variants").insert({
+      product_id: base.productId,
+      name: base.title, // o banco monta "NOME X N UNID"
+      sku: null,
+      parent_variant_id: base.parentVariantId,
+      kit_of_variant_id: base.id,
+      kit_units: n,
+      kit_discount_pct: disc,
+      kit_state_uf: novo.uf,
+      kit_freight_cents: novo.freightCents,
+      kit_freight_checked_at: new Date().toISOString(),
+      price_cents: valorFinalCents(base.priceCents, n, novo.freightCents, disc),
+      compare_at_price_cents: null,
+      stock_quantity: 0,
+      package_weight_kg: base.weightKg != null ? base.weightKg * n : null,
+      package_length_cm: base.lengthCm,
+      package_width_cm: base.widthCm,
+      package_height_cm: base.heightCm,
+      cost_cents: base.costCents != null ? base.costCents * n : null,
+    });
+    if (error) {
+      toast.error(
+        error.code === "23505"
+          ? "Já existe kit desse SKU com essa quantidade."
+          : "Não foi possível criar o kit.",
+      );
+      return;
+    }
+    toast.success(`Kit de ${n} unidades criado.`);
+    setNovo(null);
+    loadKits();
+  }
+
   if (loading) return <p className="text-sm text-muted-foreground">Carregando...</p>;
-  if (rows.length === 0) {
+
+  const baseNovo = novo ? bases.find((b) => b.id === novo.baseId) : undefined;
+  const novoValorKit = baseNovo && novoValido ? baseNovo.priceCents * novoUnits : null;
+  const novoSoma = novoValorKit != null ? novoValorKit + (novo?.freightCents ?? 0) : null;
+  const novoFinal =
+    baseNovo && novoValido && novo?.freightCents != null
+      ? valorFinalCents(baseNovo.priceCents, novoUnits, novo.freightCents, parseDecimalInput(novo.discount) ?? 0)
+      : null;
+
+  function FreteSelect({ value, onChange, disabled }: { value: string; onChange: (uf: string) => void; disabled?: boolean }) {
     return (
-      <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-        Nenhum kit cadastrado ainda.
-      </div>
+      <select
+        className="h-6 w-full rounded border bg-background px-1 text-xs"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+      >
+        <option value="">Escolher estado</option>
+        {UF_REFERENCIA.map((u) => (
+          <option key={u.uf} value={u.uf}>
+            {u.nome}
+          </option>
+        ))}
+      </select>
     );
   }
 
   return (
     <div className="overflow-x-hidden">
+      <div className="mb-3 flex justify-end">
+        <Button
+          size="sm"
+          onClick={() =>
+            setNovo({ baseId: "", units: "", discount: "", uf: "", freightCents: null, quoting: false, error: null })
+          }
+          disabled={novo !== null}
+        >
+          Criar kit
+        </Button>
+      </div>
       <Table className="table-fixed text-xs">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[22%]">Kit</TableHead>
-            <TableHead className="w-[10%]">Unidades</TableHead>
-            <TableHead className="w-[14%]">Preço da unidade</TableHead>
-            <TableHead className="w-[14%]">Desconto no kit (%)</TableHead>
-            <TableHead className="w-[14%]">Preço do kit</TableHead>
-            <TableHead className="w-[14%]">Economia</TableHead>
-            <TableHead className="w-[12%]">Custo do kit</TableHead>
+            <TableHead className="w-[12%]">SKU</TableHead>
+            <TableHead className="w-[10%]">Valor SKU</TableHead>
+            <TableHead className="w-[10%]">Unidades do kit</TableHead>
+            <TableHead className="w-[11%]">Valor do kit</TableHead>
+            <TableHead className="w-[19%]">Frete (estado)</TableHead>
+            <TableHead className="w-[12%]">Soma</TableHead>
+            <TableHead className="w-[10%]">Desconto (%)</TableHead>
+            <TableHead className="w-[16%]">Valor final</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
+          {novo ? (
+            <TableRow className="bg-muted/40">
+              <TableCell className="truncate">
+                <select
+                  className="h-6 w-full rounded border bg-background px-1 text-xs"
+                  value={novo.baseId}
+                  onChange={(e) => setNovo({ ...novo, baseId: e.target.value })}
+                >
+                  <option value="">Escolher SKU</option>
+                  {bases.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.sku} — {b.title}
+                    </option>
+                  ))}
+                </select>
+              </TableCell>
+              <TableCell>{baseNovo ? formatCentsToBRL(baseNovo.priceCents) : "—"}</TableCell>
+              <TableCell>
+                <Input
+                  className="h-6 w-14 text-xs"
+                  inputMode="numeric"
+                  value={novo.units}
+                  onChange={(e) => setNovo({ ...novo, units: e.target.value })}
+                />
+              </TableCell>
+              <TableCell>{novoValorKit != null ? formatCentsToBRL(novoValorKit) : "—"}</TableCell>
+              <TableCell>
+                <FreteSelect value={novo.uf} onChange={(uf) => setNovo({ ...novo, uf })} />
+                {novo.quoting ? <p className="mt-1 text-muted-foreground">calculando...</p> : null}
+                {novo.error ? <p className="mt-1 text-destructive">{novo.error}</p> : null}
+                {novo.freightCents != null && !novo.quoting ? (
+                  <p className="mt-1 font-semibold text-[#12294f]">{formatCentsToBRL(novo.freightCents)}</p>
+                ) : null}
+              </TableCell>
+              <TableCell>{novoSoma != null && novo.freightCents != null ? formatCentsToBRL(novoSoma) : "—"}</TableCell>
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <Input
+                    className="h-6 w-14 text-xs"
+                    inputMode="decimal"
+                    value={novo.discount}
+                    onChange={(e) => setNovo({ ...novo, discount: e.target.value })}
+                  />
+                  <span>%</span>
+                </div>
+              </TableCell>
+              <TableCell>
+                <p className="font-semibold text-[#12294f]">
+                  {novoFinal != null ? formatCentsToBRL(novoFinal) : "—"}
+                </p>
+                <div className="mt-1 flex gap-1">
+                  <Button size="sm" className="h-6 px-2 text-xs" onClick={saveNovo}>
+                    Salvar kit
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setNovo(null)}>
+                    Cancelar
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : null}
+          {rows.length === 0 && !novo ? (
+            <TableRow>
+              <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                Nenhum kit cadastrado ainda. Clique em "Criar kit".
+              </TableCell>
+            </TableRow>
+          ) : null}
           {rows.map((row) => {
-            const fullPrice = row.unitPriceCents * row.units;
-            const saving = fullPrice - row.kitPriceCents;
+            const valorKit = row.unitPriceCents * row.units;
+            const soma = valorKit + (row.freightCents ?? 0);
             return (
-              <TableRow key={row.id}>
+              <TableRow key={`${row.id}-${row.units}-${row.stateUf ?? ""}`}>
                 <TableCell className="truncate">
-                  <p className="truncate font-mono font-semibold">{row.sku ?? "—"}</p>
-                  <p className="truncate text-muted-foreground">
-                    {row.productTitle}
-                    {row.name ? ` — ${row.name}` : ""}
-                  </p>
+                  <p className="truncate font-mono font-semibold">{row.baseSku}</p>
+                  <p className="truncate text-muted-foreground">{row.title}</p>
                 </TableCell>
-                <TableCell>{row.units} un.</TableCell>
                 <TableCell>{formatCentsToBRL(row.unitPriceCents)}</TableCell>
+                <TableCell>
+                  <Input
+                    className="h-6 w-14 text-xs"
+                    inputMode="numeric"
+                    defaultValue={row.units}
+                    onBlur={(e) => saveUnits(row, e.currentTarget.value)}
+                    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  />
+                </TableCell>
+                <TableCell>{formatCentsToBRL(valorKit)}</TableCell>
+                <TableCell>
+                  <FreteSelect value={row.stateUf ?? ""} onChange={(uf) => saveState(row, uf)} />
+                  {row.freightCents != null ? (
+                    <p className="mt-1 text-muted-foreground">{formatCentsToBRL(row.freightCents)}</p>
+                  ) : null}
+                </TableCell>
+                <TableCell>{formatCentsToBRL(soma)}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
                     <Input
                       className="h-6 w-14 text-xs"
                       inputMode="decimal"
                       value={drafts[row.id] ?? ""}
-                      onChange={(e) =>
-                        setDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))
-                      }
+                      onChange={(e) => setDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))}
                       onBlur={() => saveDiscount(row)}
                       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
@@ -434,22 +742,14 @@ function KitTable() {
                 <TableCell className="font-semibold text-[#12294f]">
                   {formatCentsToBRL(row.kitPriceCents)}
                 </TableCell>
-                <TableCell>{saving > 0 ? formatCentsToBRL(saving) : "—"}</TableCell>
-                <TableCell>
-                  {row.kitCostCents != null ? (
-                    formatCentsToBRL(row.kitCostCents)
-                  ) : (
-                    <span className="text-muted-foreground">não sincronizado</span>
-                  )}
-                </TableCell>
               </TableRow>
             );
           })}
         </TableBody>
       </Table>
       <p className="mt-3 text-xs text-muted-foreground">
-        Preço do kit = preço da unidade × unidades × (1 − desconto). Imposto, margem, cupom e frete
-        são definidos na aba Precificação unidade, na unidade base.
+        Valor final = (valor do SKU × unidades + frete do estado) × (1 − desconto). O frete é recalculado
+        todo dia às 06:15 e o valor final vai para o anúncio do kit. O nome do kit vira "NOME X N UNID".
       </p>
     </div>
   );
