@@ -811,3 +811,9 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Estoque: SKUs em caixa de cima e kits em caixa de baixo (pedido do dono)
 - **Decisão:** em /admin/estoque, a lista de SKUs fica numa caixa e a de kits numa caixa embaixo, separada por linha azul. A caixa de kits só aparece se houver kit. Cada caixa tem a contagem.
 - **Ordem:** continua por estoque (menor no topo) dentro de cada caixa.
+
+## 16/12/2026 — Aviso do frete dos kits (range de variação) (pedido do dono)
+- **Decisão:** o sistema avisa no Discord quando a cotação do frete de um kit varia mais que o range definido em Configurações > Envio / Frete (campo "Range do frete (%)", padrão 10). Só avisa: o preço continua sendo ajustado automaticamente, sem mudança.
+- **Por que Discord e não e-mail:** o dono pediu o Discord.
+- **Onde está no código:** `supabase/functions/refresh-kit-freight/index.ts` (compara com `kit_freight_cents` antes de gravar; um aviso por execução, com as linhas que passaram do range); campo em `src/components/admin/configuracoes-form.tsx`; coluna `site_settings.shipping_alert_range_pct`; integração `discord_kit_frete` em `conexoes.tsx`.
+- **Pendente:** o dono precisa criar o webhook no Discord e colar em /admin/configuracoes/conexoes (linha "Discord — avisos do frete dos kits"). Sem isso, o aviso só fica no log.

@@ -49,6 +49,7 @@ const SECRET_INTEGRATIONS = new Set([
   "finmarket_hub_api",
   "finmarket_hub_skus",
   "asaas_webhook",
+  "discord_kit_frete",
 ]);
 
 // Keys WE issue to another platform (as opposed to keys we paste in from a provider).
@@ -83,6 +84,8 @@ const CONNECTION_HELP: Record<string, string> = {
     'Token que o Asaas envia no cabeçalho de cada aviso de pagamento (webhook). Clique em "Gerar chave", copie o valor (ele só aparece uma vez) e cole em Asaas → Integrações → Webhooks → editar → Token de autenticação. URL do webhook: https://ogxsdptftgxrujkfscvi.supabase.co/functions/v1/asaas-webhook',
   finmarket_hub_skus:
     'Usada pelo site para buscar SKUs e custos no FinMarket HUB, todo dia de madrugada. Cole a chave gerada por ele e o endereço (ex: https://app.finmarkethub.com — sem "/skus" no final).',
+  discord_kit_frete:
+    "Canal do Discord onde o sistema avisa quando o frete de um kit muda mais que o range definido em Configurações > Envio / Frete (só avisa; o preço continua sendo ajustado sozinho). Cole abaixo a URL do webhook do canal (Discord → Configurações do servidor → Integrações → Webhooks → Novo webhook, escolha o canal → Copiar URL do webhook).",
   google_analytics:
     "Mostra o número de visitantes em tempo real na Visão Geral. Cole abaixo o conteúdo INTEIRO do arquivo JSON da conta de serviço do Google Cloud (com acesso de leitor na propriedade GA4). Também é preciso preencher o Measurement ID e o Property ID no bloco \"Google Analytics: IDs\" desta página.",
 };

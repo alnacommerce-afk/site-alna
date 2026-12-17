@@ -30,15 +30,18 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-  const summary = { kits: 0, updated: 0, unchanged: 0, failed: 0, errors: [] as string[] };
+  const summary = { kits: 0, updated: 0, unchanged: 0, failed: 0, errors: [] as string[], alerts: 0 };
+  // Variações acima do range (%) entram no aviso do Discord. Só avisa: o preço é ajustado do mesmo jeito.
+  const alertas: string[] = [];
 
   try {
     const { data: settings } = await admin
       .from("site_settings")
-      .select("shipping_origin_zip")
+      .select("shipping_origin_zip, shipping_alert_range_pct")
       .eq("id", "default")
       .maybeSingle();
     const originZip = onlyDigits(settings?.shipping_origin_zip);
+    const rangePct = Number(settings?.shipping_alert_range_pct ?? 10);
     if (originZip.length !== 8) {
       return jsonResponse({ error: "Endereço de origem do frete não configurado." }, 503);
     }
@@ -107,6 +110,16 @@ Deno.serve(async (req) => {
           continue;
         }
 
+        // Variação em relação à cotação anterior (só compara se já havia cotação guardada).
+        if (kit.kit_freight_cents && kit.kit_freight_cents > 0) {
+          const variacao = ((freightCents - kit.kit_freight_cents) / kit.kit_freight_cents) * 100;
+          if (Math.abs(variacao) >= rangePct) {
+            alertas.push(
+              `• ${kit.sku ?? "kit"} (${kit.kit_units} un., ${kit.kit_state_uf}): frete ${(kit.kit_freight_cents / 100).toFixed(2).replace(".", ",")} → ${(freightCents / 100).toFixed(2).replace(".", ",")} (${variacao > 0 ? "+" : ""}${variacao.toFixed(1).replace(".", ",")}%)`,
+            );
+          }
+        }
+
         const priceBefore = kit.price_cents;
         const { error: updError } = await admin
           .from("product_variants")
@@ -139,6 +152,11 @@ Deno.serve(async (req) => {
       }
     }
 
+    summary.alerts = alertas.length;
+    if (alertas.length > 0) {
+      await avisarDiscord(admin, rangePct, alertas);
+    }
+
     console.log("[refresh-kit-freight]", JSON.stringify(summary));
     return jsonResponse(summary);
   } catch (err) {
@@ -152,4 +170,25 @@ function jsonResponse(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+}
+
+// Aviso no Discord (webhook guardado no Supabase Vault, id "discord_kit_frete"). Sem webhook, só registra no log.
+// deno-lint-ignore no-explicit-any
+async function avisarDiscord(admin: any, rangePct: number, linhas: string[]) {
+  const { data: webhook } = await admin.rpc("get_integration_secret", { p_integration_id: "discord_kit_frete" });
+  if (!webhook) {
+    console.warn("[refresh-kit-freight] Discord não configurado; alertas:", linhas.length);
+    return;
+  }
+  const cabecalho = `Frete dos kits variou mais de ${rangePct.toString().replace(".", ",")}% (preço ajustado automaticamente):`;
+  let texto = cabecalho;
+  const exibidas = linhas.slice(0, 25);
+  for (const l of exibidas) texto += "\n" + l;
+  if (linhas.length > exibidas.length) texto += `\n… e mais ${linhas.length - exibidas.length}`;
+  const resp = await fetch(webhook as string, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: texto.slice(0, 1900) }),
+  });
+  if (!resp.ok) console.error("[refresh-kit-freight] Discord respondeu", resp.status);
 }

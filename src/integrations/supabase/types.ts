@@ -1527,6 +1527,7 @@ export type Database = {
           shipping_origin_state: string | null
           shipping_origin_street: string | null
           shipping_origin_zip: string | null
+          shipping_alert_range_pct: number
           store_name: string
           updated_at: string
           welcome_coupon_percent: number | null
@@ -1561,6 +1562,7 @@ export type Database = {
           shipping_origin_state?: string | null
           shipping_origin_street?: string | null
           shipping_origin_zip?: string | null
+          shipping_alert_range_pct?: number
           store_name?: string
           updated_at?: string
           welcome_coupon_percent?: number | null
@@ -1595,6 +1597,7 @@ export type Database = {
           shipping_origin_state?: string | null
           shipping_origin_street?: string | null
           shipping_origin_zip?: string | null
+          shipping_alert_range_pct?: number
           store_name?: string
           updated_at?: string
           welcome_coupon_percent?: number | null
@@ -1679,6 +1682,7 @@ export type Database = {
           shipping_origin_state: string | null
           shipping_origin_street: string | null
           shipping_origin_zip: string | null
+          shipping_alert_range_pct: number
           store_name: string
           updated_at: string
           welcome_coupon_percent: number | null

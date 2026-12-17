@@ -394,3 +394,8 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Publicar as 4 funções** com `_shared/kit-pack.ts` (ainda pendente desde 16/12).
 - **Decidir:** login nas funções `sync-skus` e `refresh-kit-freight` (hoje abertas).
 - **Limpar** o texto morto "Usar média real" / "Média em cupom" em precificacao/index.tsx (sem efeito na tela).
+
+## 16/12/2026 (23:10) — Aviso do frete dos kits no Discord
+- **Dono:** criar o webhook no Discord (Configurações do servidor → Integrações → Webhooks → Novo webhook) e colar a URL em /admin/configuracoes/conexoes, linha "Discord — avisos do frete dos kits".
+- **Dono:** conferir o campo "Range do frete (%)" em /admin/configuracoes/envio-frete (padrão 10).
+- **Depois do commit:** testar com o range muito baixo (ex.: 0,1) para forçar um aviso e conferir se chega no Discord.

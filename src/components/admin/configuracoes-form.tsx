@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { formatCentsToInput, parseCentsFromInput } from "@/lib/money";
+import { formatCentsToInput, formatDecimalToInput, parseCentsFromInput, parseDecimalInput } from "@/lib/money";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +35,7 @@ type SettingsForm = {
   shippingOriginState: string;
   shippingCarrierPreference: string;
   freeShippingThreshold: string;
+  shippingAlertRangePct: string;
 };
 
 const emptyForm: SettingsForm = {
@@ -61,6 +62,7 @@ const emptyForm: SettingsForm = {
   shippingOriginState: "",
   shippingCarrierPreference: "",
   freeShippingThreshold: "",
+  shippingAlertRangePct: "",
 };
 
 export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-frete" }) {
@@ -104,6 +106,7 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
         shippingOriginState: data.shipping_origin_state ?? "",
         shippingCarrierPreference: data.shipping_carrier_preference ?? "",
         freeShippingThreshold: formatCentsToInput(data.free_shipping_threshold_cents) || "0,00",
+        shippingAlertRangePct: formatDecimalToInput(Number(data.shipping_alert_range_pct ?? 10)),
       });
       setLoading(false);
     }
@@ -118,6 +121,11 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
     // An empty field would be saved as R$ 0,00 = free shipping on every order: never allow that by accident.
     if (!form.freeShippingThreshold.trim()) {
       toast.error("Informe o valor do frete grátis (campo \"Frete grátis a partir de\").");
+      return;
+    }
+    const range = parseDecimalInput(form.shippingAlertRangePct);
+    if (range == null || range <= 0 || range > 100) {
+      toast.error("Informe o range do frete entre 0,1% e 100%.");
       return;
     }
     setSaving(true);
@@ -147,6 +155,7 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
         shipping_origin_state: form.shippingOriginState || null,
         shipping_carrier_preference: form.shippingCarrierPreference || null,
         free_shipping_threshold_cents: parseCentsFromInput(form.freeShippingThreshold),
+        shipping_alert_range_pct: range,
       })
       .eq("id", "default");
 
@@ -325,6 +334,22 @@ export function ConfiguracoesForm({ section }: { section: "dado-loja" | "envio-f
                 etiquetas. Transportadora fixada em J&T Express — nenhuma outra opção é
                 oferecida no checkout.
               </p>
+            </div>
+            <div className="space-y-1 rounded-lg border p-3">
+              <Label htmlFor="shipping-alert-range">Range do frete (%)</Label>
+              <p className="text-xs text-muted-foreground">
+                Quando a cotação do frete de um kit varia mais que este percentual em relação à cotação
+                anterior, o sistema avisa no Discord. Só avisa: o preço continua sendo ajustado
+                automaticamente. Ex.: 10 = aviso se o frete subir ou cair mais de 10%.
+              </p>
+              <Input
+                id="shipping-alert-range"
+                inputMode="decimal"
+                className="w-28"
+                value={form.shippingAlertRangePct}
+                onChange={(e) => setField("shippingAlertRangePct", e.target.value)}
+                placeholder="10"
+              />
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
