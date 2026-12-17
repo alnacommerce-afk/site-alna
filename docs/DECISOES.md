@@ -725,3 +725,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Como cota:** reaproveita a função `calculate-shipping` do carrinho (mesma caixa, mesma origem, mesma transportadora J&T). Uma cotação por SKU e estado, guardada na tela.
 - **Impacto:** só a tela do admin. Não altera preço nem o que o cliente paga. Cotação do Melhor Envio: a API é gratuita segundo o blog oficial (https://melhorenvio.com.br/blog/frete-e-logistica/api-de-frete/); limite de uso não confirmado.
 - **Testado:** TAB_CAN 21X35 → SP R$ 46,20 (6 dias); PA R$ 56,98 (12 dias).
+
+## 16/12/2026 — Precificação unidade em duas caixas: sincronizados e sem sincronização (pedido do dono)
+- **Decisão:** a tabela da aba unidade fica em duas caixas, separadas por uma linha. Em cima, os SKUs com data de sincronização (`cost_synced_at`). Embaixo, os que ainda não sincronizaram. Quando uma sincronização passar a gravar o SKU, ele sobe para a caixa de cima sozinho.
+- **Impacto:** só a tela do admin. Nenhum preço muda.

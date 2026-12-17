@@ -58,6 +58,7 @@ type VariantRow = {
   package_width_cm: number | null;
   package_length_cm: number | null;
   package_weight_kg: number | null;
+  cost_synced_at: string | null;
   productTitle: string;
 };
 
@@ -513,7 +514,7 @@ function PrecificacaoPage() {
     const { data, error } = await supabase
       .from("product_variants")
       .select(
-        "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, package_height_cm, package_width_cm, package_length_cm, package_weight_kg, products!inner(title, status)",
+        "id, sku, name, price_cents, compare_at_price_cents, cost_cents, extra_cost_cents, freight_cost_cents, tax_rate_pct, card_fee_fixed_cents, margin_pct, coupon_avg_pct, shipping_cost_pct, margem_promo_pct, discount_pct, package_height_cm, package_width_cm, package_length_cm, package_weight_kg, cost_synced_at, products!inner(title, status)",
       )
       .eq("products.status", "published")
       // Kits seguem a variação base (preço = base × unidades): não aparecem para editar aqui.
@@ -546,6 +547,7 @@ function PrecificacaoPage() {
       package_width_cm: v.package_width_cm,
       package_length_cm: v.package_length_cm,
       package_weight_kg: v.package_weight_kg,
+      cost_synced_at: v.cost_synced_at,
       productTitle: (v.products as { title: string } | null)?.title ?? "",
     }));
     setRows(variantRows);
@@ -811,6 +813,14 @@ function PrecificacaoPage() {
 
   const preview = pendingBulk ? previewBulk(pendingBulk.field, pendingBulk.value) : null;
 
+  // Caixa de cima: SKU já sincronizado (tem data de sincronização). Caixa de baixo: ainda não sincronizado.
+  const syncedRows = rows.filter((r) => r.cost_synced_at);
+  const pendingRows = rows.filter((r) => !r.cost_synced_at);
+  const grupos = [
+    { key: "sincronizados", titulo: "Sincronizados", list: syncedRows },
+    { key: "pendentes", titulo: "Sem sincronização", list: pendingRows },
+  ];
+
   return (
     <AdminShell>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -868,7 +878,17 @@ function PrecificacaoPage() {
           Nenhum anúncio publicado ainda.
         </div>
       ) : (
-        <div className="overflow-x-hidden">
+        <div className="space-y-4">
+        {grupos.map((grupo, indice) => (
+        <div key={grupo.key}>
+          {indice > 0 ? <hr className="mb-4 border-t-2 border-[#12294f]" /> : null}
+          <div className="overflow-x-hidden rounded-lg border p-2">
+          <p className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
+            {grupo.titulo} ({grupo.list.length})
+          </p>
+          {grupo.list.length === 0 ? (
+            <p className="px-1 py-3 text-xs text-muted-foreground">Nenhum SKU nesta situação.</p>
+          ) : (
           <Table className="table-fixed text-xs">
             <TableHeader>
               <TableRow>
@@ -944,7 +964,7 @@ function PrecificacaoPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => {
+              {grupo.list.map((row) => {
                 const calc = computeVariantPricing(row);
                 const draft = rowDrafts[row.id] ?? EMPTY_ROW_DRAFT;
                 const reais = (cents: number | null) =>
@@ -1067,6 +1087,10 @@ function PrecificacaoPage() {
               })}
             </TableBody>
           </Table>
+          )}
+          </div>
+        </div>
+        ))}
         </div>
       )}
 
