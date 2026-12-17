@@ -364,3 +364,11 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Kit:** aba virou planilha (criar kit, SKU, unidades, frete por estado, desconto, valor final) (ef8540d); "Aplicar a todos" no frete (d73cfac); links próprios `/unid` e `/kit` (0a46ef2); estado da linha "Criar kit" lembrado (896d6fe).
 - **Banco:** preço do kit inclui frete do estado; nome automático; um kit por SKU e quantidade; função diária de frete publicada e agendada às 06:15 (ver `db-changes-applied-by-claude.md`).
 - **Não verificado ao vivo:** tudo acima depende de publicação no Lovable e de login do admin.
+
+## 16/12/2026 (23:03) — Precificação, catálogo e estoque (fechamento)
+- **Precificação unidade:** colunas de cupom e frete removidas (7a8a3a3); memória do frete por SKU (3661d5d); "Aplicar a todos" (49982e5); salvar sem a tela sumir (95558db); lupa e ordem alfabética (2be2ac4). Publicado e confirmado ao vivo na tela da unidade (print do dono).
+- **Precificação kit:** planilha (ef8540d); "Aplicar a todos" do frete (d73cfac); links /unid e /kit (0a46ef2); memória do estado de "Criar kit" (896d6fe); lixeira com confirmação (9cf0175).
+- **Catálogo:** "+ Variação com kit" removido (290e1e1); kit só se cria na precificação kit.
+- **Estoque:** ordem por estoque, menor no topo (895d414); SKUs e kits em caixas separadas (f938337).
+- **Banco:** preço do kit com frete, nome automático, frete diário às 06:15 (ver db-changes-applied-by-claude.md).
+- **Pendente:** publicar no Lovable e conferir ao vivo (ver PENDENCIAS.md).

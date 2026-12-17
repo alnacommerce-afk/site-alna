@@ -385,3 +385,12 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Publicar as 4 funções** (calculate-shipping, checkout-create, generate-shipping-label, get-order-shipment-info) que usam `_shared/kit-pack.ts`: ainda com a regra antiga para kit no carrinho/etiqueta.
 - **Decidir:** exigir login na função `sync-skus` e na `refresh-kit-freight` (hoje abertas, sem autenticação, por causa do cron).
 - **Acompanhar** o cron `refresh-kit-freight-daily` no dia seguinte (06:15): ver em price_history a origem `frete_kit_diario`.
+
+## 16/12/2026 (23:03) — Precificação, catálogo e estoque: o que falta
+- **Dono publicar no Lovable** (último: 895d414 e f938337 em diante): estoque por ordem e em duas caixas; lixeira com confirmação em Precificação kit (9cf0175); lupa e ordem alfabética (2be2ac4). Depois: conferir ao vivo, logado.
+- **Dono conferir a lupa e a ordem alfabética** nas abas unid e kit (só prova visual).
+- **Catálogo:** "+ Variação com kit" removido (290e1e1); conferir ao vivo que não aparece mais.
+- **Frete alto em alguns kits** (ex.: 10 un. com R$ 385,05): conferir medidas da base em /admin/medidas.
+- **Publicar as 4 funções** com `_shared/kit-pack.ts` (ainda pendente desde 16/12).
+- **Decidir:** login nas funções `sync-skus` e `refresh-kit-freight` (hoje abertas).
+- **Limpar** o texto morto "Usar média real" / "Média em cupom" em precificacao/index.tsx (sem efeito na tela).
