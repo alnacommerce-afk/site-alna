@@ -403,3 +403,9 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 ## 16/12/2026 (23:45) — Discord do frete dos kits: conectado e testado
 - Webhook colado pelo dono em /admin/configuracoes/conexoes. Teste enviado pelo banco: HTTP 204 e mensagem recebida no canal (print do dono).
 - Falta: só o aviso real, quando a cotação de um kit passar do range (padrão 10%) na atualização das 06:15.
+
+## 16/12/2026 (23:55) — Kit: nova regra de preço aplicada
+- **Dono:** conferir a aba kit (Margem, Imposto, Cartão) e ajustar a margem kit a kit (padrão 10%).
+- **Dono:** conferir se os anúncios dos kits refletiram (sincronização automática do anúncio).
+- **Pendente:** `src/lib/kit-price.ts` e o teste ainda têm a fórmula antiga (não usada pela tela); remover em limpeza.
+- **Pendente:** o aviso do frete dos kits no Discord ainda usa o frete antigo para comparação; não mudou com esta alteração.

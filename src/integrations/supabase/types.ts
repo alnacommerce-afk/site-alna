@@ -1237,6 +1237,9 @@ export type Database = {
           kit_freight_checked_at: string | null
           kit_state_uf: string | null
           kit_discount_pct: number
+          kit_margin_pct: number
+          kit_tax_pct: number | null
+          kit_card_cents: number
           card_fee_fixed_cents: number
           card_fee_pct: number
           compare_at_price_cents: number | null
@@ -1273,6 +1276,9 @@ export type Database = {
           kit_freight_checked_at?: string | null
           kit_state_uf?: string | null
           kit_discount_pct?: number
+          kit_margin_pct?: number
+          kit_tax_pct?: number | null
+          kit_card_cents?: number
           kit_units?: number | null
           card_fee_fixed_cents?: number
           card_fee_pct?: number
@@ -1310,6 +1316,9 @@ export type Database = {
           kit_freight_checked_at?: string | null
           kit_state_uf?: string | null
           kit_discount_pct?: number
+          kit_margin_pct?: number
+          kit_tax_pct?: number | null
+          kit_card_cents?: number
           kit_units?: number | null
           card_fee_fixed_cents?: number
           card_fee_pct?: number

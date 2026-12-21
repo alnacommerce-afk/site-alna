@@ -535,3 +535,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - **Migração `shipping_alert_range_pct`:** coluna `site_settings.shipping_alert_range_pct` (numeric, padrão 10, entre 0 e 100). Aplicada no banco.
 - **Linha `integration_connections` `discord_kit_frete`:** "Discord — avisos do frete dos kits", status pending. Aplicada no banco. A URL do webhook fica no Vault, colada pelo dono em /admin/configuracoes/conexoes.
 - **Função `refresh-kit-freight` (versão 3):** compara a cotação com a anterior e avisa no Discord quando passa do range. Publicada no Supabase. Nenhum kit foi recalculado manualmente.
+
+## 16/12/2026 (23:55) — Kit: margem, imposto e cartão (substitui o desconto)
+- **Colunas novas em `product_variants`:** `kit_margin_pct` (padrão 10), `kit_tax_pct` (preenchido com o imposto do SKU base), `kit_card_cents` (padrão 100 = R$ 1,00).
+- **Funções novas:** `kit_price_v2` e `kit_price_from_base`. Reescritas: `kit_initial_stock`, `kit_recalc_price_on_change`, `sync_kit_prices`. Gatilho `product_variants_kit_recalc_price` refeito para as colunas novas.
+- **Recalculo:** os 46 kits existentes tiveram o preço recalculado (mín. R$ 98,43, máx. R$ 804,13). Sem kit com preço zero.
+- **Desfazer:** o desconto antigo continua em `kit_discount_pct`; para voltar, reaplicar a função antiga `kit_price_cents` e os gatilhos anteriores (migração 20261216150000).

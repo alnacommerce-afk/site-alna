@@ -828,3 +828,13 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 ## 16/12/2026 — Discord do aviso de frete conectado e testado (pedido do dono)
 - **Decisão:** o aviso vai para um canal do Discord (não e-mail). Webhook colado pelo dono em /admin/configuracoes/conexoes, guardado no Vault.
 - **Teste:** envio pelo banco, resposta HTTP 204 e mensagem recebida no canal (print do dono). Nenhuma URL foi exibida no chat.
+
+## 16/12/2026 — Kit: nova regra de preço (aprovado pelo dono: "Sim, aplique")
+- **Base do kit:** custo + frete da API do SKU base (a mesma leitura da tabela da FinMarket HUB, gravada no sync diário das 06:00 e no botão "Sincronizar custos"). Valor SKU na aba kit = custo + frete.
+- **Fórmula:** preço do kit = ((custo + frete) × unidades + frete do estado) × (1 + margem%) + cartão, depois ÷ (1 − imposto%). Imposto segue a lógica da unidade (divide por 1 − imposto).
+- **Cartão:** R$ uma vez por venda do kit (exemplo do dono: R$ 1,00 entra uma vez).
+- **Colunas:** "Desconto (%)" saiu; entraram Margem (%), Imposto (%) e Cartão (R$). Kits existentes: margem 10%, cartão R$ 1,00, imposto do SKU base (editáveis um a um).
+- **Preço da unidade:** não mudou (continua a fórmula de Precificação unidade).
+- **Exemplo do dono (sem imposto):** 10 × R$ 11,10 + R$ 44,69 = R$ 155,69 → × 1,10 + R$ 1,00 = **R$ 172,26**. Com imposto do BANJ_MAD_1 (1%): R$ 174,00.
+- **Onde está:** migração `supabase/migrations/20261221120000_kit_margem_imposto_cartao.sql`; tela `src/routes/admin/marketing/precificacao/index.tsx`.
+- **Kit Desconto antigo:** coluna `kit_discount_pct` ficou no banco sem uso.

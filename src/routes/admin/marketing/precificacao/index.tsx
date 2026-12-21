@@ -349,6 +349,8 @@ type KitBase = {
   parentVariantId: string | null;
   priceCents: number;
   costCents: number | null;
+  freightCents: number | null;
+  taxPct: number;
   weightKg: number | null;
   lengthCm: number | null;
   widthCm: number | null;
@@ -361,8 +363,11 @@ type KitRow = {
   baseSku: string;
   title: string;
   units: number;
-  discountPct: number;
-  unitPriceCents: number;
+  marginPct: number;
+  taxPct: number;
+  cardCents: number;
+  baseCostCents: number;
+  baseFreightCents: number;
   stateUf: string | null;
   freightCents: number | null;
   kitPriceCents: number;
@@ -371,16 +376,19 @@ type KitRow = {
 type NovoKit = {
   baseId: string;
   units: string;
-  discount: string;
+  margin: string;
+  tax: string;
+  card: string;
   uf: string;
   freightCents: number | null;
   quoting: boolean;
   error: string | null;
 };
 
-// Mesma conta do banco (kit_price_cents): (valor SKU × unidades + frete) × (1 − desconto).
-function valorFinalCents(unitCents: number, units: number, freightCents: number | null, discountPct: number) {
-  return Math.round(((unitCents * units + (freightCents ?? 0)) * (100 - discountPct)) / 100);
+// Mesma conta do banco (kit_price_v2): ((custo + frete) × unidades + frete do estado) × (1 + margem) + cartão, ÷ (1 − imposto).
+function valorFinalCents(custoFreteCents: number, units: number, freightCents: number | null, marginPct: number, taxPct: number, cardCents: number) {
+  const subtotal = custoFreteCents * units + (freightCents ?? 0);
+  return Math.round((subtotal * (1 + marginPct / 100) + cardCents) / (1 - taxPct / 100));
 }
 
 // Frete do kit = frete de N unidades da base (mesma embalagem do carrinho, sem cupom).
@@ -444,7 +452,7 @@ function KitTable() {
     const { data, error } = await supabase
       .from("product_variants")
       .select(
-        "id, sku, name, product_id, parent_variant_id, kit_of_variant_id, kit_units, kit_discount_pct, kit_state_uf, kit_freight_cents, price_cents, cost_cents, package_weight_kg, package_length_cm, package_width_cm, package_height_cm, products!inner(title, status)",
+        "id, sku, name, product_id, parent_variant_id, kit_of_variant_id, kit_units, kit_margin_pct, kit_tax_pct, kit_card_cents, kit_state_uf, kit_freight_cents, price_cents, cost_cents, freight_cost_cents, tax_rate_pct, package_weight_kg, package_length_cm, package_width_cm, package_height_cm, products!inner(title, status)",
       )
       .eq("products.status", "published")
       .order("sku");
@@ -469,6 +477,8 @@ function KitTable() {
           parentVariantId: v.parent_variant_id,
           priceCents: v.price_cents,
           costCents: v.cost_cents,
+          freightCents: v.freight_cost_cents,
+          taxPct: Number(v.tax_rate_pct ?? 0),
           weightKg: v.package_weight_kg,
           lengthCm: v.package_length_cm,
           widthCm: v.package_width_cm,
@@ -486,8 +496,11 @@ function KitTable() {
           baseSku: base?.sku ?? "—",
           title: base ? titleOf(base) : titleOf(k),
           units: k.kit_units ?? 1,
-          discountPct: Number(k.kit_discount_pct ?? 0),
-          unitPriceCents: base?.price_cents ?? 0,
+          marginPct: Number(k.kit_margin_pct ?? 10),
+          taxPct: Number(k.kit_tax_pct ?? base?.tax_rate_pct ?? 0),
+          cardCents: k.kit_card_cents ?? 100,
+          baseCostCents: base?.cost_cents ?? 0,
+          baseFreightCents: base?.freight_cost_cents ?? 0,
           stateUf: k.kit_state_uf ?? null,
           freightCents: k.kit_freight_cents ?? null,
           kitPriceCents: k.price_cents,
@@ -496,7 +509,13 @@ function KitTable() {
     setRows(kitRows);
     // Mantém o que está sendo digitado em outras linhas.
     setDrafts((prev) => ({
-      ...Object.fromEntries(kitRows.map((r) => [r.id, formatDecimalToInput(r.discountPct)])),
+      ...Object.fromEntries(
+        kitRows.flatMap((r) => [
+          [`${r.id}:m`, formatDecimalToInput(r.marginPct)],
+          [`${r.id}:t`, formatDecimalToInput(r.taxPct)],
+          [`${r.id}:c`, formatDecimalToInput(r.cardCents / 100)],
+        ]),
+      ),
       ...prev,
     }));
     setLoading(false);
@@ -594,24 +613,30 @@ function KitTable() {
     loadKits();
   }
 
-  async function saveDiscount(row: KitRow) {
-    const parsed = parseDecimalInput(drafts[row.id] ?? "");
-    if (parsed == null || parsed < 0 || parsed >= 100) {
-      toast.error("Informe um desconto entre 0 e 99%.");
-      setDrafts((prev) => ({ ...prev, [row.id]: formatDecimalToInput(row.discountPct) }));
+  // Margem (%), imposto (%) e cartão (R$): o banco recalcula o preço do kit ao salvar.
+  async function saveKitCampo(row: KitRow, campo: "m" | "t" | "c") {
+    const chave = `${row.id}:${campo}`;
+    const atual = campo === "m" ? row.marginPct : campo === "t" ? row.taxPct : row.cardCents / 100;
+    const reverte = () => setDrafts((prev) => ({ ...prev, [chave]: formatDecimalToInput(atual) }));
+    const valor = parseDecimalInput(drafts[chave] ?? "");
+    const limite = campo === "m" ? 999 : campo === "t" ? 99 : Infinity;
+    if (valor == null || valor < 0 || valor > limite) {
+      toast.error(
+        campo === "m" ? "Informe a margem entre 0 e 999%." : campo === "t" ? "Informe o imposto entre 0 e 99%." : "Informe o cartão em reais (ex.: 1,00).",
+      );
+      reverte();
       return;
     }
-    if (parsed === row.discountPct) return;
-    const { error } = await supabase
-      .from("product_variants")
-      .update({ kit_discount_pct: parsed })
-      .eq("id", row.id);
+    if (valor === atual) return;
+    const patch =
+      campo === "m" ? { kit_margin_pct: valor } : campo === "t" ? { kit_tax_pct: valor } : { kit_card_cents: Math.round(valor * 100) };
+    const { error } = await supabase.from("product_variants").update(patch).eq("id", row.id);
     if (error) {
-      toast.error("Não foi possível salvar o desconto.");
-      setDrafts((prev) => ({ ...prev, [row.id]: formatDecimalToInput(row.discountPct) }));
+      toast.error("Não foi possível salvar o kit.");
+      reverte();
       return;
     }
-    toast.success("Desconto do kit salvo.");
+    toast.success("Kit salvo. Preço recalculado.");
     loadKits();
   }
 
@@ -668,8 +693,10 @@ function KitTable() {
     if (!base) { toast.error("Escolha o SKU."); return; }
     if (!novoValido) { toast.error("Informe 2 unidades ou mais e escolha o estado."); return; }
     if (novo.freightCents == null) { toast.error(novo.error ?? "Aguarde o cálculo do frete."); return; }
-    const disc = parseDecimalInput(novo.discount) ?? 0;
-    if (disc < 0 || disc >= 100) { toast.error("Desconto entre 0% e 99%."); return; }
+    const margem = parseDecimalInput(novo.margin) ?? 10;
+    const imposto = parseDecimalInput(novo.tax) ?? base.taxPct;
+    const cartaoCents = Math.round((parseDecimalInput(novo.card) ?? 1) * 100);
+    if (margem < 0 || imposto < 0 || imposto >= 100 || cartaoCents < 0) { toast.error("Confira margem, imposto e cartão."); return; }
     const n = novoUnits;
     const { error } = await supabase.from("product_variants").insert({
       product_id: base.productId,
@@ -678,11 +705,13 @@ function KitTable() {
       parent_variant_id: base.parentVariantId,
       kit_of_variant_id: base.id,
       kit_units: n,
-      kit_discount_pct: disc,
+      kit_margin_pct: margem,
+      kit_tax_pct: imposto,
+      kit_card_cents: cartaoCents,
       kit_state_uf: novo.uf,
       kit_freight_cents: novo.freightCents,
       kit_freight_checked_at: new Date().toISOString(),
-      price_cents: valorFinalCents(base.priceCents, n, novo.freightCents, disc),
+      price_cents: valorFinalCents((base.costCents ?? 0) + (base.freightCents ?? 0), n, novo.freightCents, margem, imposto, cartaoCents),
       compare_at_price_cents: null,
       stock_quantity: 0,
       package_weight_kg: base.weightKg != null ? base.weightKg * n : null,
@@ -716,11 +745,12 @@ function KitTable() {
   const skusKitOrdenados = [...new Set(kitsOrdenados.map((r) => r.baseSku).filter((s) => s !== "—"))];
 
   const baseNovo = novo ? bases.find((b) => b.id === novo.baseId) : undefined;
-  const novoValorKit = baseNovo && novoValido ? baseNovo.priceCents * novoUnits : null;
+  const custoFreteNovo = baseNovo ? (baseNovo.costCents ?? 0) + (baseNovo.freightCents ?? 0) : 0;
+  const novoValorKit = baseNovo && novoValido ? custoFreteNovo * novoUnits : null;
   const novoSoma = novoValorKit != null ? novoValorKit + (novo?.freightCents ?? 0) : null;
   const novoFinal =
     baseNovo && novoValido && novo?.freightCents != null
-      ? valorFinalCents(baseNovo.priceCents, novoUnits, novo.freightCents, parseDecimalInput(novo.discount) ?? 0)
+      ? valorFinalCents(custoFreteNovo, novoUnits, novo.freightCents, parseDecimalInput(novo.margin) ?? 10, parseDecimalInput(novo.tax) ?? baseNovo.taxPct, Math.round((parseDecimalInput(novo.card) ?? 1) * 100))
       : null;
 
 
@@ -736,7 +766,7 @@ function KitTable() {
         <Button
           size="sm"
           onClick={() =>
-            setNovo({ baseId: "", units: "", discount: "", uf: lerKitNovoUf(), freightCents: null, quoting: false, error: null })
+            setNovo({ baseId: "", units: "", margin: "10", tax: "", card: "1", uf: lerKitNovoUf(), freightCents: null, quoting: false, error: null })
           }
           disabled={novo !== null}
         >
@@ -746,11 +776,11 @@ function KitTable() {
       <Table className="table-fixed text-xs">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[12%]">SKU</TableHead>
-            <TableHead className="w-[10%]">Valor SKU</TableHead>
-            <TableHead className="w-[10%]">Unidades do kit</TableHead>
-            <TableHead className="w-[11%]">Valor do kit</TableHead>
-            <TableHead className="w-[19%]">
+            <TableHead className="w-[11%]">SKU</TableHead>
+            <TableHead className="w-[9%]">Valor SKU</TableHead>
+            <TableHead className="w-[9%]">Unidades do kit</TableHead>
+            <TableHead className="w-[10%]">Valor do kit</TableHead>
+            <TableHead className="w-[16%]">
               <span>Frete (estado)</span>
               <select
                 className="mt-1 h-6 w-full rounded border bg-background px-1 text-xs font-normal"
@@ -766,9 +796,11 @@ function KitTable() {
                 ))}
               </select>
             </TableHead>
-            <TableHead className="w-[12%]">Soma</TableHead>
-            <TableHead className="w-[10%]">Desconto (%)</TableHead>
-            <TableHead className="w-[16%]">Valor final</TableHead>
+            <TableHead className="w-[10%]">Soma</TableHead>
+            <TableHead className="w-[8%]">Margem (%)</TableHead>
+            <TableHead className="w-[8%]">Imposto (%)</TableHead>
+            <TableHead className="w-[8%]">Cartão (R$)</TableHead>
+            <TableHead className="w-[11%]">Valor final</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -788,7 +820,7 @@ function KitTable() {
                   ))}
                 </select>
               </TableCell>
-              <TableCell>{baseNovo ? formatCentsToBRL(baseNovo.priceCents) : "—"}</TableCell>
+              <TableCell>{baseNovo ? formatCentsToBRL(custoFreteNovo) : "—"}</TableCell>
               <TableCell>
                 <Input
                   className="h-6 w-14 text-xs"
@@ -815,14 +847,18 @@ function KitTable() {
               <TableCell>{novoSoma != null && novo.freightCents != null ? formatCentsToBRL(novoSoma) : "—"}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-1">
-                  <Input
-                    className="h-6 w-14 text-xs"
-                    inputMode="decimal"
-                    value={novo.discount}
-                    onChange={(e) => setNovo({ ...novo, discount: e.target.value })}
-                  />
+                  <Input className="h-6 w-12 text-xs" inputMode="decimal" value={novo.margin} onChange={(e) => setNovo({ ...novo, margin: e.target.value })} />
                   <span>%</span>
                 </div>
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <Input className="h-6 w-12 text-xs" inputMode="decimal" placeholder={baseNovo ? String(baseNovo.taxPct) : "0"} value={novo.tax} onChange={(e) => setNovo({ ...novo, tax: e.target.value })} />
+                  <span>%</span>
+                </div>
+              </TableCell>
+              <TableCell>
+                <Input className="h-6 w-14 text-xs" inputMode="decimal" value={novo.card} onChange={(e) => setNovo({ ...novo, card: e.target.value })} />
               </TableCell>
               <TableCell>
                 <p className="font-semibold text-[#12294f]">
@@ -841,13 +877,14 @@ function KitTable() {
           ) : null}
           {rows.length === 0 && !novo ? (
             <TableRow>
-              <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+              <TableCell colSpan={10} className="py-8 text-center text-muted-foreground">
                 Nenhum kit cadastrado ainda. Clique em "Criar kit".
               </TableCell>
             </TableRow>
           ) : null}
           {rowsExibidas.map((row) => {
-            const valorKit = row.unitPriceCents * row.units;
+            const custoFrete = row.baseCostCents + row.baseFreightCents;
+            const valorKit = custoFrete * row.units;
             const soma = valorKit + (row.freightCents ?? 0);
             return (
               <TableRow key={`${row.id}-${row.units}-${row.stateUf ?? ""}`}>
@@ -855,7 +892,7 @@ function KitTable() {
                   <p className="truncate font-mono font-semibold">{row.baseSku}</p>
                   <p className="truncate text-muted-foreground">{row.title}</p>
                 </TableCell>
-                <TableCell>{formatCentsToBRL(row.unitPriceCents)}</TableCell>
+                <TableCell>{formatCentsToBRL(custoFrete)}</TableCell>
                 <TableCell>
                   <Input
                     className="h-6 w-14 text-xs"
@@ -873,18 +910,30 @@ function KitTable() {
                   ) : null}
                 </TableCell>
                 <TableCell>{formatCentsToBRL(soma)}</TableCell>
+                {(["m", "t"] as const).map((campo) => (
+                  <TableCell key={campo}>
+                    <div className="flex items-center gap-1">
+                      <Input
+                        className="h-6 w-12 text-xs"
+                        inputMode="decimal"
+                        value={drafts[`${row.id}:${campo}`] ?? ""}
+                        onChange={(e) => setDrafts((prev) => ({ ...prev, [`${row.id}:${campo}`]: e.target.value }))}
+                        onBlur={() => saveKitCampo(row, campo)}
+                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                      />
+                      <span>%</span>
+                    </div>
+                  </TableCell>
+                ))}
                 <TableCell>
-                  <div className="flex items-center gap-1">
-                    <Input
-                      className="h-6 w-14 text-xs"
-                      inputMode="decimal"
-                      value={drafts[row.id] ?? ""}
-                      onChange={(e) => setDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))}
-                      onBlur={() => saveDiscount(row)}
-                      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                    />
-                    <span>%</span>
-                  </div>
+                  <Input
+                    className="h-6 w-14 text-xs"
+                    inputMode="decimal"
+                    value={drafts[`${row.id}:c`] ?? ""}
+                    onChange={(e) => setDrafts((prev) => ({ ...prev, [`${row.id}:c`]: e.target.value }))}
+                    onBlur={() => saveKitCampo(row, "c")}
+                    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  />
                 </TableCell>
                 <TableCell className="font-semibold text-[#12294f]">
                   <div className="flex items-center justify-between gap-2">
