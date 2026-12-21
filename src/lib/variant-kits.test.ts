@@ -51,3 +51,38 @@ test("'a partir de': só quando há variação comprável mais cara que a mais b
   const semEstoque = { ...mk("k", 21295), stock_quantity: 0 };
   assert.equal(hasPricierBuyable([mk("u", 2173), semEstoque]), false);
 });
+
+// Regra de exibição (21/12/2026): R$/un só quando o kit é mais barato por unidade que o avulso.
+import { kitDisplay } from "./variant-kits.ts";
+
+test("Tábua Canelada 21x35, kit 11: R$ 13,76/un > avulso R$ 12,08; total R$ 151,40 ≥ R$ 150 = frete grátis, sem R$/un", () => {
+  const tbase = { id: "tab", price_cents: 1208, kit_of_variant_id: null, kit_units: null };
+  const tkit = { id: "tab-11", price_cents: 15140, kit_of_variant_id: "tab", kit_units: 11 };
+  const d = kitDisplay(tkit, [tbase, tkit], 15000);
+  assert.ok(d);
+  assert.equal(d.mode, "free_shipping");
+  assert.equal(d.totalCents, 15140);
+});
+
+test("kit mais barato por unidade mostra R$/un e economia, mesmo sem frete grátis", () => {
+  const d = kitDisplay(kit10, [base, kit10], 15000);
+  assert.ok(d);
+  assert.equal(d.mode, "per_unit");
+  assert.equal(d.unitCents, 2130);
+  assert.equal(d.savingsPct, 2);
+});
+
+test("kit mais caro por unidade e abaixo do frete grátis: só quantidade e total", () => {
+  const caro = { id: "x-5", price_cents: 12000, kit_of_variant_id: "mesa", kit_units: 5 };
+  const d = kitDisplay(caro, [base, caro], 15000);
+  assert.ok(d);
+  assert.equal(d.mode, "total_only");
+});
+
+test("sem frete grátis configurado, kit mais caro por unidade nunca mostra R$/un", () => {
+  const tkit = { id: "tab-11", price_cents: 15140, kit_of_variant_id: "tab", kit_units: 11 };
+  const tbase = { id: "tab", price_cents: 1208, kit_of_variant_id: null, kit_units: null };
+  const d = kitDisplay(tkit, [tbase, tkit], null);
+  assert.ok(d);
+  assert.equal(d.mode, "total_only");
+});

@@ -1,6 +1,6 @@
 // Busca interna da loja. Módulo puro (sem React nem banco), usado pelo cabeçalho, pela página /loja,
 // pela grade e pela página do produto (preço).
-import { kitView } from "../variant-kits.ts";
+import { kitDisplay } from "../variant-kits.ts";
 //
 // Para cada produto são indexados: título, nome de cada variação (inclusive a primária que agrupa as
 // secundárias), SKU de produto e de variação, slug, palavras-chave e sinônimos cadastrados.
@@ -190,8 +190,9 @@ export function cheapestKitUnitCents<T extends SearchVariantRow>(variants: T[]):
   variants.forEach((v, i) => {
     const row = kitRows[i];
     if (!row || !v.kit_of_variant_id || !isBuyableVariant(v, parentIds)) return;
-    const view = kitView(row, kitRows);
-    if (view && (best === null || view.unitCents < best)) best = view.unitCents;
+    // Só kit mais barato por unidade que o avulso entra no selo (regra de 21/12/2026).
+    const view = kitDisplay(row, kitRows, null);
+    if (view && view.mode === "per_unit" && (best === null || view.unitCents < best)) best = view.unitCents;
   });
   return best;
 }

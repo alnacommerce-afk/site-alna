@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCentsToBRL } from "@/lib/money";
 import { sellableVariants } from "@/lib/variants";
 import { cheapestBuyable, hasPricierBuyable } from "@/lib/search/product-search";
-import { kitView } from "@/lib/variant-kits";
+import { kitDisplay } from "@/lib/variant-kits";
 import { QUANTITY_COUPON_MIN_CENTS } from "@/lib/quantity-options";
 import { useCart } from "@/lib/cart/cart-context";
 import { trackMeta } from "@/lib/analytics/meta-events";
@@ -528,19 +528,31 @@ function AutoOffChip() {
 }
 
 // Kit (ex.: 10 unidades): preço de cada unidade e economia versus comprar as unidades avulsas.
+// Regra (21/12/2026): R$/un só quando o kit é mais barato por unidade que o avulso. Senão, frete grátis
+// (se o total atingir o valor de Admin > Envio/Frete) ou só quantidade e total. Nunca R$/un mais caro.
 function KitLines({ variant, variants }: { variant: VariantRow; variants: VariantRow[] }) {
-  const view = kitView(variant, variants);
-  if (!view) return null;
-  return (
-    <span className="flex flex-col items-start gap-0.5 text-[11px] text-muted-foreground">
-      <span>{formatCentsToBRL(view.unitCents)} cada unidade</span>
-      {view.savingsCents > 0 ? (
+  const { data: qtySettings } = useSiteSettings();
+  const d = kitDisplay(variant, variants, qtySettings?.free_shipping_threshold_cents ?? null);
+  if (!d) return null;
+  if (d.mode === "per_unit") {
+    return (
+      <span className="flex flex-col items-start gap-0.5 text-[11px] text-muted-foreground">
+        <span>{formatCentsToBRL(d.unitCents)} cada unidade</span>
         <span className="font-semibold text-[#15803d]">
-          Economia de {formatCentsToBRL(view.savingsCents)} ({view.savingsPct}%) vs. unidade avulsa
+          Economia de {formatCentsToBRL(d.savingsCents)} ({d.savingsPct}%) vs. unidade avulsa
         </span>
-      ) : null}
-    </span>
-  );
+      </span>
+    );
+  }
+  if (d.mode === "free_shipping") {
+    return (
+      <span className="flex flex-col items-start gap-0.5 text-[11px] text-muted-foreground">
+        <span className="font-semibold text-[#15803d]">Frete grátis</span>
+        <span>Custo final por peça já com a entrega incluída</span>
+      </span>
+    );
+  }
+  return null;
 }
 
 function ProdutoPage() {

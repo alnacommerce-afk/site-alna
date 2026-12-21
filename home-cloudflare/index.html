@@ -498,7 +498,7 @@ p,h1,h2{margin:0}
 
  function renderGrid(){
   var box=document.getElementById('gridp'); if(!box)return;
-  var list='products?select=id,title,slug,status,product_images(storage_path,position,alt_text),product_variants(id,name,price_cents,stock_quantity,parent_variant_id,kit_units)&status=eq.published&slug=in.('+VITRINE.join(',')+')';
+  var list='products?select=id,title,slug,status,product_images(storage_path,position,alt_text),product_variants(id,name,price_cents,stock_quantity,parent_variant_id,kit_units,kit_of_variant_id)&status=eq.published&slug=in.('+VITRINE.join(',')+')';
   get(list).then(function(rows){
     var by={};rows.forEach(function(p){by[p.slug]=p;});
     var html=[];
@@ -506,9 +506,16 @@ p,h1,h2{margin:0}
       var p=by[s]; if(!p)return; var im=firstImg(p); if(!im||!sellable(p).length)return;
       var min=minPrice(p);
       var fg=frete>0&&min>=frete?'<span class="fg">Frete grátis</span>':'';
-      var kits=sellable(p).filter(function(x){return x.kit_units>1;});
-      var pu=kits.length?Math.min.apply(null,kits.map(function(x){return x.price_cents/x.kit_units;})):null;
-      var puHtml=pu!=null&&pu<min?'<span class="pu">ou '+money(Math.round(pu))+' por unidade no kit</span>':'';
+      // Regra da loja (21/12/2026): só kit mais barato por unidade que o avulso da sua variação base; senão, nada.
+      var pu=null, puPct=0;
+      sellable(p).forEach(function(x){
+        if(!(x.kit_units>1))return;
+        var b=(p.product_variants||[]).filter(function(y){return y.id===x.kit_of_variant_id;})[0];
+        if(!b||!(b.price_cents>0))return;
+        var por=x.price_cents/x.kit_units;
+        if(por<b.price_cents&&(pu==null||por<pu)){pu=por;puPct=Math.round((1-por/b.price_cents)*100);}
+      });
+      var puHtml=pu!=null?'<span class="pu">ou '+money(Math.round(pu))+' por unidade no kit · economia de '+puPct+'%</span>':'';
       var pricier=pricierOf(p);
       html.push('<a class="pc" href="'+STORE+'/produto/'+esc(p.slug)+'"><div class="im"><img src="'+src(im.storage_path)+'" alt="'+esc(im.alt_text||p.title)+'" width="400" height="400" loading="lazy" decoding="async"></div><div class="tx"><span class="t">'+esc(p.title)+'</span><span class="p">'+(pricier?'<small>a partir de </small>':'')+money(min)+'</span>'+puHtml+fg+'</div></a>');
     });

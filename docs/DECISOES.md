@@ -846,3 +846,15 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Substitui** a regra anterior do mesmo dia, que aplicava a margem também sobre o frete do estado.
 - **Exemplo do dono, BANJ_MAD_1, 10 un., frete RS R$ 98,29, margem 10%, cartão R$ 1,00, imposto 1%:** produto R$ 111,00; margem R$ 11,10; frete R$ 98,29; cartão R$ 1,00; subtotal R$ 221,39; imposto R$ 2,24; **valor final R$ 223,63**.
 - **Onde está:** migração `supabase/migrations/20261221130000_kit_margem_so_produto.sql`; função `kit_price_v2` (banco) e `valorFinalCents` em `src/routes/admin/marketing/precificacao/index.tsx`.
+
+## 21/12/2026 — Exibição de preço por unidade dos kits (pedido do dono, não publicado sem autorização)
+- **Regra:** compara o R$/un do kit com o preço avulso da mesma variação base.
+  1. R$/un do kit menor que o avulso → mostra "R$ X cada unidade" e a economia (%).
+  2. R$/un igual ou maior e total ≥ frete grátis (Admin > Envio/Frete) → NÃO mostra R$/un; mostra "Frete grátis" e "Custo final por peça já com a entrega incluída".
+  3. R$/un igual ou maior e total abaixo do frete grátis → só quantidade e total.
+  4. Vale na página do produto, na grade da loja (selo "a partir de … /un no kit", só com kit mais barato), na busca e na home.
+- **Frete grátis:** lido de site_settings.free_shipping_threshold_cents, sem número escrito à mão.
+- **Testes de aceitação do dono:** Tábua Canelada 21x35 kit 11 (R$ 13,76/un > avulso R$ 12,08; total R$ 151,40 ≥ R$ 150) → sem R$/un, com frete grátis (passa). Pilão com Socador kit 25 e Socador de Feijão kit 60 (mais baratos por unidade) → continuam com R$/un e economia (passa).
+- **Onde está:** `src/lib/variant-kits.ts` (kitDisplay, com testes em `variant-kits.test.ts`), `src/routes/produto/$slug.tsx`, `src/lib/search/product-search.ts` e `home-cloudflare/index.html`.
+- **Home:** o arquivo `home-cloudflare/index.html` só vai ao ar depois da migração do DNS para o Cloudflare (ainda pendente). Até lá, a mudança da home não aparece em alna.sale.
+- **Fora desta regra:** as "opções de quantidade" cadastradas pelo admin (não são kits) continuam mostrando "R$/un", como antes.
