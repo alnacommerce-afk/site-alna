@@ -387,3 +387,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Regra final:** margem só sobre o produto; frete do estado e cartão fora da margem; imposto dividido como na unidade (commits ee1cce7 e a correção desta sessão).
 - **Exemplo confirmado pelo dono:** BANJ_MAD_1, 10 un., frete RS R$ 98,29 → R$ 223,63.
 - **Pendente:** publicar no Lovable e conferir a aba kit.
+
+## 21/12/2026 (16:05) — Kit: fechamento da regra de preço
+- **Regra final:** margem só sobre o produto; frete do estado e cartão fora da margem; imposto dividido como na unidade. Publicado (4eb3a12) e conferido no código ao vivo.
+- **BANJ_MAD_1 (10 un., RS):** R$ 223,63. O dono informou que ficou corrigido. Houve uma consulta com R$ 233,55 (regra antiga), causa não confirmada.
+- **Pendente:** nenhum do lado do código. Acompanhar o anúncio, se o valor antigo voltar a aparecer na loja.

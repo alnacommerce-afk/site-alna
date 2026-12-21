@@ -414,3 +414,8 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Feito no banco e na tela (ainda não publicado no Lovable):** publicar para a aba kit refletir a regra nova.
 - **Dono:** conferir o kit BANJ_MAD_1 (10 un.) = R$ 223,63 depois de publicar.
 - **Dono:** ajustar a margem kit a kit, se necessário (padrão 10%).
+
+## 21/12/2026 (16:05) — Kit BANJ_MAD_1 conferido pelo dono
+- Dono informou que o valor ficou corrigido (R$ 223,63). No banco o kit está em R$ 223,63 (atualizado 15:55, horário de Brasília). Em uma consulta anterior, a tela ou o anúncio mostravam R$ 233,55, a regra antiga. A causa exata não foi confirmada (tela não recarregada ou anúncio sem sincronizar).
+- **Fechado:** conferência do BANJ_MAD_1 na aba kit.
+- **Pendente:** se o R$ 233,55 voltar a aparecer no anúncio da loja, verificar a sincronização do anúncio.
