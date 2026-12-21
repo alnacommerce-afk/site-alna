@@ -232,3 +232,8 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Código publicado:** a fórmula nova está no bundle: produto × (1 + margem) + frete do estado + cartão, dividido por (1 − imposto).
 - **Banco (BANJ_MAD_1, 10 un., RS):** preço gravado R$ 223,63, igual ao cálculo do dono.
 - **Veredito:** FEITO no código ao vivo e no banco. Não verificado: a tela logada (valores na aba kit, precisa de print do dono).
+
+## 21/12/2026 (20:50) — publicação de c0dfc82: R$/un só quando for vantagem (só leitura)
+- **Código publicado:** os textos novos aparecem no bundle ao vivo: "Custo final por peça já com a entrega incluída", "cada unidade", "Economia de" e "no kit".
+- **Regra no banco (dados reais, mesma conta da tela):** Tábua 21x35 kit 11 → frete grátis, sem R$/un. Pilão com Socador kit 25 e Socador de Feijão kit 60 → R$/un com economia.
+- **Veredito:** FEITO no código ao vivo; a classificação dos casos bate com o banco. Não verificado: a tela renderizada (precisa de print do dono ou de navegador).
