@@ -397,3 +397,7 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Código:** regra única em `variant-kits.ts`, aplicada na página do produto, na grade da loja (selo só com kit mais barato), na busca e na home estática. Testes passam (8/8 em variant-kits).
 - **Casos reais do banco:** Tábua 21x35 kit 11 → frete grátis (sem R$/un). Pilão com Socador kit 25 e Socador de Feijão kit 60 → R$/un com economia.
 - **Não publicado:** aguarda autorização do dono para publicar no Lovable. A home só vai ao ar com a migração do DNS.
+
+## 21/12/2026 (20:35) — R$/un dos kits: docs atualizados
+- **Autorização:** dono respondeu "sim" para publicar. Publicação no Lovable fica com o dono.
+- **Código:** 7683a49 no `main`. Não verificado na loja ao vivo (ainda não publicado).

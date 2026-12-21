@@ -425,3 +425,7 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Dono:** conferir o caso da Tábua Canelada 21x35 kit 11 (sem R$/un, com frete grátis) e o Pilão com Socador (com R$/un) depois de publicar.
 - **Pendente:** a home (alna.sale) só recebe a regra quando o DNS for migrado para o Cloudflare.
 - **Pendente:** as opções de quantidade do admin continuam mostrando "cada unidade" (não são kits); decidir se entram na regra.
+
+## 21/12/2026 (20:35) — R$/un dos kits: autorizado a publicar
+- **Dono:** autorizou a publicação (resposta "sim"). Publicar no Lovable; depois conferir os dois casos (Tábua 21x35 kit 11 e Pilão com Socador).
+- **Continua pendente:** a home (alna.sale) só recebe a regra com a migração do DNS para o Cloudflare.

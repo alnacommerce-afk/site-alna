@@ -858,3 +858,7 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Onde está:** `src/lib/variant-kits.ts` (kitDisplay, com testes em `variant-kits.test.ts`), `src/routes/produto/$slug.tsx`, `src/lib/search/product-search.ts` e `home-cloudflare/index.html`.
 - **Home:** o arquivo `home-cloudflare/index.html` só vai ao ar depois da migração do DNS para o Cloudflare (ainda pendente). Até lá, a mudança da home não aparece em alna.sale.
 - **Fora desta regra:** as "opções de quantidade" cadastradas pelo admin (não são kits) continuam mostrando "R$/un", como antes.
+
+## 21/12/2026 — Autorização para publicar a regra do R$/un dos kits
+- **Dono:** respondeu "sim" à pergunta de autorização para publicar. A publicação é feita no Lovable, pelo dono; o código já está no `main` (7683a49).
+- **Conferência pendente:** após publicar, o dono confere a Tábua 21x35 kit 11 (sem R$/un, com frete grátis) e o Pilão com Socador (com R$/un).
