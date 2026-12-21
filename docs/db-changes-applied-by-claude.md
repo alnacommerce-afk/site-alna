@@ -541,3 +541,9 @@ Cupons em uso: `ALNA5%OFF` (atacado, acima de R$ 250, divulgado no site com term
 - **Funções novas:** `kit_price_v2` e `kit_price_from_base`. Reescritas: `kit_initial_stock`, `kit_recalc_price_on_change`, `sync_kit_prices`. Gatilho `product_variants_kit_recalc_price` refeito para as colunas novas.
 - **Recalculo:** os 46 kits existentes tiveram o preço recalculado (mín. R$ 98,43, máx. R$ 804,13). Sem kit com preço zero.
 - **Desfazer:** o desconto antigo continua em `kit_discount_pct`; para voltar, reaplicar a função antiga `kit_price_cents` e os gatilhos anteriores (migração 20261216150000).
+
+## 16/12/2026 (00:05) — Kit: margem só sobre o produto
+- **Função `kit_price_v2`:** assinatura nova (produto, frete do estado, margem, imposto, cartão). Fórmula: (produto × (1 + margem) + frete + cartão) ÷ (1 − imposto). Versão anterior removida.
+- **Função `kit_price_from_base`:** recriada para chamar a nova `kit_price_v2`. Os gatilhos não mudaram.
+- **Recalculo:** os 46 kits existentes foram recalculados. Kit BANJ_MAD_1 (10 un.): R$ 223,63.
+- **Migração:** `supabase/migrations/20261221130000_kit_margem_so_produto.sql`.

@@ -838,3 +838,11 @@ Quando algo for desfeito, **não apagar**: marcar como "DESFEITO em <data>" e di
 - **Exemplo do dono (sem imposto):** 10 × R$ 11,10 + R$ 44,69 = R$ 155,69 → × 1,10 + R$ 1,00 = **R$ 172,26**. Com imposto do BANJ_MAD_1 (1%): R$ 174,00.
 - **Onde está:** migração `supabase/migrations/20261221120000_kit_margem_imposto_cartao.sql`; tela `src/routes/admin/marketing/precificacao/index.tsx`.
 - **Kit Desconto antigo:** coluna `kit_discount_pct` ficou no banco sem uso.
+
+## 16/12/2026 — Kit: margem só sobre o produto (correção pedida pelo dono)
+- **Decisão:** a margem (%) vale **só sobre o custo do produto** = (custo + frete do SKU base) × unidades. O **frete do estado não entra na margem**. O **cartão também não entra na margem** (é somado depois).
+- **Fórmula final do kit:** (produto × (1 + margem%) + frete do estado + cartão) ÷ (1 − imposto%).
+- **Imposto:** dividido, como na unidade (o imposto é uma porcentagem do preço final). Confirmado pelo dono.
+- **Substitui** a regra anterior do mesmo dia, que aplicava a margem também sobre o frete do estado.
+- **Exemplo do dono, BANJ_MAD_1, 10 un., frete RS R$ 98,29, margem 10%, cartão R$ 1,00, imposto 1%:** produto R$ 111,00; margem R$ 11,10; frete R$ 98,29; cartão R$ 1,00; subtotal R$ 221,39; imposto R$ 2,24; **valor final R$ 223,63**.
+- **Onde está:** migração `supabase/migrations/20261221130000_kit_margem_so_produto.sql`; função `kit_price_v2` (banco) e `valorFinalCents` em `src/routes/admin/marketing/precificacao/index.tsx`.

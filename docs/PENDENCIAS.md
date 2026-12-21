@@ -409,3 +409,8 @@ Sem depender do Google Ads: (1) atacado B2B por WhatsApp; (2) Instagram/Facebook
 - **Dono:** conferir se os anúncios dos kits refletiram (sincronização automática do anúncio).
 - **Pendente:** `src/lib/kit-price.ts` e o teste ainda têm a fórmula antiga (não usada pela tela); remover em limpeza.
 - **Pendente:** o aviso do frete dos kits no Discord ainda usa o frete antigo para comparação; não mudou com esta alteração.
+
+## 16/12/2026 (00:05) — Kit com margem só sobre o produto
+- **Feito no banco e na tela (ainda não publicado no Lovable):** publicar para a aba kit refletir a regra nova.
+- **Dono:** conferir o kit BANJ_MAD_1 (10 un.) = R$ 223,63 depois de publicar.
+- **Dono:** ajustar a margem kit a kit, se necessário (padrão 10%).

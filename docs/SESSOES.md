@@ -382,3 +382,8 @@ Registro feito em 14/10/2026 a partir da conversa; **datas exatas e detalhes fic
 - **Aviso do frete:** range padrão 10% em Envio / Frete; webhook do Discord colado em Conexões; teste enviado (HTTP 204) e recebido no canal (commits ed9a4d4, 4e12c3e, 265913c).
 - **Decisão confirmada:** frete por estado da unidade não entra no preço e fica só neste navegador; kit grava estado e frete no banco.
 - **Pendente:** publicar o estoque em caixas no Lovable e conferir; aviso real aguardando alguma variação de frete de kit.
+
+## 16/12/2026 (00:05) — Kit: regra de preço (margem, imposto, cartão)
+- **Regra final:** margem só sobre o produto; frete do estado e cartão fora da margem; imposto dividido como na unidade (commits ee1cce7 e a correção desta sessão).
+- **Exemplo confirmado pelo dono:** BANJ_MAD_1, 10 un., frete RS R$ 98,29 → R$ 223,63.
+- **Pendente:** publicar no Lovable e conferir a aba kit.

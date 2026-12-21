@@ -385,10 +385,11 @@ type NovoKit = {
   error: string | null;
 };
 
-// Mesma conta do banco (kit_price_v2): ((custo + frete) × unidades + frete do estado) × (1 + margem) + cartão, ÷ (1 − imposto).
-function valorFinalCents(custoFreteCents: number, units: number, freightCents: number | null, marginPct: number, taxPct: number, cardCents: number) {
-  const subtotal = custoFreteCents * units + (freightCents ?? 0);
-  return Math.round((subtotal * (1 + marginPct / 100) + cardCents) / (1 - taxPct / 100));
+// Mesma conta do banco (kit_price_v2): (produto × (1 + margem) + frete do estado + cartão) ÷ (1 − imposto).
+// Produto = (custo + frete do SKU base) × unidades. A margem vale só sobre o produto.
+function valorFinalCents(custoFreteUnitCents: number, units: number, freightCents: number | null, marginPct: number, taxPct: number, cardCents: number) {
+  const produto = custoFreteUnitCents * units;
+  return Math.round((produto * (1 + marginPct / 100) + (freightCents ?? 0) + cardCents) / (1 - taxPct / 100));
 }
 
 // Frete do kit = frete de N unidades da base (mesma embalagem do carrinho, sem cupom).
