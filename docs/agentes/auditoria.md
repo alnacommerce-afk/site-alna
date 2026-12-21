@@ -226,3 +226,9 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Rotas:** /admin/marketing/precificacao/kit e /unid respondem 200.
 - **Código publicado (kit):** "Margem (%)", "Imposto (%)", "Cartão (R$)", "Valor SKU", "kit_margem" (colunas novas) presentes; "Desconto (%)" ausente.
 - **Veredito:** FEITO no código ao vivo. Não verificado: valores na tela logada (precisa do dono ou de print).
+
+## 21/12/2026 (16:00) — publicação de 4eb3a12: kit com margem só sobre o produto (só leitura)
+- **Rota:** /admin/marketing/precificacao/kit responde 200. O arquivo da aba kit mudou em relação à publicação anterior (ee1cce7).
+- **Código publicado:** a fórmula nova está no bundle: produto × (1 + margem) + frete do estado + cartão, dividido por (1 − imposto).
+- **Banco (BANJ_MAD_1, 10 un., RS):** preço gravado R$ 223,63, igual ao cálculo do dono.
+- **Veredito:** FEITO no código ao vivo e no banco. Não verificado: a tela logada (valores na aba kit, precisa de print do dono).
