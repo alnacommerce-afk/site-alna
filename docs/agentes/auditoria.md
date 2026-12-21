@@ -221,3 +221,8 @@ Depois: histórico de preço por variação, fila de aprovação para variação
 - **Código publicado:** lupa "Buscar SKU", "Apagar kit", "Frete (estado)", "Aplicar a todos" e "Sincronizados" aparecem na precificação.
 - **Estoque:** a caixa "SKUs (n)" (f938337) não apareceu no código publicado; "Estoque (calculado)" aparece. Provavelmente a publicação é anterior a f938337.
 - **Veredito:** PARCIAL. Precificação ok; estoque com caixas ainda não confirmado. Login não verificado.
+
+## 16/12/2026 (23:58) — publicação de ee1cce7 (só leitura, sem login)
+- **Rotas:** /admin/marketing/precificacao/kit e /unid respondem 200.
+- **Código publicado (kit):** "Margem (%)", "Imposto (%)", "Cartão (R$)", "Valor SKU", "kit_margem" (colunas novas) presentes; "Desconto (%)" ausente.
+- **Veredito:** FEITO no código ao vivo. Não verificado: valores na tela logada (precisa do dono ou de print).
