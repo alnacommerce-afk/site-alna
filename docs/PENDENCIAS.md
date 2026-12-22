@@ -1,7 +1,7 @@
 # Pendências e ponto de retomada — loja ALNA
 
 **21/12/2026 — E-mails de alna.sale (estado verificado no painel do Cloudflare e no DNS público; ver DECISOES.md, 21/12).**
-- **Como está (21/12, conferido no painel de Routing rules pelo print do dono):** cinco regras Active, todas encaminhando para a caixa Gmail do dono: `contato@`, `commerce1@`, `commerce2@`, `commerce3@` e `desenvolvedor@` (alna.sale). Catch-all desligado: endereço sem regra é recusado. Criadas pelo próprio dono em 21/12/2026 (informado: "foi criado hoje agora"); confirmar se `contato@` é mais antiga.
+- **Como está (21/12, conferido no painel de Routing rules pelo print do dono):** cinco regras Active, todas encaminhando para a caixa Gmail do dono: `contato@`, `commerce1@`, `commerce2@`, `commerce3@` e `desenvolvedor@` (alna.sale). Catch-all desligado: endereço sem regra é recusado. Criadas pelo próprio dono: `commerce1@`, `commerce2@`, `commerce3@` e `desenvolvedor@` em 21/12/2026; `contato@` é anterior (dono: não foi criada hoje). **Falta:** a data exata de criação de `contato@`.
 - **Pendente do dono:** confirmar se quer usar as caixas para algo além de receber (responder como `commerce@`, por exemplo, não é possível só com Email Routing).
 - **Como criar um endereço novo** (caminho conferido na documentação oficial da Cloudflare, https://developers.cloudflare.com/email-service/get-started/route-emails/ ; confirmar no painel antes de agir):
   1. Compute > Email Service > Email Routing > alna.sale.
