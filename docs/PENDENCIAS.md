@@ -1,6 +1,8 @@
 # Pendências e ponto de retomada — loja ALNA
 
-**22/12/2026 — alnacommerce.com saiu do Cloudflare (decisão do dono pendente; URGENTE pelo prazo).**
+**22/12/2026 — alnacommerce.com removido do Cloudflare pelo dono (feito em 22/12, ver DECISOES.md).** Pendências que sobram: (1) revisar as contestações do Google Ads que citam o redirecionamento (nada enviado); (2) confirmar a data de vencimento do domínio no eNom; (3) o próprio Cloudflare mostra um alerta de configuração TLS insegura em store.alna.sale (ecdsa p256, desde 13/12), ainda não analisado.
+
+**Histórico do caso (antes da remoção):**
 - **Aviso do Cloudflare (recebido pelo dono em 22/12):** alnacommerce.com "parou de usar seus servidores de nomes" (agora dns1–5.name-services.com). Estado "movido": sem assinatura paga, o domínio é **excluído automaticamente após 7 dias**. Cloudflare pede para restaurar os NS (julissa/morgan.ns.cloudflare.com) no registrador, se foi engano.
 - **Verificado por curl/nslookup em 22/12 (17:59 UTC):** `https://alnacommerce.com/` responde 200 com uma página que manda para `/lander` (página de estacionamento). **Não há mais redirecionamento 301 para alna.sale.** Antes, o redirecionamento existia.
 - **Conflito com o Google Ads (não resolvido):** as contestações já enviadas e os rascunhos afirmam que alnacommerce.com redireciona para alna.sale (ex.: `ENVIADA-4a-contestacao-2026-11-26.md`, linha de conferências de 26/11; `RASCUNHO-3a` e `EVIDENCIAS.md`). Essa afirmação deixou de ser verdadeira em 22/12. **Nenhuma contestação nova pode citar o redirecionamento sem reconferir.** O destino antigo da campanha pode ter sido alnacommerce.com (hipótese do dono, não confirmada).
